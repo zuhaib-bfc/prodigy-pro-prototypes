@@ -1004,6 +1004,80 @@ button.card:hover,.goalc:hover,.basket:hover,.vid:hover,.gart:hover,.wl-t:hover,
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--opt-bg:var(--brand-soft)}}
 :root[data-theme="dark"]{--opt-bg:var(--brand-soft)}
 .opt{background:var(--opt-bg)}
+
+/* =====================================================================
+   v6.2 — AS BUILT (26 Nov 2026)
+   Explore, All funds, fund search, scheme details, Compare and sign-in,
+   brought in line with the Flutter app, including the empty, failure
+   and "not available" states found while building it. Overrides the
+   layers above. Behaviour notes: docs/Revamp/README.md (change log).
+   ===================================================================== */
+/* empty, failure and "not available" states */
+.ill{display:block;width:160px;height:120px;margin:0 auto 14px}
+.stv{text-align:center;padding:28px 12px}
+.stv .t-m{font-size:17px;font-weight:600}
+.stv p{margin:6px auto 0;max-width:300px;line-height:1.5}
+.stv .btn{margin-top:16px}
+/* loading placeholders */
+.skl{display:block;background:var(--tint);position:relative;overflow:hidden;flex:none}
+.skl::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--surface) 55%,transparent),transparent);transform:translateX(-100%);animation:skl 1.2s infinite}
+@keyframes skl{to{transform:translateX(100%)}}
+@media (prefers-reduced-motion:reduce){.skl::after{animation:none}}
+.li.skr{pointer-events:none}
+/* fund search: one field; results float under it (inline in a sheet) */
+.srw{position:relative;z-index:4}
+.srw .inp.srch{cursor:text}
+.srx{width:28px;height:28px;margin-right:-8px;border-radius:50%;display:grid;place-items:center;flex:none;color:var(--mute)}
+.srx[hidden]{display:none}
+.srx svg{width:16px;height:16px}
+.srp{position:absolute;left:0;right:0;top:calc(100% + 8px);max-height:min(360px,60vh);overflow-y:auto;background:var(--surface);border-radius:16px;box-shadow:var(--shadow-lg);padding:2px 16px}
+.srp[hidden]{display:none}
+.srw.inl .srp{position:static;box-shadow:none;padding:0;max-height:none;margin-top:8px;background:none}
+.srp-h{margin:0;padding:16px 0;font-size:13px;color:var(--mute);text-align:center}
+.srp .stv{padding:16px 8px}
+.srp .ill{width:120px;height:90px}
+.sr-r[disabled]{opacity:.45;cursor:default}
+.ell2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* discover: a label wraps to a second line before it truncates */
+.dv span{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.3}
+/* all funds: search and filter bar stay pinned under the header */
+.fl-pin{flex:none;position:relative;z-index:3;padding:4px 20px 8px;background:var(--bg);border-bottom:1px solid transparent;transition:border-color .15s}
+.fl-pin.sc{border-bottom-color:var(--line)}
+.fl-pin .fl-bar{justify-content:space-between}
+.fl-pin .fl-bar>.row{flex:none}
+.ddm{position:absolute;z-index:6;background:var(--surface);border-radius:14px;box-shadow:var(--shadow-lg);padding:4px;display:flex;flex-direction:column}
+.ddm button{height:36px;padding:0 12px;border-radius:10px;text-align:left;font-size:13.5px;color:var(--ink);font-variant-numeric:tabular-nums}
+.ddm button.on{background:var(--brand-soft);color:var(--brand-fg);font-weight:600}
+/* scheme details */
+.fsum{background:var(--surface);padding-top:4px}
+.ib.on{color:var(--red)}
+.ib.on svg{fill:currentColor}
+.navc{display:flex;gap:8px;justify-content:space-between}
+.navc.few{justify-content:center}
+.navc .chip{height:30px;padding:0 10px;font-size:12.5px}
+.lfn{text-align:center;padding:20px 12px;border-radius:14px;background:var(--surface-2)}
+.lfn .btn{margin-top:10px}
+.stg{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 10px;align-items:end;text-align:center}
+.stg .stat{align-items:center}
+.pbar{height:10px;border-radius:99px;background:var(--tint);overflow:hidden}
+.pbar.sm{height:6px}
+.pbar i{display:block;height:100%;border-radius:99px}
+.lnk{background:none;padding:4px 0;color:var(--brand-fg);font-weight:500;font-size:14px;text-align:right;flex:none}
+table.t tr.pg td{padding:0 4px;line-height:20px;color:var(--mute);text-align:left}
+table.t tr.tap{cursor:pointer}
+table.t tr.tap:hover td{background:var(--tint)}
+.mgr .av{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:600;font-size:14px;flex:none}
+.rm{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;margin:8px 0 0}
+.rm.open{display:block}
+.ah-h{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);padding:8px 0;border-bottom:1px solid var(--line)}
+.ah-r{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+/* compare */
+.self{display:flex;align-items:center;gap:8px;min-height:50px;padding:8px 10px 8px 12px;border-radius:16px;background:var(--surface);border:1px solid var(--line);text-align:left;font-size:13.5px;color:var(--ink);width:100%}
+.self .sv{min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.3;font-weight:500}
+.self>svg{width:16px;height:16px;color:var(--mute);flex:none}
+.lm{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:500;color:var(--mute);flex:none}
+.lm i{width:12px;height:3px;border-radius:2px}
+.cmp-t td{word-break:normal;overflow-wrap:normal}
 </style>
 </head>
 <body>
@@ -3145,6 +3219,368 @@ function bootFromHash(){const h=location.hash.slice(1);if(!h)return false;let q;
  let p={};try{p=JSON.parse(q.get('p')||'{}')}catch(e){}
  try{jump(n,p)}catch(e){console.warn('Could not open '+n+' here, showing home',e);ST=[];go('home',{},{reset:true})}
  buildMap();return true}
+
+
+/* =====================================================================
+   v6.2 — AS BUILT (26 Nov 2026)
+   Explore, All funds, fund search, scheme details, Compare and sign-in,
+   brought in line with the Flutter app, including the edge cases found
+   while building it: empty, failure and "not available" states, funds
+   too young for some periods, missing figures, short positions, a fund
+   ranked below its peers' top 10. These replace the earlier
+   SCR.explore, SCR.funds, SCR.fund and SCR.compare and popFunds(), and
+   adjust SCR.walk, SCR.login and SCR.otp. The screen map's
+   "As built (v6.2)" group opens each edge case.
+   Behaviour notes for each screen: docs/Revamp/README.md (change log).
+   ===================================================================== */
+
+/* ---------- icons the app added (same 24 px line style) ---------- */
+IC.balance='<path d="M12 3.5v16.5M8 20h8M4.5 6.5h15"/><path d="M6.5 6.5 3.5 13a3 3 0 0 0 6 0zM17.5 6.5l-3 6.5a3 3 0 0 0 6 0z"/>';
+IC.ingot='<path d="M3 19h8l-1.5-5h-5zM13 19h8l-1.5-5h-5zM8 12h8l-1.5-5h-5z"/>';
+IC.share='<path d="M4 12 20 4l-6 16-3-7z"/>';
+
+/* ---------- helpers ---------- */
+const TODAY2=new Date(2026,9,17);
+const pDate=s=>{const [d,m,y]=String(s).split(' ');return new Date(+y,MON.indexOf(m),+d)};
+const ageMo=f=>{const l=pDate(f.ln);return (TODAY2.getFullYear()-l.getFullYear())*12+TODAY2.getMonth()-l.getMonth()-(TODAY2.getDate()<l.getDate()?1:0)};
+const hash=s=>[...String(s)].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
+const MISS='–';
+const rate1=v=>v==null?MISS:(v<0?'−':'')+Math.abs(v).toFixed(1)+'%';
+const sgn2=v=>v==null?MISS:(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(2)+'%';
+const fig62=v=>{const t=Math.abs(v).toFixed(2).replace(/\.?0+$/,'');return (v<0&&t!=='0'?'−':'')+t};
+const wgt=v=>{const a=Math.abs(v),s=v<0?'−':'';return a>0&&a<0.005?s+'<0.01%':s+fig62(a)+'%'};
+const crore=n=>'₹'+fmt(n)+' Cr';
+const gainS=v=>{const a=Math.abs(v),s=v<0?'−':'+';return a>=1e6?s+inrS(a):s+inr(Math.round(a))};
+
+/* ---------- state illustrations (AppIllustrations, 160 × 120) ---------- */
+const ILLT={brand:'var(--brand)',brandSoft:'var(--brand-soft)',onBrand:'#fff',surface:'var(--surface)',tint:'var(--tint)',line:'var(--line)',inkMuted:'var(--mute)'};
+const ILLD='<circle cx="80" cy="62" r="50" fill="{brandSoft}"/>',ILLC='<path d="M52 90h56a17 17 0 0 0 1-34 25 25 0 0 0-48-6 20 20 0 0 0-9 40z" fill="{surface}" stroke="{line}" stroke-width="1.5" stroke-linejoin="round"/>';
+const ILL=Object.fromEntries(Object.entries({
+ noResults:ILLD+'<circle cx="30" cy="30" r="3" fill="{brand}" opacity=".5"/><circle cx="136" cy="26" r="2.5" fill="{brand}" opacity=".35"/><circle cx="140" cy="96" r="2" fill="{brand}" opacity=".35"/><rect x="36" y="26" width="66" height="76" rx="12" fill="{surface}" stroke="{line}" stroke-width="1.5"/><rect x="45" y="37" width="12" height="12" rx="4" fill="{tint}"/><rect x="62" y="38" width="30" height="4" rx="2" fill="{tint}"/><rect x="62" y="45" width="18" height="3" rx="1.5" fill="{line}"/><rect x="45" y="58" width="12" height="12" rx="4" fill="{tint}"/><rect x="62" y="59" width="30" height="4" rx="2" fill="{tint}"/><rect x="62" y="66" width="18" height="3" rx="1.5" fill="{line}"/><rect x="45" y="79" width="12" height="12" rx="4" fill="{tint}"/><rect x="62" y="80" width="24" height="4" rx="2" fill="{tint}"/><rect x="62" y="87" width="14" height="3" rx="1.5" fill="{line}"/><path d="M118 84l15 15" stroke="{brand}" stroke-width="8" stroke-linecap="round"/><circle cx="104" cy="70" r="19" fill="{surface}" stroke="{brand}" stroke-width="5"/><path d="M98 64l12 12M110 64l-12 12" stroke="{inkMuted}" stroke-width="3" stroke-linecap="round"/>',
+ emptyList:ILLD+'<circle cx="28" cy="36" r="3" fill="{brand}" opacity=".5"/><circle cx="134" cy="30" r="2.5" fill="{brand}" opacity=".35"/><rect x="52" y="22" width="60" height="72" rx="12" fill="{tint}" transform="rotate(8 82 58)"/><rect x="44" y="28" width="60" height="74" rx="12" fill="{surface}" stroke="{line}" stroke-width="1.5"/><rect x="54" y="40" width="40" height="4" rx="2" fill="{tint}"/><rect x="54" y="50" width="28" height="4" rx="2" fill="{tint}"/><path d="M56 66h36M56 76h24" stroke="{line}" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 6"/><circle cx="106" cy="88" r="16" fill="{brand}"/><path d="M100 81h12M100 86h12M103 81c5 0 7 1.6 7 5s-2 5-7 5h-2l8 7" stroke="{onBrand}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
+ offline:ILLD+'<circle cx="30" cy="32" r="3" fill="{brand}" opacity=".5"/><circle cx="136" cy="94" r="2.5" fill="{brand}" opacity=".35"/>'+ILLC+'<path d="M66 70a20 20 0 0 1 28 0M72 77a11 11 0 0 1 16 0" stroke="{inkMuted}" stroke-width="3.5" stroke-linecap="round"/><circle cx="80" cy="83" r="2.6" fill="{inkMuted}"/><path d="M60 54l42 40" stroke="{brand}" stroke-width="4.5" stroke-linecap="round"/>',
+ serverError:ILLD+'<circle cx="30" cy="32" r="3" fill="{brand}" opacity=".5"/><circle cx="136" cy="94" r="2.5" fill="{brand}" opacity=".35"/>'+ILLC+'<path d="M80 60v14" stroke="{brand}" stroke-width="5" stroke-linecap="round"/><circle cx="80" cy="83" r="3.2" fill="{brand}"/>'
+}).map(([k,v])=>[k,v.replace(/\{(\w+)\}/g,(_,t)=>ILLT[t])]));
+const illSvg=k=>`<svg class="ill" viewBox="0 0 160 120" fill="none" aria-hidden="true">${ILL[k]}</svg>`;
+/* EmptyState / LoadFailedView / NotAvailableView */
+const stv=(il,t,m,act)=>`<div class="stv">${il?illSvg(il):''}<div class="t-m">${t}</div>${m?`<p class="t-s mute">${m}</p>`:''}${act||''}</div>`;
+const WHY62={offline:'Check your internet connection and try again.',server:'Something went wrong on our side. Please try again in a moment.'};
+const failV=(t,kind,retry)=>stv(kind==='server'?'serverError':'offline',t,WHY62[kind],`<button class="btn soft sm" onclick="${retry}">Retry</button>`);
+const naV=t=>`<div class="stv">${illSvg('emptyList')}<p class="t-s ink2" style="margin:0 auto">${t}</p></div>`;
+
+/* ---------- loading placeholders, shown once per section, as the app does on first load ---------- */
+const sk=(w,h,r=8)=>`<i class="skl" style="width:${w};height:${h}px;border-radius:${r}px"></i>`;
+const skRows=n=>Array.from({length:n},()=>`<div class="li skr" aria-hidden="true">${sk('34px',34,10)}<div class="grow col" style="gap:6px">${sk('70%',12)}${sk('42%',10)}</div><div class="col" style="gap:6px;align-items:flex-end">${sk('48px',12)}${sk('36px',10)}</div></div>`).join('');
+const skCards=n=>Array.from({length:n},()=>`<div class="card" aria-hidden="true">${sk('40%',14)}<div class="col mt12" style="gap:10px">${sk('100%',10)}${sk('86%',10)}${sk('64%',10)}</div></div>`).join('');
+const LD=new Set(),LDP=new Set();
+function loading(key,ms=550){if(LD.has(key))return false;if(!LDP.has(key)){LDP.add(key);setTimeout(()=>{LD.add(key);LDP.delete(key);if($(`[data-ld="${key}"]`))rerender()},ms)}return true}
+
+/* ---------- fund search (FundSearchField): 3-character minimum, debounce, cached queries ---------- */
+const SRC={};
+const srFind=q=>{q=q.toLowerCase();return F.filter(f=>f.n.toLowerCase().includes(q)||AMC[f.a][0].toLowerCase().includes(q))};
+const srchHTML=(o={})=>`<div class="srw ${o.inline?'inl':''}"><label class="inp srch">${ic('search')}<input type="text" inputmode="search" enterkeyhint="search" class="sr-q" placeholder="Search funds or fund houses" autocomplete="off" aria-label="Search funds or fund houses" value="${esc(o.q||'')}"><button type="button" class="srx" aria-label="Clear search" ${o.q?'':'hidden'}>${ic('close')}</button></label><div class="srp" hidden></div></div>`;
+function srList(L,o){if(!L.length)return stv('noResults','No funds match','Check the spelling, or try a fund house name.');
+ return L.slice(0,20).map(f=>{const dis=o.other===f.id;return `<button class="li sr-r" data-id="${f.id}" ${dis?'disabled aria-disabled="true"':''}>${amcB(f.a,1)}<div class="grow" style="min-width:0"><div class="t-s t-b ell2">${f.n}</div>${dis?`<div class="t-xs mute">Chosen as fund ${o.otherL}</div>`:''}</div></button>`}).join('')}
+function srBind(root,o={}){const w=$('.srw',root);if(!w)return;const inp=$('.sr-q',w),x=$('.srx',w),pn=$('.srp',w);let tm=null,seq=0;
+ const show=h=>{pn.innerHTML=h;pn.hidden=false},hide=()=>{pn.hidden=true};
+ const run=fast=>{const q=inp.value.trim();x.hidden=!inp.value;clearTimeout(tm);
+  if(!o.inline&&(!inp.value||document.activeElement!==inp)){hide();return}
+  if(q.length<3){show('<p class="srp-h">Type at least 3 characters to search.</p>');return}
+  if(SRC[q]&&!o.fail){show(srList(SRC[q],o));return}
+  show(skRows(3));const my=++seq;tm=setTimeout(()=>{if(my!==seq||!w.isConnected)return;
+   if(o.fail){show(stv('offline','Couldn\'t search funds',WHY62.offline,'<button class="btn soft sm sr-rt">Retry</button>'));$('.sr-rt',pn).onclick=()=>{o.fail=false;inp.focus();run(true)};return}
+   SRC[q]=srFind(q);show(srList(SRC[q],o))},fast?250:400+350)};
+ inp.addEventListener('input',()=>run());inp.addEventListener('focus',()=>run());
+ inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();run(true)}});
+ x.onclick=e=>{e.preventDefault();inp.value='';inp.focus();run()};
+ pn.addEventListener('click',e=>{const b=e.target.closest('.sr-r');if(!b||b.disabled)return;inp.blur();hide();(o.pick||(id=>go('fund',{id})))(b.dataset.id)});
+ if(o.inline)run();}
+/* a tap outside the field and its results closes them and drops focus; same for the period menu */
+document.addEventListener('pointerdown',e=>{const t=e.target;$$('.srw:not(.inl)').forEach(w=>{if(!w.contains(t)){const pn=$('.srp',w);if(pn)pn.hidden=true;const i=$('.sr-q',w);if(i&&document.activeElement===i)i.blur()}});
+ if(!(t.closest&&t.closest('.ddm,#perdd')))$$('.ddm').forEach(m=>m.remove())});
+
+/* ---------- Explore ---------- */
+const DSC=[['bars','Equity funds','eq'],['bank','Debt funds','debt'],['balance','Hybrid funds','hyb'],['trend','Best returns','top'],['pct','Tax saver','tax'],['ingot','Gold & silver','gold']];
+const PRE={eq:{t:'Equity Funds',a:'Equity'},debt:{t:'Debt Funds',a:'Debt'},hyb:{t:'Hybrid Funds',a:'Hybrid'},top:{t:'Top Performer Funds',a:'Equity',sort:'ret'},tax:{t:'Tax Saver Funds',a:'Equity',s:['ELSS']},gold:{t:'Gold & Silver Funds',a:'Commodity'}};
+const cartIb=()=>`<button class="ib" style="position:relative" onclick="openCart()" aria-label="Cart">${ic('basket')}${S.cart.length?`<span style="position:absolute;top:4px;right:4px;background:var(--red);color:#fff;font-size:10px;border-radius:9px;min-width:16px;height:16px;display:grid;place-items:center">${S.cart.length}</span>`:''}</button>`;
+/* popular funds (Home and Explore): every fund the API returns for the category, in API order; 3Y CAGR to two decimals, the 1Y return when 3Y is missing */
+popFunds=function(){const c=CATS.includes(S.pop)?S.pop:(S.pop=CATS[0]),L=F.filter(f=>f.s===c).slice(0,10);
+ const row=f=>{const r=f.r[1]!=null?f.r[1]:f.r[0],lab=f.r[1]!=null||r==null?'3Y CAGR':'1Y return';
+  return `<button class="li" onclick="go('fund',{id:'${f.id}'})">${amcB(f.a,1)}<div class="grow" style="min-width:0"><div class="t-s t-b ell">${f.n}</div><div class="t-xs mute">SIP from ${inr(f.sip)}</div></div><div class="pf-r"><div class="t-s t-b num ${r==null?'mute':cls(r)}">${r==null?MISS:r.toFixed(2)+'%'}</div><div class="t-xs mute">${lab}</div></div></button>`};
+ return `<h2 class="sec">Popular funds <button onclick="go('funds')">View all</button></h2>
+ <div class="hs pop-c">${CATS.map(x=>`<button class="chip ${x===c?'on':''}" aria-pressed="${x===c}" onclick="popPick('${x}')">${x}</button>`).join('')}</div>
+ <div class="card mt12" style="padding:2px 16px">${S.popLd?skRows(5):L.length?L.map(row).join(''):'<p class="t-s mute" style="text-align:center;margin:0;padding:24px 0">No funds to show right now</p>'}</div>`};
+function popPick(x){if(S.pop===x)return;S.pop=x;S.popLd=1;rerender();setTimeout(()=>{S.popLd=0;rerender()},450)}
+SCR.explore=(p={})=>({sbar:'surface',nav:'explore',html:`<header class="hdr"><h1 style="padding-left:6px">Explore</h1><button class="ib" onclick="go('compare')" aria-label="Compare funds">${ic('swap')}</button>${cartIb()}</header>
+ <div class="body"><div class="pad" style="padding-top:20px">${srchHTML({q:p.sq})}
+  <h2 class="sec" style="margin-top:28px">Discover <button onclick="go('funds')">Explore all funds</button></h2>
+  <div class="dsc2">${DSC.map(d=>`<button class="dv" onclick="go('funds',{pre:'${d[2]}'})"><i>${ic(d[0])}</i><span>${d[1]}</span></button>`).join('')}</div>
+  ${popFunds()}
+ </div></div>`,
+ after:el=>{srBind(el,{fail:p.sim==='sfail'});if(p.sq){const i=$('.sr-q',el);setTimeout(()=>{if(!i.isConnected)return;i.focus();i.setSelectionRange(i.value.length,i.value.length);i.dispatchEvent(new Event('input'))},350)}}});
+
+/* ---------- All funds (FundListScreen) ---------- */
+const PERS=['1M','3M','6M','1Y','3Y','5Y','7Y','10Y'],PMO={'1M':1,'3M':3,'6M':6,'1Y':12,'3Y':36,'5Y':60,'7Y':84,'10Y':120};
+/* a fund too young for a period has no return for it ("–") */
+function retOf(f,per){const m=PMO[per];if(ageMo(f)<m)return null;const k={'1Y':0,'3Y':1,'5Y':2}[per];if(k!==undefined)return f.r[k];if(f.r[0]==null)return null;const h=hash(f.id+per)%100/100-.5;
+ return m<12?+(f.r[0]*m/12+h*m/3).toFixed(2):f.r[2]==null?null:+(f.r[2]*(m===84?.96:.92)+h).toFixed(2)}
+const retLab=per=>PMO[per]<=12?per+' returns':per+' CAGR';
+const ATY2=[['Equity','Equity'],['Debt','Debt'],['Hybrid','Hybrid'],['Commodity','Other']];
+const SORT2=[['ret','Returns, high to low','Returns'],['aum','Fund size, high to low','Fund size'],['min','Minimum investment, low to high','Min. investment'],['name','Fund name, A to Z','A to Z']];
+/* the list the screen opens with: all equity (the API needs a type, so there's no "All"), or the Discover preset */
+function fl0(p){const pr=p.pre&&PRE[p.pre];return{a:pr?pr.a:'Equity',s:pr&&pr.s?[...pr.s]:[],h:[],r:null,sort:pr&&pr.sort||null,per:'3Y'}}
+function flF(p){const d=fl0(p);let a=Array.isArray(p.a)?p.a[0]:p.a;const s=p.s||(p.cat&&!['All','Hybrid','Debt'].includes(p.cat)?[p.cat]:null);
+ if(!a&&p.cat&&['Hybrid','Debt'].includes(p.cat))a=p.cat;if(!a&&s&&s.length){const m=F.find(f=>f.s===s[0]);if(m)a=m.c}
+ return{a:a||d.a,s:s||d.s,h:p.h||d.h,r:p.r!=null?p.r:d.r,sort:p.sort!==undefined?p.sort:d.sort,per:p.per||d.per}}
+function flList(X){const L=F.filter(f=>f.c===X.a&&(!X.s.length||X.s.includes(f.s))&&(!X.h.length||X.h.includes(f.a))&&(X.r==null||f.rk===X.r));
+ const rv=f=>{const v=retOf(f,X.per);return v==null?-1e9:v};
+ if(X.sort==='ret')L.sort((a,b)=>rv(b)-rv(a));else if(X.sort==='aum')L.sort((a,b)=>b.aum-a.aum);else if(X.sort==='min')L.sort((a,b)=>a.sip-b.sip);else if(X.sort==='name')L.sort((a,b)=>a.n.localeCompare(b.n));return L}
+function flRow(f,X){const v=retOf(f,X.per),sub=[f.c==='Commodity'?'Other':f.c,X.sort==='aum'?crore(f.aum):`SIP from ${inr(f.sip)}`].join(' · ');
+ return `<button class="li" onclick="go('fund',{id:'${f.id}'})">${amcB(f.a,1)}<div class="grow" style="min-width:0"><div class="t-s t-b ell">${f.n}</div><div class="t-xs mute mt4">${sub}</div></div><div class="pf-r"><div class="t-b num ${v==null?'mute':cls(v)}">${v==null?MISS:sgn2(v)}</div><div class="t-xs mute">${retLab(X.per)}</div></div></button>`}
+function flSet(ch){closeSheet();$$('.ddm').forEach(m=>m.remove());const p={...cur().p,...ch,ld:1};delete p.cat;delete p.f;delete p.fq;go('funds',p,{replace:true})}
+function flRetry(){const p={...cur().p,ld:1};delete p.sim;go('funds',p,{replace:true})}
+function flReset(){go('funds',{pre:cur().p.pre,ld:1},{replace:true})}
+SCR.funds=p=>{const X=flF(p),pr=p.pre&&PRE[p.pre],d=fl0(p),nf=X.h.length+(X.r!=null?1:0),catAct=X.a!=='Equity'||X.s.length>0;
+ const cl=X.s.length>1?`Category (${X.s.length})`:X.s.length?X.s[0]:(ATY2.find(t=>t[0]===X.a)||[0,'Category'])[1];
+ const so=SORT2.find(s=>s[0]===X.sort),L=flList(X),same=JSON.stringify({...X,per:0,sort:0})===JSON.stringify({...d,per:0,sort:0});
+ const list=p.ld?skRows(8)
+  :p.sim==='offline'||p.sim==='server'?failV('Couldn\'t load funds',p.sim,'flRetry()')
+  :p.sim==='empty'||(!L.length&&same)?stv('emptyList','No funds to show','There are no funds here right now. Please check again later.')
+  :!L.length?stv('noResults','No funds match','Try different filters, or clear them.','<button class="btn soft sm" onclick="flReset()">Clear filters</button>')
+  :L.map(f=>flRow(f,X)).join('');
+ return{sbar:'surface',html:`${hdr(pr?pr.t:'All funds',{onback:"ST.length>1?back():tab('explore')"})}
+ <div class="fl-pin" id="flpin">${srchHTML()}
+  <div class="row fl-bar" id="flbar"><div class="row" style="gap:8px">${pr?'':`<button class="chip fl ${catAct?'act':''}" onclick="flOpen('cat')">${esc(cl)}${ic('chevd')}</button>`}<button class="chip fl ${nf?'act':''}" onclick="flOpen('flt')">${nf?`Filter (${nf})`:'Filter'}${ic('chevd')}</button></div>
+  <div class="row" style="gap:8px"><button class="chip fl" id="perdd" aria-haspopup="listbox" aria-label="Returns for: ${X.per}" onclick="flPer(this)">${X.per}${ic('chevd')}</button><button class="chip fl srt" onclick="flSort()" aria-label="Sort by${so?': '+so[2]:''}">${ic('sort')}${so?so[2]:'Sort'}</button></div></div></div>
+ <div class="body" id="flbody"><div class="pad" style="padding-top:0">${list}</div></div>`,
+ after:el=>{srBind(el);const b=$('#flbody',el),pin=$('#flpin',el);b.addEventListener('scroll',()=>pin.classList.toggle('sc',b.scrollTop>0),{passive:true});
+  if(p.ld)setTimeout(()=>{if(cur().n!=='funds'||!cur().p.ld)return;delete cur().p.ld;rerender()},450)}}};
+/* return period: a single-select menu as wide as its chip */
+function flPer(btn){const pin=$('#flpin'),bar=$('#flbar');let m=$('.ddm',pin);if(m){m.remove();return}const X=flF(cur().p);
+ m=document.createElement('div');m.className='ddm';m.setAttribute('role','listbox');m.setAttribute('aria-label','Returns for');
+ m.style.left=(btn.offsetLeft-bar.scrollLeft)+'px';m.style.top=(btn.offsetTop+btn.offsetHeight+6)+'px';m.style.minWidth=btn.offsetWidth+'px';
+ m.innerHTML=PERS.map(x=>`<button role="option" aria-selected="${x===X.per}" class="${x===X.per?'on':''}" onclick="flSet({per:'${x}'})">${x}</button>`).join('');pin.appendChild(m)}
+/* Category and Filters sheets edit a draft; Show funds applies it, Clear all clears that sheet's filters on the list and closes */
+let FD=null;
+const ckr=(on,l,act)=>`<button class="ck rd ${on?'on':''}" role="radio" aria-checked="${!!on}" onclick="${act}"><i>${ic('check')}</i><span>${l}</span></button>`;
+function flOpen(m){const X=flF(cur().p);FD={m,a:X.a,s:[...X.s],h:[...X.h],r:X.r};sheet(m==='cat'?'Category':'Filters',`<div id="fdb">${fdBody()}</div>`)}
+function fdBody(){const ft='<div class="fl-foot"><button class="btn ghost" style="padding:0 14px" onclick="fdClear()">Clear all</button><button class="btn grow" onclick="fdApply()">Show funds</button></div>';
+ if(FD.m==='cat'){const all=[...new Set(F.filter(f=>f.c===FD.a).map(f=>f.s))],cats=[...CATS.filter(c=>all.includes(c)),...all.filter(c=>!CATS.includes(c)).sort()];
+  return `<div class="fl-h">Type</div><div class="fl-o">${ATY2.map(([v,l])=>`<button class="chip ${FD.a===v?'on':''}" aria-pressed="${FD.a===v}" onclick="fdType('${v}')">${l}</button>`).join('')}</div><div class="fl-h">Category</div>${cats.length?cats.map(c=>ckb(FD.s.includes(c),c,`fdT('s','${c}')`)).join(''):'<p class="t-s mute">Nothing to choose from right now.</p>'}${ft}`}
+ const H=Object.keys(AMC).filter(k=>F.some(f=>f.a===k)).sort((x,y)=>amcS(x).localeCompare(amcS(y)));
+ return `<div class="fl-h">Risk</div><div class="ck2">${RISK.map((l,i)=>ckr(FD.r===i,l,`fdR(${i})`)).join('')}</div><div class="fl-h">Fund house</div>${H.map(k=>ckb(FD.h.includes(k),amcS(k),`fdT('h','${k}')`)).join('')}${ft}`}
+function fdDraw(){const b=$('#fdb');if(!b)return;const sb=b.closest('.sbody'),y=sb?sb.scrollTop:0;b.innerHTML=fdBody();if(sb)sb.scrollTop=y}
+function fdType(v){if(FD.a===v)return;FD.a=v;FD.s=[];fdDraw()}
+function fdT(g,v){const i=FD[g].indexOf(v);i<0?FD[g].push(v):FD[g].splice(i,1);fdDraw()}
+function fdR(i){FD.r=i;fdDraw()}
+function fdApply(){flSet(FD.m==='cat'?{a:FD.a,s:FD.s}:{h:FD.h,r:FD.r})}
+function fdClear(){const d=fl0(cur().p);flSet(FD.m==='cat'?{a:d.a,s:d.s}:{h:[],r:null})}
+/* sort applies on tap; the return period has its own menu in the bar */
+function flSort(){const X=flF(cur().p);sheet('Sort by',SORT2.map(s=>ckr(X.sort===s[0],s[1],`flSet({sort:'${s[0]}'})`)).join(''))}
+
+/* ---------- scheme details data the app shows ---------- */
+const PEERX={'Large Cap':[['Aditya Birla SL Large Cap Fund',14.4,18.0],['Edelweiss Large Cap Fund',14.2,17.6],['Bandhan Large Cap Fund',13.2,16.8],['Franklin India Large Cap Fund',13.0,17.1],['UTI Large Cap Fund',12.6,16.5],['HSBC Large Cap Fund',12.3,15.9],['Invesco India Largecap Fund',12.1,16.2]]};
+HOLD.arb=[['TREPS & cash',18.4,'Cash'],['91-day T-Bill',9.2,'Sovereign'],['Axis Bank CD',6.1,'AAA/A1+'],['HDFC Bank',5.1,'Financials'],['HDFC Bank futures',-5.1,'Derivatives'],['Reliance Industries',4.6,'Energy'],['Reliance Industries futures',-4.6,'Derivatives'],['ICICI Bank',3.4,'Financials'],['ICICI Bank futures',-3.4,'Derivatives'],['Net current assets',-0.42,'Cash']];
+const EQP=[['Kotak Mahindra Bank','Financials'],['State Bank of India','Financials'],['Bajaj Finance','Financials'],['Hindustan Unilever','FMCG'],['HCL Technologies','IT'],['Sun Pharmaceutical','Healthcare'],['Maruti Suzuki','Auto'],['NTPC','Energy'],['UltraTech Cement','Materials'],['Titan Company','Consumer'],['Power Grid','Energy'],['Wipro','IT'],['IndusInd Bank','Financials'],['Tata Motors','Auto'],['Nestle India','FMCG'],['Cipla','Healthcare'],['Asian Paints','Materials'],['Bajaj Auto','Auto'],['Tech Mahindra','IT'],['Shriram Finance','Financials'],['Siemens','Industrials'],['Dr. Reddy’s Laboratories','Healthcare'],['Britannia Industries','FMCG'],['ONGC','Energy'],['Grasim Industries','Materials'],['Eicher Motors','Auto'],['SBI Life Insurance','Financials'],['Trent','Consumer'],['ABB India','Industrials'],['Bharat Electronics','Industrials'],['Coal India','Energy'],['JSW Steel','Materials'],['Tata Steel','Materials'],['Hindalco Industries','Materials'],['Apollo Hospitals','Healthcare'],['Hero MotoCorp','Auto'],['HDFC Life Insurance','Financials'],['LTIMindtree','IT'],['Tata Consumer Products','FMCG'],['Divi’s Laboratories','Healthcare'],['Avenue Supermarts','Consumer'],['Hindustan Aeronautics','Industrials'],['TVS Motor','Auto'],['Pidilite Industries','Materials'],['Havells India','Consumer'],['Dabur India','FMCG'],['Godrej Consumer Products','FMCG'],['Tata Power','Energy'],['GAIL','Energy'],['Bank of Baroda','Financials'],['Power Finance Corporation','Financials'],['REC','Financials'],['Indus Towers','Telecom'],['DLF','Realty'],['Godrej Properties','Realty'],['Mphasis','IT'],['Torrent Pharma','Healthcare'],['Ashok Leyland','Auto'],['Bosch','Auto'],['Marico','FMCG'],['Ambuja Cements','Materials'],['Shree Cement','Materials'],['Muthoot Finance','Financials'],['AU Small Finance Bank','Financials'],['IDFC First Bank','Financials'],['Voltas','Consumer'],['Page Industries','Consumer'],['Thermax','Industrials'],['Astral','Industrials'],['Supreme Industries','Industrials'],['KEI Industries','Industrials'],['SRF','Materials'],['Deepak Nitrite','Materials'],['PI Industries','Materials'],['Prestige Estates','Realty'],['Oberoi Realty','Realty'],['Alkem Laboratories','Healthcare'],['Fortis Healthcare','Healthcare'],['Jubilant FoodWorks','Consumer'],['Crompton Greaves Consumer','Consumer'],['Tata Elxsi','IT'],['Sonata Software','IT'],['Aditya Birla Capital','Financials'],['LIC Housing Finance','Financials'],['Varun Beverages','FMCG']];
+const DEBTP=[['7.26% GOI 2033','Sovereign'],['7.10% GOI 2034','Sovereign'],['182-day T-Bill','Sovereign'],['364-day T-Bill','Sovereign'],['7.38% Maharashtra SDL 2032','Sovereign'],['7.45% Tamil Nadu SDL 2031','Sovereign'],['Bajaj Finance 7.9% 2028','AAA/A1+'],['LIC Housing Finance 7.7% 2028','AAA/A1+'],['SIDBI 7.4% 2029','AAA/A1+'],['National Housing Bank 7.6% 2028','AAA/A1+'],['HDB Financial 8.0% 2027','AAA/A1+'],['Tata Capital 7.95% 2028','AAA/A1+'],['ICICI Bank CD','AAA/A1+'],['Kotak Mahindra Bank CD','AAA/A1+'],['Canara Bank CD','AAA/A1+'],['Punjab National Bank CD','AAA/A1+'],['Bank of Baroda CD','AAA/A1+'],['Reliance Industries CP','AAA/A1+'],['Larsen & Toubro CP','AAA/A1+'],['Indian Oil CP','AAA/A1+'],['NTPC CP','AAA/A1+'],['Export-Import Bank 7.5% 2029','AAA/A1+'],['Power Grid 7.2% 2030','AAA/A1+']];
+const holdKind=f=>f.c==='Commodity'?'gold':f.s==='Arbitrage'?'arb':f.c==='Debt'?'debt':f.s==='Small Cap'?'small':f.s==='Mid Cap'?'mid':'large';
+const topHold=f=>(holdKind(f)==='arb'?HOLD.arb:holdOf(f)).slice().sort((a,b)=>Math.abs(b[1])-Math.abs(a[1]));
+const AHC={};
+function allHoldList(f){const k=holdKind(f);if(AHC[k])return AHC[k];const top=topHold(f),N={large:58,mid:72,small:88,debt:34,gold:2,arb:40}[k],used=new Set(top.map(h=>h[0]));
+ const last=Math.min(...top.filter(h=>h[1]>0).map(h=>h[1]));let ex=[];
+ if(k==='debt'){const L=DEBTP.filter(x=>!used.has(x[0])).slice(0,N-top.length-1);ex=L.map((x,i)=>[x[0],+(last*.92*Math.pow(.9,i)).toFixed(2),x[1]]);ex.push(['Net current assets',-0.42,'Cash'])}
+ else if(k==='arb'){EQP.slice(0,(N-top.length)/2).forEach((x,i)=>{const w=+(3*Math.pow(.88,i)).toFixed(2);ex.push([x[0],w,x[1]],[x[0]+' futures',-w,'Derivatives'])})}
+ else ex=EQP.filter(x=>!used.has(x[0])).slice(0,N-top.length).map((x,i,a)=>[x[0],+Math.max(.04,last*.95*Math.pow(.004/last,i/Math.max(1,a.length-1))).toFixed(2),x[1]]);
+ return AHC[k]=[...top,...ex]}
+function hStats(f){const k=holdKind(f),h=hash(f.id);if(k==='gold')return [];
+ const eq=[['P/E ratio',fig62(18+h%1370/100)],['P/B ratio',fig62(2.4+h%230/100)]],debt=[['Yield<br>(YTM)',k==='arb'?'6.98%':'7.21%'],['Modified duration',f.s==='Liquid'?'0.11 yrs':k==='arb'?'0.31 yrs':'2.9 yrs'],['Average maturity',f.s==='Liquid'?'42 days':k==='arb'?'118 days':'3.6 yrs']],rt=[['Alpha',fig62((h%50-15)/10)],['Beta',fig62(.8+h%25/100)],['Sharpe',fig62(.7+h%60/100)],['Sortino',fig62(1+h%90/100)]];
+ if(k==='debt'||k==='arb')return debt;return f.c==='Hybrid'?[...eq,...debt,...rt]:[...eq,...rt]}
+/* rank among the category's funds by 3Y return */
+function peerRank(f){const own=F.filter(x=>x.s===f.s).map(x=>x.id===f.id?{n:f.n,id:f.id,r3:f.r[1],r5:f.r[2]}:{n:x.n,id:x.id,r3:x.r[1],r5:x.r[2]});
+ const ext=[...(PEERS[f.s]||[]),...(PEERX[f.s]||[])].filter(x=>!own.some(o=>o.n===x[0])).map(x=>({n:x[0],r3:x[1],r5:x[2]}));
+ const L=[...own,...ext].sort((a,b)=>(b.r3??-1e9)-(a.r3??-1e9));return{L,rank:L.findIndex(x=>x.id===f.id)+1,total:L.length}}
+
+/* ---------- scheme details (SchemeDetailsScreen) ---------- */
+/* prototype only: sim:'young' shows the fund as if launched 14 months ago (no 3Y / 5Y returns) */
+const fx=p=>{const f=fund(p.id);return p.sim==='young'?{...f,ln:'12 Aug 2025',r:[f.r[0],null,null],young:1}:f};
+const NPER=[['1M',1],['3M',3],['6M',6],['1Y',12],['3Y',36],['5Y',60],['Max',-1]];
+const navPers=f=>{const a=ageMo(f);return NPER.filter(([,m])=>m<0||a>=m).map(x=>x[0])};
+const navS=(f,per)=>navSeries(f.r[2]==null?{...f,r:[f.r[0],f.r[1]??f.r[0],f.r[0]]}:f,per);
+function perRet(f,per,nv){const ch=nv[nv.length-1]/nv[0]-1,m=per==='Max'?Math.max(ageMo(f),1):NPER.find(x=>x[0]===per)[1];
+ if(per==='Max')return ['CAGR since launch',(m>=12?Math.pow(1+ch,12/m)-1:ch)*100];return m<=12?[per+' returns',ch*100]:[per+' CAGR',(Math.pow(1+ch,12/m)-1)*100]}
+const skFund=()=>`<div class="pad fsum" aria-hidden="true"><div class="row top" style="gap:10px">${sk('42px',42,12)}<div class="grow col" style="gap:8px">${sk('80%',16)}${sk('55%',12)}</div></div><div class="row sb mt16">${sk('42%',30)}${sk('22%',30)}</div><div class="mt12">${sk('100%',160,12)}</div><div class="mt12">${sk('100%',30,99)}</div></div><div class="tabs">${['Overview','Returns','Holdings','About'].map(()=>`<button>${sk('64px',14)}</button>`).join('')}</div><div class="pad">${skCards(2)}</div>`;
+function wlT(id){S.wl=S.wl||[];const i=S.wl.indexOf(id);i<0?S.wl.push(id):S.wl.splice(i,1);rerender();toast(i<0?'Added to your watchlist':'Removed from your watchlist')}
+function fRetry(){const p={...cur().p};delete p.sim;LD.delete('f:'+p.id);LD.delete('f:'+p.id+':'+(p.t||'ov'));go('fund',p,{replace:true})}
+SCR.fund=p=>{const f=fx(p),t=p.t||'ov',sim=p.sim||'',wl=(S.wl||[]).includes(f.id),inCart=S.cart.includes(f.id);
+ const top=hdr('',{right:`<button class="ib ${wl?'on':''}" onclick="wlT('${f.id}')" aria-label="${wl?'On your watchlist':'Add to watchlist'}">${ic('heart')}</button><button class="ib" onclick="toast('Share link copied')" aria-label="Share">${ic('share')}</button>`});
+ const topS=top.replace('<header class="hdr ','<header style="background:var(--surface)" class="hdr ');
+ if(sim==='offline'||sim==='server')return{sbar:'surface',html:`${top}<div class="body" style="display:grid;place-items:center">${failV('Failed to load fund details',sim,'fRetry()')}</div>`};
+ const k0='f:'+p.id;if(loading(k0,650))return{sbar:'surface',html:`${top}<div class="body" data-ld="${k0}" aria-busy="true" aria-label="Loading fund details">${skFund()}</div>`};
+ const P0=navPers(f),per=P0.includes(p.per)?p.per:P0.includes('3Y')?'3Y':(P0.filter(x=>x!=='Max').pop()||'Max');
+ const nv=navS(f,per),[rl,rv]=perRet(f,per,nv),d1=+(Math.sin(f.nav)*0.6).toFixed(2),yrs=per==='Max'?Math.max(ageMo(f),1)/12:{'1M':1/12,'3M':.25,'6M':.5,'1Y':1,'3Y':3,'5Y':5}[per];
+ const navNone=sim==='navnone',navFail=sim==='navfail';
+ const chart=navNone?'':navFail?`<div class="lfn mt12"><b class="t-s">Couldn't load NAV history</b><div class="t-xs mute mt4">${WHY62.offline}</div><button class="btn soft sm" onclick="fRetry()">Retry</button></div>`
+  :`<div class="mt12">${lineChart([{d:nv,c:rv>=0?'var(--c1)':'var(--red)',fill:1,n:'NAV'}],{h:160,fmt:v=>inr(v,2),ax:v=>'₹'+(v>=1000?fmt(Math.round(v)):Number.isInteger(v)?v:v.toFixed(1)),x:xDates(yrs),title:'NAV'})}</div>
+   <div class="t-xs mute mt4" style="text-align:center">Touch and drag the chart to see past NAV</div>
+   ${P0.length>1?`<div class="navc ${P0.length<5?'few':''} mt8">${P0.map(x=>`<button class="chip ${x===per?'on':''}" aria-pressed="${x===per}" onclick="go('fund',{...cur().p,per:'${x}'},{replace:true})">${x}</button>`).join('')}</div>`:''}`;
+ const sum=`<div class="pad fsum"><div class="row top" style="gap:10px">${amcB(f.a)}<div class="grow" style="min-width:0"><div class="t-m" role="heading" aria-level="1">${f.n}</div><div class="row mt4" style="gap:6px;flex-wrap:wrap"><span class="tag">${f.c}</span><span class="tag">${f.s}</span><span class="tag" style="background:${RC[f.rk]}22;color:${RC[f.rk]}">${RISK[f.rk]}</span></div></div></div>
+  <div class="row sb mt16" style="align-items:flex-end;gap:10px"><div><div class="t-xs mute">NAV on ${f.navDate}</div><div class="t-l num">${inr(f.nav,2)} <span class="t-s ${cls(d1)}">${pct(d1)}</span></div></div>${navNone||navFail?'':`<div style="text-align:right"><div class="t-xs mute">${rl}</div><div class="t-m num ${cls(rv)}">${sgn2(rv)}</div></div>`}</div>${chart}</div>`;
+ const TABS=[['ov','Overview'],['ret','Returns'],['hold','Holdings'],['info','About']],kt=k0+':'+t;
+ const FT={ret:'Couldn\'t load returns',hold:'Couldn\'t load holdings',info:'Couldn\'t load fund details'},NA={ret:'Returns aren\'t available for this fund yet.',hold:'Holdings aren\'t available for this fund yet.',info:'Details aren\'t available for this fund yet.'};
+ const b=t==='ov'?ovTab(f):sim===t+'-fail'?failV(FT[t],'offline','fRetry()'):sim===t+'-na'?naV(NA[t]):loading(kt)?`<div data-ld="${kt}" aria-busy="true">${skCards(t==='info'?4:3)}</div>`:t==='ret'?retTab(f):t==='hold'?holdTab(f):aboutTab(f);
+ return{sbar:'surface',html:`${topS}<div class="body">${sum}
+ <div class="tabs" role="tablist" style="position:sticky;top:0;z-index:2">${TABS.map(x=>`<button role="tab" aria-selected="${t===x[0]}" class="${t===x[0]?'on':''}" onclick="go('fund',{...cur().p,t:'${x[0]}'},{replace:true})">${x[1]}</button>`).join('')}</div>
+ <div class="pad">${b}</div></div>
+ <div class="foot"><button class="btn line" style="padding:0 16px" onclick="${inCart?'openCart()':`S.cart.push('${f.id}');rerender();toast('Added to cart. Invest in several funds at once.')`}">${inCart?'View cart':'Add to cart'}</button><button class="btn grow" onclick="startInvest([['${f.id}',${Math.max(f.sip,1000)}]],'sip')">Invest now</button></div>`,
+ after:el=>rc2Bind(el,f)}};
+
+/* Overview: facts (Plan where the design had NAV date, which sits by the NAV), riskometer, returns calculator. No Prodigy AI take yet. */
+function ovTab(f){const B=BENCH[f.s],facts=[['Plan','Regular · Growth'],['Launched',f.ln],['Fund size',crore(f.aum)],['Expense ratio',f.er.toFixed(2)+'%'],['Min. SIP',inr(f.sip)],['Min. lump sum',inr(f.lump)],['Lock-in',f.s==='ELSS'?'3 years':'None'],['Benchmark',B?B[0]:MISS]];
+ return `<div class="card"><div class="grid2">${facts.map(x=>`<div class="stat"><span class="k">${x[0]}</span><span class="v t-s">${x[1]}</span></div>`).join('')}</div><div class="hr"></div><div class="stat"><span class="k">Exit load</span><span class="v t-s">${f.el||'Nil'}</span></div></div>
+ <div class="card"><b>Riskometer</b>${riskometer(f.rk)}<p class="t-xs mute" style="text-align:center;margin:8px 0 0">As per the AMC’s latest disclosure</p></div>${rc2Card(f)}`}
+
+/* returns calculator: this fund against a bank RD (SIP) or FD (one-time) at 6.6% p.a.; 1 / 3 / 5 years by fund age; none under 3 years */
+const RC2={m:'sip',a:{sip:5000,lump:100000},y:3,sel:0},BANKR=6.6;
+const rc2Years=f=>ageMo(f)<36?[]:[1,3,5].filter(y=>ageMo(f)>=y*12&&f.r[{1:0,3:1,5:2}[y]]!=null);
+const rc2Tot=(f,y)=>(Math.pow(1+f.r[{1:0,3:1,5:2}[y]]/100,y)-1)*100; /* total return over the period, as the API sends it */
+function rc2FV(m,a,T,y){if(m==='lump')return a*(1+T/100);const n=y*12,i=Math.pow(1+T/100,1/n)-1;return i?a*(Math.pow(1+i,n)-1)/i*(1+i):a*n}
+function bankFV(m,a,y){const q=BANKR/400;if(m==='lump')return a*Math.pow(1+q,4*y);let v=0;for(let k=0;k<y*12;k++)v+=a*Math.pow(1+q,4*(y*12-k)/12);return v}
+function rc2Card(f){const Y=rc2Years(f);if(!Y.length)return '';if(!Y.includes(RC2.y))RC2.y=Y.includes(3)?3:Y[Y.length-1];
+ return `<div class="card" id="rc2"><div class="row sb"><b>Returns calculator</b><span class="t-xs mute">Based on past returns</span></div>
+ <div class="seg mt12" role="group" aria-label="Investment type">${[['sip','Monthly SIP'],['lump','One-time']].map(x=>`<button data-rm="${x[0]}" class="${RC2.m===x[0]?'on':''}">${x[1]}</button>`).join('')}</div>
+ <div class="fld mt12"><label for="rc2a" id="rc2l">${RC2.m==='sip'?'Amount every month':'Amount invested once'}</label><div class="row inp cin" style="gap:6px;padding:0 14px"><span class="mute">₹</span><input id="rc2a" inputmode="numeric" value="${fmt(RC2.a[RC2.m])}"></div></div>
+ <div class="fld" style="margin-bottom:0"><label>If you had invested for</label><div class="seg" role="group" aria-label="Time period">${Y.map(y=>`<button data-ry="${y}" class="${RC2.y===y?'on':''}">${y===1?'1 year':y+' years'}</button>`).join('')}</div></div>
+ <div id="rc2o"></div></div>`}
+function rc2Out(f){const a=RC2.a[RC2.m],y=RC2.y,inv=RC2.m==='sip'?a*12*y:a;
+ if(!a)return '<p class="t-s mute mt16" style="margin-bottom:0">Enter an amount to see what it would be worth.</p>';
+ const T=rc2Tot(f,y),R=[{l:'This fund',sub:`${T.toFixed(1)}% in ${y}Y`,v:rc2FV(RC2.m,a,T,y),c:'var(--c1)'},{l:RC2.m==='sip'?'Bank RD':'Bank FD',sub:`${BANKR}% p.a.`,v:bankFV(RC2.m,a,y),c:'var(--cn)'}],me=R[0],gain=me.v-inv,si=Math.min(RC2.sel,1),sel=R[si];
+ const W=320,H=180,tp=24,base=140,mx=Math.max(inv,...R.map(x=>x.v))*1.08,sc=v=>Math.max(2,v/mx*(base-tp)),cw=W/2,bw=56,iy=base-sc(inv);
+ const bars=R.map((x,i)=>{const h=sc(x.v),cx=cw*i+cw/2,x0=cx-bw/2,y0=base-h,rr=Math.min(4,h);
+  return `<g class="rc-b${i===si?' on':''}" data-ri="${i}" tabindex="0" role="button" aria-label="${x.l}: ${inr(Math.round(x.v))}" style="opacity:${i===si?1:.55}"><rect x="${cw*i+2}" y="0" width="${cw-4}" height="${H}" fill="transparent"/><path d="M${x0} ${base}V${y0+rr}Q${x0} ${y0} ${x0+rr} ${y0}H${x0+bw-rr}Q${x0+bw} ${y0} ${x0+bw} ${y0+rr}V${base}Z" fill="${x.c}"/><text x="${cx}" y="${y0-7}" text-anchor="middle" class="rc-v">${inrS(Math.round(x.v))}</text><text x="${cx}" y="${base+18}" text-anchor="middle" class="rc-l">${x.l}</text><text x="${cx}" y="${base+33}" text-anchor="middle" class="rc-s">${x.sub}</text></g>`}).join('');
+ return `<div class="mt16" style="text-align:center"><div class="t-xs mute">Your ${inrS(inv)} would be worth</div><div class="t-xl num">${inr(Math.round(me.v))}</div>
+  <div class="grid3 ctr mt12"><div class="stat"><span class="k">Invested</span><span class="v" style="font-size:15px">${inrS(inv)}</span></div><div class="stat"><span class="k">Gains</span><span class="v ${cls(gain)}" style="font-size:15px">${gainS(gain)}</span></div><div class="stat"><span class="k">Absolute return</span><span class="v ${cls(gain)}" style="font-size:15px">${pct(gain/inv*100,1)}</span></div></div>
+  <div class="t-xs mute mt8">Using this fund’s ${y}-year return of ${T.toFixed(1)}%</div></div>
+ <div class="hr"></div><b class="t-s">Compared with other options</b>
+ <svg class="rc-ch mt8" viewBox="0 0 ${W} ${H}" role="img" aria-label="Value of your investment in this fund and in a bank deposit"><line x1="0" x2="${W}" y1="${base}" y2="${base}" stroke="var(--ch-ax)" stroke-width="1"/>${bars}<line x1="0" x2="${W}" y1="${iy}" y2="${iy}" stroke="var(--ch-ax)" stroke-width="1" stroke-dasharray="4 4" pointer-events="none"/></svg>
+ <div class="row t-xs mute mt4" style="gap:6px;justify-content:center"><svg width="18" height="2" aria-hidden="true"><line x1="0" x2="18" y1="1" y2="1" stroke="var(--ch-ax)" stroke-width="1.5" stroke-dasharray="4 3"/></svg>Amount invested: ${inrS(inv)}</div>
+ <div class="rc-tip t-s"><span class="sw" style="background:${sel.c}"></span><span class="grow ell"><b>${sel.l}</b> <span class="mute">· ${sel.sub}</span></span><b class="num ${cls(sel.v-inv)}">${gainS(sel.v-inv)}</b></div>
+ <p class="note mt8" style="margin-bottom:0">Tap a bar to see its gains. Past performance does not guarantee future returns. SIP values assume an instalment at the start of each month. Bank FD and RD values assume ${BANKR}% p.a., compounded quarterly.</p>`}
+function rc2Bind(el,f){const box=$('#rc2',el);if(!box)return;const out=$('#rc2o',box),inp=$('#rc2a',box);
+ const draw=()=>{out.innerHTML=rc2Out(f);$$('.rc-b',out).forEach(g=>{const pick=()=>{RC2.sel=+g.dataset.ri;draw()};g.onclick=pick;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick()}}})};
+ inp.oninput=()=>{const v=Math.min(1e8,+(inp.value.replace(/\D/g,'')||0));RC2.a[RC2.m]=v;inp.value=v?fmt(v):'';draw()};
+ $$('[data-rm]',box).forEach(b=>b.onclick=()=>{RC2.m=b.dataset.rm;$$('[data-rm]',box).forEach(x=>x.classList.toggle('on',x===b));$('#rc2l',box).textContent=RC2.m==='sip'?'Amount every month':'Amount invested once';inp.value=fmt(RC2.a[RC2.m]);draw()});
+ $$('[data-ry]',box).forEach(b=>b.onclick=()=>{RC2.y=+b.dataset.ry;$$('[data-ry]',box).forEach(x=>x.classList.toggle('on',x===b));draw()});draw()}
+
+/* Returns tab: trailing returns, 3-year rolling returns, peers */
+function retTab(f){const B=BENCH[f.s],ks=[['1Y',0],['3Y',1],['5Y',2]].filter(([,i])=>f.r[i]!=null);
+ const cell=(v,me)=>v==null?`<td class="mute">${MISS}</td>`:me?`<td class="${cls(v)}"><b>${rate1(v)}</b></td>`:`<td>${rate1(v)}</td>`;
+ const ann=ks.filter(([k])=>k!=='1Y').map(x=>x[0]),note=[ann.length?`Annualised for ${ann.join(' and ')}.`:'',B?`Benchmark: ${B[0]}`:''].filter(Boolean).join(' ');
+ const trail=`<div class="card"><b>Trailing returns</b><table class="t mt8"><tr><th></th>${ks.map(k=>`<th>${k[0]}</th>`).join('')}</tr><tr><td><b>This fund</b></td>${ks.map(([,i])=>cell(f.r[i],1)).join('')}</tr>${B?`<tr><td>Benchmark</td>${ks.map(([,i])=>cell(B[1][i])).join('')}</tr><tr><td>Category avg.</td>${ks.map(([,i])=>cell(B[2][i])).join('')}</tr>`:''}</table>${note?`<p class="t-xs mute" style="text-align:center;margin:8px 0 0">${note}</p>`:''}</div>`;
+ let roll='';if(f.r[1]!=null){const R=[[Math.max(0,8-f.r[1]/3),'Below 0%'],[12,'0 to 8%'],[24,'8 to 12%'],[30,'12 to 15%'],[Math.max(10,f.r[1]*1.5),'Above 15%']],rt=R.reduce((a,x)=>a+x[0],0),r5=f.r[2]??f.r[1];
+  roll=`<div class="card"><b>3-year rolling returns</b><p class="t-s mute mt4" style="margin-bottom:0">How often investors who stayed 3 years earned each range, since launch</p><div class="col mt12" style="gap:10px">${R.map(x=>{const s=Math.round(x[0]/rt*100);return `<div class="row t-s" style="gap:10px"><span style="width:84px;flex:none" class="mute">${x[1]}</span><div class="pbar grow"><i style="width:${s>0?`max(10px,${s}%)`:0};background:${x[1]==='Below 0%'?'var(--red)':'var(--brand)'}"></i></div><b class="num" style="width:40px;text-align:right">${s}%</b></div>`}).join('')}</div>
+  <div class="grid3 ctr mt16"><div class="stat"><span class="k">Average</span><span class="v">${rate1(r5*.85)}</span></div><div class="stat"><span class="k">Best</span><span class="v up">${rate1(r5*1.9)}</span></div><div class="stat"><span class="k">Worst</span><span class="v ${f.c==='Debt'?'up':'dn'}">${rate1(f.c==='Debt'?r5*.6:-r5*.15)}</span></div></div></div>`}
+ /* at most 10 peers; past the 10th, the fund keeps the last place after a "…" row */
+ const P=peerRank(f),rows=P.rank<=10?P.L.slice(0,10):[...P.L.slice(0,9),null,P.L[P.rank-1]],nm=x=>x.n.replace(/ Fund$/,'');
+ const prow=x=>{if(!x)return '<tr class="pg" aria-hidden="true"><td colspan="3">…</td></tr>';const me=x.id===f.id,tap=x.id&&!me;
+  return `<tr ${me?'style="font-weight:600"':''} ${tap?`class="tap" role="button" tabindex="0" onclick="go('fund',{id:'${x.id}'},{replace:true})"`:''}><td>${esc(nm(x))}</td><td>${rate1(x.r3)}</td><td>${rate1(x.r5)}</td></tr>`};
+ const peers=`<div class="card"><div class="row sb" style="gap:8px"><b>Peers in ${f.s}</b>${f.young?'':`<span class="tag b">Rank ${P.rank} of ${P.total}</span>`}</div><table class="t mt8"><tr><th>Fund</th><th>3Y</th><th>5Y</th></tr>${rows.map(prow).join('')}</table><button class="btn soft sm block mt12" onclick="go('compare',{a:'${f.id}'})">Compare side by side</button></div>`;
+ return trail+roll+peers}
+
+/* Holdings tab: allocation, portfolio figures, top holdings (with a "View all" sheet) */
+function holdTab(f){const k=holdKind(f),H=topHold(f),tot=allHoldList(f).length,pos={};H.filter(h=>h[1]>0).forEach(h=>pos[h[2]]=(pos[h[2]]||0)+h[1]);
+ const ps=Object.values(pos).reduce((a,b)=>a+b,0),sec=Object.entries(pos).map(([l,v])=>[l,+(v/ps*100).toFixed(1)]).sort((a,b)=>b[1]-a[1]);
+ const alloc=`<div class="card"><b>${k==='debt'?'Credit quality':'Sector allocation'}</b><div class="row gap12 mt12">${donut(sec.map((s,i)=>({v:s[1],c:SECC[Math.min(i,6)],l:s[0]})),120,16,'')}<div class="grow" style="min-width:0">${legend(sec.map((s,i)=>({l:s[0],v:s[1]+'%',c:SECC[Math.min(i,6)]})))}</div></div></div>`;
+ const st=hStats(f),stats=st.length?`<div class="card"><div class="stg">${st.map(x=>`<div class="stat"><span class="k">${x[0]}</span><span class="v" style="font-size:17px">${x[1]}</span></div>`).join('')}</div></div>`:'';
+ const mx=Math.max(...H.map(h=>Math.abs(h[1])));
+ const topC=`<div class="card"><div class="row sb" style="align-items:baseline;gap:8px"><b>${H.length===1?'Top holding':`Top ${H.length} holdings`}</b>${tot>H.length?`<button class="lnk" onclick="allHold('${f.id}')">View all holdings</button>`:''}</div>
+  <div class="col mt12" style="gap:12px">${H.map(h=>`<div><div class="row sb t-s" style="gap:8px;align-items:baseline"><span class="ell" style="min-width:0">${esc(h[0])}<span class="t-xs mute"> · ${h[2]}</span></span><b class="num">${wgt(h[1])}</b></div><div class="pbar sm mt4"><i style="width:${Math.abs(h[1])/mx*100}%;background:${h[1]<0?'var(--cn)':'var(--c1)'}"></i></div></div>`).join('')}</div>
+  <p class="note mt12" style="margin-bottom:0">As of 30 Sep 2026 portfolio disclosure</p></div>`;
+ return alloc+stats+topC}
+/* every holding, 25 at a time as the list scrolls */
+function allHold(id){const A=allHoldList(fund(id));let n=Math.min(25,A.length),busy=false;
+ const rowH=h=>`<div class="ah-r"><div class="grow" style="min-width:0"><div class="t-s">${esc(h[0])}</div><div class="t-xs mute">${h[2]}</div></div><b class="num t-s">${wgt(h[1])}</b></div>`;
+ const skH=()=>Array.from({length:2},()=>`<div class="ah-r" aria-hidden="true"><div class="grow col" style="gap:6px">${sk('60%',12)}${sk('30%',10)}</div>${sk('40px',12)}</div>`).join('');
+ const draw=()=>{const l=$('#ahl');if(l)l.innerHTML=A.slice(0,n).map(rowH).join('')+(n<A.length?skH():'')};
+ sheet('All holdings',`<p class="t-xs mute" style="margin:0 0 8px">${A.length} holdings · As of 30 Sep 2026 portfolio disclosure</p><div class="ah-h"><span>Holding</span><span>% of fund</span></div><div id="ahl"></div>`,
+  {after:ov=>{$('.sheet',ov).style.height='88%';draw();const sb=$('.sbody',ov);sb.addEventListener('scroll',()=>{if(busy||n>=A.length)return;if(sb.scrollTop+sb.clientHeight>sb.scrollHeight-200){busy=true;setTimeout(()=>{n=Math.min(n+25,A.length);draw();busy=false},450)}},{passive:true})}})}
+
+/* About tab: fund managers, fund house, how it's taxed, documents */
+const QUAL=['CA, CFA','MBA (Finance), CFA','B.Tech, PGDM','CA, MBA (Finance)'];
+function mgrCard(m,k,f){const h=hash(m+f.id),yr=2012+h%9,first=m.split(' ')[0];
+ const bg=`${first} has ${14+h%12} years of experience in equity research and fund management. Before joining ${AMC[f.a][0]} in ${yr}, ${first} was a senior analyst covering financials and consumer companies at a leading brokerage. ${first} looks for businesses with durable earnings at reasonable valuations, and keeps portfolio turnover low. Also manages ${2+h%4} other schemes with ₹${fmt(12000+h%30*1000)} Cr in assets.`;
+ return `<div class="card row top gap12 mgr"><div class="av" style="background:${['var(--c1)','var(--c2)','var(--c3)','var(--c5)'][k%4]}" aria-hidden="true">${ini(m)}</div><div class="grow" style="min-width:0"><b>${m}</b><div class="t-xs mute">Fund manager since ${MON[h%12]} ${yr}</div><div class="t-xs mute">${QUAL[h%4]}</div><p class="t-s ink2 rm">${bg}</p><button class="lnk" onclick="rmT(this)">Read more</button></div></div>`}
+function rmT(b){const o=b.previousElementSibling.classList.toggle('open');b.textContent=o?'Read less':'Read more'}
+function taxItems(f){if(f.c==='Equity'||f.s==='Arbitrage'||f.s==='Dynamic Asset Allocation')return [['Short-term capital gains','Held less than 12 months: gains taxed at 20%.'],['Long-term capital gains','Held 12 months or more: gains above ₹1.25 lakh a year taxed at 12.5%.']];
+ if(f.c==='Debt')return [['Capital gains','Any holding period: gains are added to your income and taxed at your slab rate.']];
+ return [['Short-term capital gains','Held 24 months or less: gains taxed at your slab rate.'],['Long-term capital gains','Held more than 24 months: gains taxed at 12.5%.']]}
+function aboutTab(f){return f.mg.map((m,k)=>mgrCard(m,k,f)).join('')+
+ `<div class="card"><b>Fund house</b><div class="kv mt8"><span class="mute">Name</span><span>${AMC[f.a][0]}</span></div><div class="kv"><span class="mute">Total assets managed</span><span>${crore(f.aum*12)}</span></div><div class="kv" style="border-bottom:0"><span class="mute">Schemes</span><span>${60+f.aum%40}</span></div></div>
+ <div class="card"><b>How it’s taxed</b><div class="col mt12" style="gap:12px">${taxItems(f).map(x=>`<div class="row top" style="gap:10px"><span style="color:var(--brand-fg);flex:none">${ic('info')}</span><div><b class="t-s">${x[0]}</b><div class="t-s ink2">${x[1]}</div></div></div>`).join('')}</div><p class="note mt12" style="margin-bottom:0">Based on tax rules for FY 2026-27. Dividends, if any, are taxed at your slab rate. Tax rules may change. Consult your tax adviser.</p></div>
+ <div class="card" style="padding:4px 16px">${['Scheme Information Document (SID)','Key Information Memorandum (KIM)','Monthly factsheet, Sep 2026'].map(x=>`<button class="li" onclick="toast('Opens the PDF outside the app')" aria-label="${x}. Opens the PDF"><div class="ic">${ic('doc')}</div><span class="grow t-s t-b">${x}</span>${ic('download','mute')}</button>`).join('')}</div>`}
+
+/* ---------- Compare funds (SchemeCompareScreen) ---------- */
+function cmpPick(side){const p=cur().p,o=side==='a'?'b':'a',L=side.toUpperCase();
+ sheet(`Choose fund ${L}`,srchHTML({inline:1}),{after:ov=>{srBind(ov,{inline:1,other:p[o],otherL:o.toUpperCase(),pick:id=>{closeSheet();if(id===cur().p[o])return;go('compare',{...cur().p,[side]:id},{replace:true})}});setTimeout(()=>{const i=$('.sr-q',ov);if(i)i.focus()},250)}})}
+function cmpRetry(){const p={...cur().p};delete p.sim;LD.delete('cmp:'+p.a+':'+p.b);go('compare',p,{replace:true})}
+const cmpMark=(s,end)=>`<span class="lm" ${end?'style="justify-content:flex-end;width:100%"':''}><i style="background:${s==='A'?'var(--c1)':'var(--c2)'}"></i>${s}</span>`;
+/* growth of ₹10,000 over the longest of 5Y / 3Y / 1Y both funds are old enough for; no chart if either is under a year */
+function cmpChart(A,B){const y=[5,3,1].find(n=>ageMo(A)>=n*12&&ageMo(B)>=n*12);if(!y)return '';const s1=navSeries(A,y+'Y'),s2=navSeries(B,y+'Y');
+ const lab=y===1?['Oct 25','Jan 26','Apr 26','Jul 26','Oct 26']:Array.from({length:y+1},(_,i)=>String(2026-y+i));
+ return `<div class="card"><b>Growth of ₹10,000 over ${y===1?'1 year':y+' years'}</b><div class="mt8">${lineChart([{d:s1.map(v=>v/s1[0]*1e4),c:'var(--c1)',n:'A · '+A.n},{d:s2.map(v=>v/s2[0]*1e4),c:'var(--c2)',n:'B · '+B.n}],{h:160,labels:lab,fmt:v=>inr(Math.round(v)),ax:fCompact,x:xDates(y),title:'Growth of ₹10,000'})}</div></div>`}
+function cmpTable(A,B){const rk=f=>{const P=peerRank(f);return P.rank?`${P.rank} of ${P.total}`:MISS};
+ const rows=[['Category',f=>f.s],['Fund house',f=>AMC[f.a][0]],['1Y return',f=>rate1(f.r[0])],['3Y return',f=>rate1(f.r[1])],['5Y return',f=>rate1(f.r[2])],['Category rank',rk],['Expense ratio',f=>f.er.toFixed(2)+'%'],['Fund size',f=>crore(f.aum)],['Risk',f=>RISK[f.rk]],['Min. SIP',f=>inr(f.sip)],['Min. lump sum',f=>inr(f.lump)],['Exit load',f=>f.el||MISS]];
+ return `<div class="card"><table class="t cmp-t"><tr><th></th><th>${cmpMark('A',1)}</th><th>${cmpMark('B',1)}</th></tr>${rows.map(r=>`<tr><td class="mute">${r[0]}</td><td aria-label="A, ${esc(r[1](A))}">${esc(r[1](A))}</td><td aria-label="B, ${esc(r[1](B))}">${esc(r[1](B))}</td></tr>`).join('')}</table></div>`}
+SCR.compare=(p={})=>{const A=p.a&&fund(p.a),B=p.b&&fund(p.b),key='cmp:'+p.a+':'+p.b;
+ const pick=(s,f)=>`<button class="self" onclick="cmpPick('${s}')" aria-label="Fund ${s.toUpperCase()}: ${f?esc(f.n):'Choose a fund'}">${cmpMark(s.toUpperCase())}<span class="grow sv ${f?'':'mute'}">${f?esc(f.n):'Choose a fund'}</span>${ic('chevd')}</button>`;
+ const body=!A||!B?stv('emptyList','Pick two funds to compare','Choose fund A and fund B above to see them side by side.')
+  :p.sim==='fail'?failV('Couldn\'t compare these funds','offline','cmpRetry()')
+  :p.sim==='na'?naV('A comparison isn\'t available for these funds yet.')
+  :loading(key)?`<div data-ld="${key}" aria-busy="true">${skCards(2)}</div>`
+  :cmpChart(A,B)+cmpTable(A,B);
+ return{sbar:'surface',html:`${hdr('Compare funds')}<div class="body pad"><div class="grid2">${pick('a',A)}${pick('b',B)}</div><div class="mt12">${body}</div></div>`}};
+
+/* ---------- sign-in: walkthrough, phone, OTP ---------- */
+const _walk62=SCR.walk;SCR.walk=p=>{const r=_walk62(p);r.html=r.html.replace('SEBI Registered Investment Adviser, INA000021669</div>','SEBI Registered Investment Adviser, INA000021669<br>AMFI ARN: 21399</div>').replace('<div class="row" style="gap:6px">',`<div class="row" style="gap:6px" role="img" aria-label="Step ${(p.i||0)+1} of ${WALK.length}">`);return r};
+SCR.login=(p={})=>({sbar:'surface',html:`<div class="body pad" style="background:var(--surface)">
+ <div class="row sb" style="align-items:flex-start"><img src="${LOGO_MARK}" alt="Prodigy Pro" style="width:40px;margin:6px 0 0"><button class="btn ghost sm" onclick="toast('Opens Help & Support')">Help</button></div>
+ <div class="onb-hero">${onb('login')}</div>
+ <div class="t-l" style="font-size:28px">Let’s get you started</div><p class="mute mt8">Enter your mobile number. We’ll send a 4-digit code to verify it’s you.</p>
+ <div class="fld mt24"><label for="mob">Mobile number</label><div class="row" style="gap:8px"><div class="inp pre" style="width:72px;display:grid;place-items:center;flex:none">+91</div><input class="inp num" id="mob" inputmode="numeric" autocomplete="tel-national" placeholder="98765 43210" value=""></div><span class="err-t" id="merr" role="alert"></span></div>
+ <button class="btn block mt8" id="sendOtp" disabled>Send OTP</button>
+ <p class="t-xs mute mt16" style="line-height:1.6">By continuing, you agree to BFC Capital’s <a href="#" onclick="legal('Terms & Conditions');return false">Terms & Conditions</a> and <a href="#" onclick="legal('Privacy Policy');return false">Privacy Policy</a>.</p>
+ <div class="card soft row mt24" style="align-items:flex-start"><span class="br">${ic('shield')}</span><div class="t-s ink2">Your data is encrypted end to end. We never share it without your consent.</div></div>
+ <p class="t-xs mute mt16" style="text-align:center">Prototype: 90000 00000 shows a code that couldn’t be sent.</p></div>`,
+ after:el=>{const m=$('#mob',el),b=$('#sendOtp',el),er=$('#merr',el);setTimeout(()=>m.focus(),300);
+  /* a pasted "+91 98765 43210" or "098765 43210" keeps its ten digits */
+  const nat=v=>{let d=v.replace(/\D/g,'');if(d.length>10&&d.startsWith('91'))d=d.slice(2);else if(d.length>10&&d.startsWith('0'))d=d.slice(1);return d.slice(0,10)};
+  const chk=()=>{const ok=/^[6-9]\d{9}$/.test(m.value);b.disabled=!ok;er.textContent=m.value.length===10&&!ok?'Indian mobile numbers start with 6, 7, 8 or 9.':''};
+  m.oninput=()=>{m.value=nat(m.value);chk()};m.onkeydown=e=>{if(e.key==='Enter')b.click()};
+  b.onclick=async()=>{if(b.disabled)return;S.mobile=m.value;b.textContent='Sending…';b.disabled=true;m.disabled=true;await sleep(700);
+   if(p.fail||m.value==='9000000000'){b.textContent='Send OTP';m.disabled=false;chk();er.textContent='Unable to send OTP! Please check your internet connection';return}go('otp')}}});
+SCR.otp=()=>({sbar:'surface',html:`${hdr('',{right:'<button class="btn ghost sm" onclick="toast(\'Opens Help & Support\')">Help</button>'})}<div class="body pad" style="background:var(--surface)">
+ <div class="onb-hero">${onb('otp')}</div>
+ <div class="t-l" style="font-size:28px">Verify your number</div><p class="mute mt8">Enter the 4-digit code sent to <b class="ink2">${mobF()}</b> <a href="#" onclick="back();return false">Edit</a></p>
+ <div class="mt24">${otpBoxes(4)}</div><p class="err-t" id="oerr" role="alert" style="text-align:center;margin:8px 0 0;min-height:18px"></p>
+ <div class="t-s mute num" id="rs" style="text-align:center;min-height:38px;display:grid;place-items:center"></div>
+ <button class="btn block mt8" id="vOtp" disabled>Verify OTP</button><p class="t-xs mute mt12" style="text-align:center">Prototype: any 4 digits work; 0000 is refused.</p></div>`,
+ after:el=>{/* resend after 15 s, then 30 s and 60 s; at most two resends */
+  const W=[15,30,60],rs=$('#rs',el),clk=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;let left=0,sent=0,tm=null,code='';
+  const draw=()=>{if(left>0){rs.textContent='Resend code in '+clk(left);return}if(sent>=2){rs.textContent='Try after some time';return}
+   rs.innerHTML='<a href="#" id="rsl">Resend code</a>';$('#rsl',el).onclick=async e=>{e.preventDefault();rs.textContent='Sending…';await sleep(600);sent++;toast('OTP has been resent to '+mobF());start()}};
+  const start=()=>{left=W[sent];draw();clearInterval(tm);tm=setInterval(()=>{if(!el.isConnected){clearInterval(tm);return}left--;draw();if(left<=0)clearInterval(tm)},1000)};start();
+  wireOtp(el,v=>{code=v;$('#vOtp',el).disabled=v.length<4;$('#oerr',el).textContent=''});
+  $('#vOtp',el).onclick=async e=>{const b=e.target;b.textContent='Verifying…';b.disabled=true;await sleep(800);
+   if(code==='0000'){b.textContent='Verify OTP';b.disabled=false;$('#oerr',el).textContent='Incorrect OTP. Please try again.';return}S.consent?go('onboard',{},{reset:true}):consentSheet()}}});
+
+/* ---------- screen map: the edge cases, as built ---------- */
+MAP.unshift(['As built (v6.2)',[
+ ['Walkthrough (with AMFI ARN)','walk'],['Login: code couldn’t be sent','login',{fail:1}],['OTP: resend and refused code','otp'],
+ ['Explore','explore'],['Search results','explore',{sq:'hdfc'}],['Search: no funds match','explore',{sq:'zzfund'}],['Search: couldn’t search','explore',{sq:'axis',sim:'sfail'}],
+ ['All funds (equity by default)','funds'],['Discover preset: Debt funds','funds',{pre:'debt'}],['All funds: no funds match','funds',{h:['tata'],r:0}],['All funds: nothing to show','funds',{sim:'empty'}],['All funds: couldn’t load','funds',{sim:'offline'}],
+ ['Fund details','fund',{id:'pfc'}],['Fund: failed to load (offline)','fund',{id:'pfc',sim:'offline'}],['Fund: failed to load (server)','fund',{id:'pfc',sim:'server'}],['Fund: under 2 years old','fund',{id:'kmu',sim:'young'}],['Fund: NAV chart failed','fund',{id:'pfc',sim:'navfail'}],['Fund: no NAV history yet','fund',{id:'pfc',sim:'navnone'}],
+ ['Returns: ranked past the top 10','fund',{id:'alc',t:'ret'}],['Returns: not available','fund',{id:'pfc',t:'ret',sim:'ret-na'}],['Holdings: debt fund','fund',{id:'icb',t:'hold'}],['Holdings: short positions','fund',{id:'earb',t:'hold'}],['Holdings: couldn’t load','fund',{id:'pfc',t:'hold',sim:'hold-fail'}],['About tab','fund',{id:'nlc',t:'info'}],['About: not available','fund',{id:'nlc',t:'info',sim:'info-na'}],
+ ['Compare: pick two funds','compare'],['Compare: from Peers (A picked)','compare',{a:'pfc'}],['Compare: two funds','compare',{a:'pfc',b:'hfc'}],['Compare: couldn’t compare','compare',{a:'pfc',b:'hfc',sim:'fail'}]]]);
+const _mapHTML62=mapHTML;mapHTML=function(){return _mapHTML62().replace('Prodigy Pro prototype · v6<','Prodigy Pro prototype · v6.2<')};
 
 /* ============ init ============ */
 $('#twinFab').innerHTML=ic('monitor')+'Open web version';
