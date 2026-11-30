@@ -1979,7 +1979,7 @@ SCR.home=()=>{const T=totals(),isNew=T.n===0,up=S.sips.filter(s=>s.st==='active'
  </div>
  <div class="pad" style="padding-top:0">
   <h2 class="sec">What would you like to do?</h2>
-  <div class="grid4">${[['umbrella','Emergency fund',"go('emergency')"],['star','Recommended funds',"go('recommended')"],['layers','SIF',"go('sif')"],['rocket','NFOs',"go('nfo')"],['hand','Loan against MF',"go('loan')"],['coins','Start with ₹100',"go('funds',{f:'sip100'})"],['shield','Tax saver',"go('funds',{s:['ELSS']})"],['brief','PMS & AIF',"go('soon')",1]].map(s=>`<button class="svc" onclick="${s[2]}"><span class="si">${ic(s[0])}</span>${s[1]}${s[3]?'<span class="soon">Soon</span>':''}</button>`).join('')}</div>
+  <div class="grid4">${[['umbrella','Emergency fund',"go('emergency')"],['star','Recommended funds',"go('recommended')"],['layers','SIF',"go('sif')"],['rocket','NFOs',"go('nfo')"],['hand','Loan against MF',"go('loan')"],['coins','Start with ₹100',"go('funds',{pre:'sip100'})"],['shield','Tax saver',"go('funds',{s:['ELSS']})"],['brief','PMS & AIF',"go('aif')",1]].map(s=>`<button class="svc" onclick="${s[2]}"><span class="si">${ic(s[0])}</span>${s[1]}${s[3]?'<span class="soon">Soon</span>':''}</button>`).join('')}</div>
 
   ${up.length?`<h2 class="sec">Upcoming SIPs <button onclick="go('portfolio',{t:'sips'},{reset:true})">Manage</button></h2><div class="card" style="padding:4px 16px">${up.map(s=>{const f=fund(s.fid);return `<div class="li">${amcB(f.a,1)}<div class="grow"><div class="t-s t-b ell">${f.n}</div><div class="t-xs mute">${s.next}, auto-debit via mandate</div></div><b class="num t-s">${inr(s.amt)}</b></div>`}).join('')}</div>`:''}
 
@@ -2066,7 +2066,7 @@ SCR.explore=()=>({sbar:'surface',nav:'explore',html:`<header class="hdr"><h1 sty
  <div class="body"><div class="pad" style="padding-top:8px">
   <button class="inp srch" onclick="go('funds',{fq:1})">${ic('search')}<span>Search funds or fund houses</span></button>
   <h2 class="sec" style="margin-top:28px">Discover <button onclick="go('funds')">Explore all funds</button></h2>
-  <div class="dsc2">${[['coins','SIP from ₹100',"go('funds',{f:'sip100'})"],['trend','Best returns',"go('funds',{sort:'ret'})"],['star','Recommended',"go('recommended')"],['pct','Tax saver',"go('funds',{s:['ELSS']})"],['bars','Equity funds',"go('funds',{a:['Equity']})"],['bank','Debt funds',"go('funds',{a:['Debt']})"]].map(s=>`<button class="dv" onclick="${s[2]}"><i>${ic(s[0])}</i><span>${s[1]}</span></button>`).join('')}</div>
+  <div class="dsc2">${[['coins','SIP from ₹100',"go('funds',{pre:'sip100'})"],['trend','Best returns',"go('funds',{sort:'ret'})"],['star','Recommended',"go('recommended')"],['pct','Tax saver',"go('funds',{s:['ELSS']})"],['bars','Equity funds',"go('funds',{a:['Equity']})"],['bank','Debt funds',"go('funds',{a:['Debt']})"]].map(s=>`<button class="dv" onclick="${s[2]}"><i>${ic(s[0])}</i><span>${s[1]}</span></button>`).join('')}</div>
   ${popFunds()}
  </div></div>`});
 SCR.funds=p=>{const X=exF(p),so=p.sort||'ret',nf=X.h.length+X.r.length;
@@ -2279,8 +2279,8 @@ SCR.more=()=>{const row=(i,t,s,on)=>`<button class="li" onclick="${on}"><div cla
  <h2 class="sec">${esc(S.family)} <button onclick="renameFamily()">Rename</button></h2>
  <div class="hs">${S.members.map((m,k)=>`<button class="goalc" style="width:150px;text-align:left;${m.on?'border-color:var(--ink)':''}" onclick="S.members.forEach(x=>x.on=false);S.members[${k}].on=true;rerender();toast('Switched to ${esc(m.n)}')"><div class="amc sm" style="background:${['#3D4FD8','#08A35B','#F29A1F','#7C4DFF'][k%4]};border-radius:50%">${ini(m.n)}</div><div class="t-s t-b mt8 ell">${esc(m.n)}</div><div class="t-xs mute ell">${m.rel}</div><div class="t-xs mt8 ${m.on?'up':'br'}">${m.on?'Viewing now':'Switch profile'}</div></button>`).join('')}<button class="goalc" style="width:150px;display:grid;place-items:center;border-style:dashed;color:var(--brand-fg)" onclick="addMember()"><div style="text-align:center">${ic('plus')}<div class="t-s t-b mt4">Add member</div></div></button></div>
  ${wealthSec()}<div class="card mt12" style="padding:4px 16px">${row(S.journey==='existing'?'heartbeat':'sparkle','Financial health analysis','Recalculated whenever you link an asset',"go('analysis')")}${row('target','Goals',S.goals.length+' active',"go('goals')")}${row('calendar','SIPs and orders','',"go('portfolio',{t:'sips'},{reset:true})")}</div>
- <h2 class="sec">Tools</h2><div class="card" style="padding:4px 16px">${row('shield','Investor profile',S.profile+'. Update anytime',"go('retake')")}${row('calc','Financial calculators','SIP, lump sum, step-up, goal',"go('calc')")}${row('basket','Product baskets','',"go('baskets')")}${row('swap','Compare funds','',"go('compare')")}${row('grid','Add-on products','Insurance, FDs, gold, NPS and more',"go('products')")}</div>
- <h2 class="sec">Services</h2><div class="card" style="padding:4px 16px">${row('umbrella','Emergency fund','Instant withdrawal up to ₹50,000',"go('emergency')")}${row('hand','Loan against mutual funds','',"go('loan')")}${row('rocket','New fund offers','',"go('nfo')")}${row('layers','Specialised Investment Funds','',"go('sif')")}${row('brief','PMS and AIF','Coming soon',"go('soon')")}</div>
+ <h2 class="sec">Tools</h2><div class="card" style="padding:4px 16px">${row('shield','Investor profile',S.profile+'. Update anytime',"go('retake')")}${row('calc','Financial calculators','SIP, lump sum, step-up, goal',"go('calc')")}${row('basket','Product baskets','',"go('baskets')")}${row('swap','Compare funds','',"go('compare')")}</div>
+ <h2 class="sec">Services</h2><div class="card" style="padding:4px 16px">${row('umbrella','Emergency fund','Instant withdrawal up to ₹50,000',"go('emergency')")}${row('hand','Loan against mutual funds','',"go('loan')")}${row('rocket','New fund offers','',"go('nfo')")}${row('layers','Specialised Investment Funds','',"go('sif')")}${row('brief','AIF & PMS','Talk to an advisor',"go('aif')")}</div>
  <h2 class="sec">Help</h2><div class="card" style="padding:4px 16px">${row('q','Help and support','Chat, call or email your advisor',"go('assistant')")}${row('doc','Disclosures and investor charter','',"disclosures()")}${row('grid','Prototype screen map','Jump to any screen',"mapSheet()")}${row('logout','Log out','',"go('login',{},{reset:true})")}</div>
  <p class="note mt16" style="text-align:center">Prodigy Pro, version 6.0 prototype<br>BFC Capital Private Limited, SEBI RIA INA000021669</p></div>`}};
 function renameFamily(){sheet('Name your family',`<p class="t-s mute">Shown on your family dashboard and reports.</p><div class="fld"><input class="inp" id="fn" value="${esc(S.family)}"></div><button class="btn block" onclick="S.family=$('#fn').value||'My Family';closeSheet();rerender()">Save</button>`)}
@@ -2330,7 +2330,7 @@ SCR.asset=p=>{const f=FI[p.fi];return{sbar:'surface',html:`${hdr(f.n)}<div class
  <div class="card soft mt12 row">${ic('heartbeat','br')}<div class="grow"><b class="t-s">Included in your financial health</b><div class="t-xs mute">See how it changes your plan</div></div><button class="btn xs" onclick="go('analysis')">View</button></div></div>`}};
 
 /* ============ services ============ */
-SCR.emergency=()=>{const H=holdings().filter(h=>['Liquid','Arbitrage'].includes(fund(h.fid).s)),cur_=H.reduce((a,h)=>a+h.cur,0),liq=H.filter(h=>fund(h.fid).s==='Liquid').reduce((a,h)=>a+h.cur,0),tgt=285000,pc=Math.min(100,Math.round(cur_/tgt*100)),lim=Math.min(50000,Math.floor(liq*.9/100)*100);
+SCR.emergency=()=>{const H=holdings().filter(h=>['Liquid','Arbitrage'].includes(fund(h.fid).s)),cur_=H.reduce((a,h)=>a+h.cur,0),liq=H.filter(h=>fund(h.fid).s==='Liquid').reduce((a,h)=>a+h.cur,0),tgt=EM_TGT,pc=Math.min(100,Math.round(cur_/tgt*100)),lim=Math.min(50000,Math.floor(liq*.9/100)*100);
  return{sbar:'surface',html:`${hdr('Emergency fund',{blue:1})}<div class="body"><div class="hero"><div class="eyeb">Available for emergencies</div><div class="t-xl num">${inr(cur_)}</div><div class="bar mt12"><i style="width:${pc}%;background:var(--green)"></i></div><div class="t-s mute mt8">${pc}% of your ${inrS(tgt)} target (6 months of expenses)</div></div>
  <div class="pad">${cur_&&!lim?`<div class="card" style="margin-top:-8px"><b>Make it instantly available</b><p class="t-s mute mt4">Your emergency money is in an arbitrage fund, which pays out the next working day. Moving some to a liquid fund lets you withdraw up to ₹50,000 within minutes, any day.</p><button class="btn block mt8" onclick="switchSheet('earb','hliq')">Move ₹25,000 to liquid</button></div>`:cur_?`<div class="card" style="margin-top:-8px"><div class="row"><span class="br">${ic('zap')}</span><div class="grow"><b>Instant withdrawal</b><div class="t-s mute">Up to ${inr(lim)} to your bank in about 30 minutes, any time, any day</div></div></div><button class="btn block mt12" onclick="instantSheet(${lim})">Withdraw instantly</button></div>`:`<div class="card" style="margin-top:-8px"><b>Start your safety net</b><p class="t-s mute mt4">Keep 6 months of expenses in a liquid fund. It earns more than a savings account and can be withdrawn instantly.</p><button class="btn block mt8" onclick="startInvest([['hliq',100000]],'lump',{goal:'Emergency fund'})">Add ₹1,00,000 now</button></div>`}
  <h2 class="sec">Where it’s kept</h2><div class="card" style="padding:4px 16px">${H.length?H.map(h=>{const f=fund(h.fid);return `<button class="li" onclick="go('holding',{id:'${h.fid}'})">${amcB(f.a,1)}<div class="grow"><div class="t-s t-b ell">${f.n}</div><div class="t-xs mute">${f.s} · ${f.r[0]}% last year</div></div><b class="t-s num">${inr(h.cur)}</b></button>`}).join(''):'<p class="t-s mute" style="padding:12px 0;margin:0">No liquid or arbitrage funds yet.</p>'}</div>
@@ -2348,7 +2348,31 @@ SCR.nfo=()=>({sbar:'surface',html:`${hdr('New fund offers')}<div class="body pad
 SCR.sif=()=>({sbar:'surface',html:`${hdr('Specialised Investment Funds')}<div class="body pad"><div class="card blue"><div class="t-m">A new category, between mutual funds and PMS</div><p class="t-s mt8" style="opacity:.9;margin:8px 0 0">SEBI-regulated funds that can use strategies like limited short-selling. Minimum investment of ₹10 lakh per investor across SIF strategies.</p></div>
  <h2 class="sec">Strategies</h2>${[['Equity long-short','Mostly equity, with up to 25% in short positions to soften falls','Very high'],['Hybrid long-short','Mix of equity and debt with tactical hedging','High'],['Debt long-short','Debt with limited short exposure through derivatives','Moderate']].map(s=>`<div class="card"><div class="row sb"><b>${s[0]}</b><span class="tag">${s[2]}</span></div><p class="t-s mute mt4" style="margin:4px 0 0">${s[1]}</p></div>`).join('')}
  <div class="card soft mt12"><b class="t-s">Is a SIF right for you?</b><p class="t-s ink2 mt4">Your advisor will check suitability against your ${S.profile.toLowerCase()} profile before you invest.</p><button class="btn sm" onclick="toast('Your advisor will call you within 1 working day')">Talk to an advisor</button></div></div>`});
-SCR.soon=()=>({sbar:'surface',html:`${hdr('PMS and AIF')}<div class="body pad" style="text-align:center;padding-top:50px"><div class="pill-ic" style="width:72px;height:72px;margin:0 auto;background:var(--tint);color:var(--ink)">${ic('brief')}</div><div class="t-l mt16">Coming soon</div><p class="mute mt8">Portfolio Management Services and Alternative Investment Funds, for investors looking to invest ₹50 lakh or more.</p><button class="btn mt16" onclick="toast('We’ll notify you when it’s live')">Notify me</button></div>`});
+/* ---------- AIF & PMS: what they are, and a callback request ---------- */
+S.aifReq=null;
+const AIFR=['₹50 lakh to ₹1 crore','₹1 crore to ₹5 crore','Above ₹5 crore'],AIFT=['Morning, 9 to 12','Afternoon, 12 to 4','Evening, 4 to 7'];
+SCR.aif=(p={})=>{const R=S.aifReq||(p.req?{r:1,t:0,n:''}:null),st=x=>`<div class="stat"><span class="k">${x[0]}</span><span class="v t-s">${x[1]}</span></div>`;
+ const kind=(n,d,k)=>`<div class="card"><b>${n}</b><p class="t-s mute" style="margin:4px 0 0">${d}</p><div class="grid3 mt12">${k.map(st).join('')}</div></div>`;
+ return{sbar:'surface',html:`${hdr('AIF & PMS')}<div class="body pad">
+ <div class="card blue"><div class="t-m">Managed portfolios for larger investments</div><p class="t-s mt8" style="opacity:.9;margin:8px 0 0">Portfolio Management Services and Alternative Investment Funds are SEBI-regulated. They suit investors with a larger corpus and a longer horizon who want strategies beyond mutual funds.</p></div>
+ ${R?`<div class="card" style="margin-top:12px"><div class="row" style="gap:12px"><div class="ic pill-ic" style="background:var(--green-soft);color:var(--green)">${ic('check')}</div><div class="grow"><b>Callback requested</b><div class="t-xs mute">${AIFT[R.t]} · ${AIFR[R.r]}. Your advisor will call ${mobF()} within 1 working day.</div></div></div></div>
+  <div class="row mt8" style="gap:10px"><button class="btn line sm grow" onclick="aifCall()">Change</button><button class="btn ghost sm grow" onclick="S.aifReq=null;rerender();toast('Callback request cancelled')">Cancel request</button></div>`:''}
+ <h2 class="sec">Two ways to invest</h2>
+ ${kind('Portfolio Management Services (PMS)','A fund manager runs a portfolio of stocks for you, held in your own demat account. You see every holding and every trade.',[['Minimum','₹50 lakh'],['Held in','Your demat'],['Fees','Fixed or profit share']])}
+ ${kind('Alternative Investment Funds (AIF)','A pooled fund for strategies like private equity, private credit and long-short equity. Units are allotted in your name.',[['Minimum','₹1 crore'],['Lock-in','Often 3 to 7 years'],['Types','Category I, II, III']])}
+ <h2 class="sec">AIF categories</h2><div class="card" style="padding:4px 16px">${[['I','Start-ups, SMEs, infrastructure and social ventures'],['II','Private equity and private credit, without leverage'],['III','Listed-market strategies such as long-short, which can use leverage']].map(c=>`<div class="li"><span class="tag" style="width:52px;justify-content:center;flex:none">Cat ${c[0]}</span><span class="t-s ink2 grow">${c[1]}</span></div>`).join('')}</div>
+ <h2 class="sec">How BFC Capital helps</h2><div class="card">${[`Your advisor checks suitability against your ${S.profile.toLowerCase()} profile and goals`,'Our research team shortlists managers and strategies after due diligence','We help with the paperwork, KYC and funding','Track it alongside your mutual funds in Prodigy Pro'].map((x,i)=>`<div class="tl"><span class="nd-ic">${i+1}</span><span class="t-s">${x}</span></div>`).join('')}</div>
+ <p class="note mt16">PMS and AIF investments carry higher risk and can be hard to exit early. Past performance does not guarantee future returns. Read the disclosure document or private placement memorandum before investing.</p></div>
+ ${R?'':`<div class="foot"><button class="btn grow" onclick="aifCall()">${ic('phone')}Request a callback</button></div>`}`}};
+function aifCall(){const d={r:0,t:0,n:'',...(S.aifReq||{})};
+ const chips=(id,L,v)=>`<div class="row" style="gap:8px;flex-wrap:wrap" id="${id}">${L.map((x,i)=>`<button class="chip ${v===i?'on':''}" aria-pressed="${v===i}" data-i="${i}">${x}</button>`).join('')}</div>`;
+ sheet('Request a callback',`<p class="t-s mute" style="margin:0">An advisor will call you on <b class="ink2">${mobF()}</b> within 1 working day.</p>
+ <div class="fl-h">How much are you looking to invest?</div>${chips('aR',AIFR,d.r)}
+ <div class="fl-h">When should we call?</div>${chips('aT',AIFT,d.t)}
+ <div class="fl-h">Anything we should know? (optional)</div><textarea class="inp" id="aN" rows="3" style="height:auto;padding:12px 14px;resize:none;font:inherit" placeholder="For example, interested in private credit">${esc(d.n)}</textarea>
+ <button class="btn block mt16" id="aGo">${S.aifReq?'Update request':'Request callback'}</button>`,
+ {after:ov=>{[['aR','r'],['aT','t']].forEach(([id,k])=>{const w=$('#'+id,ov);w.onclick=e=>{const b=e.target.closest('.chip');if(!b)return;d[k]=+b.dataset.i;$$('.chip',w).forEach(c=>{const on=c===b;c.classList.toggle('on',on);c.setAttribute('aria-pressed',on)})}});
+  $('#aGo',ov).onclick=()=>{const upd=!!S.aifReq;S.aifReq={r:d.r,t:d.t,n:$('#aN',ov).value.trim()};closeSheet();rerender();toast(upd?'Callback request updated':'Callback requested. Your advisor will call within 1 working day')}}})}
 const hzLbl=(y,short)=>y>=10?(short?'10+ years':'10 years or above'):y===1?'1 year':y+' years';
 function recList(y){return `<div class="card soft row mt12"><img src="${LOGO_MARK}" alt="" style="width:24px"><span class="t-s ink2">Picked by BFC Capital’s research team for money you need in <b>${hzLbl(y)}</b>, at your ${S.profile.toLowerCase()} profile.</span></div>
  ${recFunds(y).map(f=>{const n=fitNote(f);return `<div class="card"><button class="row" style="width:100%;text-align:left" onclick="go('fund',{id:'${f.id}'})">${amcB(f.a)}<div class="grow"><b class="t-s">${f.n}</b><div class="t-xs mute">${f.s} · 3Y <span class="up">${f.r[1]}%</span></div></div></button><p class="t-s ink2 mt8" style="margin:8px 0 0">${n[2]}</p><div class="row mt12" style="gap:8px"><button class="btn xs soft grow" onclick="S.cart.includes('${f.id}')||S.cart.push('${f.id}');toast('Added to cart')">Add to cart</button><button class="btn xs grow" onclick="startInvest([['${f.id}',${Math.max(f.sip,1000)}]],'sip')">Start SIP</button></div></div>`}).join('')}`}
@@ -2397,7 +2421,7 @@ const MAP=[['From v5',[['Portfolio health (simpler)','analysis',{j:'existing'}],
  ['Onboarding',[['Splash','splash'],['Walkthrough','walk'],['Login','login'],['Verify OTP','otp'],['Prodigy AI onboarding','onboard'],['Account Aggregator consent','aa',{fi:'DEPOSIT',next:'analysing'}],['Analysing data','analysing'],['KYC check','kyc'],['eKYC (HyperVerge)','ekyc'],['Investment account form','ucc',{step:0}],['Authorise account','uccauth'],['Account ready','ready']]],
  ['Analysis',[['Plan or portfolio health','analysis',{first:1}],['Health: detailed analysis','healthx',{j:'existing'}],['Plan: how we built it','planx',{j:'new'}],['Act on recommendations','actions']]],
  ['Main app',[['Home','home'],['Explore','explore'],['All funds: category, filter, sort','funds'],['Fund details','fund',{id:'pfc'}],['Compare funds','compare'],['Invest (SIP / one-time)','invest'],['Portfolio','portfolio'],['Holding detail','holding',{id:'nlc'}],['Goals','goals'],['SIPs & top-up','sips'],['Risk appetite','risk'],['Product baskets','baskets'],['Basket detail','basket',{id:'aw'}],['Prodigy AI assistant','assistant']]],
- ['More',[['More','more'],['Profile and settings','profile'],['Data and consents','consents'],['Linked assets','assets'],['Emergency fund','emergency'],['Loan against MF','loan'],['NFOs','nfo'],['SIF','sif'],['Calculators','calc'],['Update investor profile','retake'],['Referral','refer'],['Insurance','ins'],['Add-on products','products'],['Product detail','prod',{id:'fd'}]]]];
+ ['More',[['More','more'],['Profile and settings','profile'],['Data and consents','consents'],['Linked assets','assets'],['Emergency fund','emergency'],['Loan against MF','loan'],['NFOs','nfo'],['SIF','sif'],['Calculators','calc'],['Update investor profile','retake'],['Referral','refer'],['AIF & PMS','aif'],['AIF & PMS: callback requested','aif',{req:1}]]]];
 function jump(n,p){closeSheet();if(p&&p.j&&S.journey!==p.j){S.journey=p.j;S.linked={DEPOSIT:p.j==='new',MUTUAL_FUNDS:p.j==='existing'};seedGoals();buildMap()}if(n==='invest'&&!INV){startInvest([['pfc',5000],['nlc',3000]],'sip');return}if(['ucc','uccauth','profile'].includes(n))uccInit();if(['ucc','kyc','ekyc','uccauth'].includes(n)&&!aaT&&S.aaProg<100)startAA();
  const tabs=['home','explore','portfolio','more'];go(n,p||{},{reset:true})}
 function mapHTML(){return `<h3>Prodigy Pro prototype · v6 web</h3><div class="t-xs mute">All fund data is illustrative</div>
@@ -2460,7 +2484,8 @@ const DI={
  loan:`<circle class="T" cx="25" cy="11.5" r="7.5"/>${RUPP(25,11.4,.78,'as')}<path class="T" d="M4 23.5h5.5V35H4z"/><path class="o" d="M9.5 25.5h5.3c1.4 0 2.7.4 3.8 1.2l1 .8h5.2a2.3 2.3 0 0 1 0 4.6h-6.6M9.5 33.5h13.8l9.8-6.8a2.3 2.3 0 0 0-2.7-3.7l-6.4 4.3"/>`,
  start100:`<circle class="A" cx="21" cy="6.8" r="4.3"/><path class="T" d="M8.5 20.5c0-5.5 5.2-9.3 12-9.3 5 0 9 2 11 5.3l2.9-.8v6l-2.6 1.2c-.6 2-2 3.8-4 5.1V32h-4.3v-2.6c-1 .2-2 .3-3 .3s-2.2-.1-3.2-.3V32H13v-4.4c-2.8-1.8-4.5-4.3-4.5-7.1z"/><path d="M8.5 20c-2 0-3.3-1-3.3-2.7M17.5 15h6.5"/><circle class="f" cx="27.4" cy="18.4" r="1.25"/>`,
  tax:`<path class="T" d="M7.5 5h18v29l-3-2-3 2-3-2-3 2-3-2-3 2z"/><path d="M12 11h9M12 16h9M12 21h4.5"/><circle class="o" cx="28" cy="28" r="7.8"/><path class="as" d="M25 31l6-6"/><circle class="a" cx="25.4" cy="25.4" r="1.5"/><circle class="a" cx="30.6" cy="30.6" r="1.5"/>`,
- insurance:`<path class="T" d="${SHIELD}"/><path class="a" d="M20 27s-6.6-4-6.6-8.6c0-2.2 1.7-3.9 3.7-3.9 1.2 0 2.3.6 2.9 1.6.6-1 1.7-1.6 2.9-1.6 2 0 3.7 1.7 3.7 3.9C26.6 23 20 27 20 27z"/>`,
+ aif:`<path d="M15 12.5V9a2.5 2.5 0 0 1 2.5-2.5h5A2.5 2.5 0 0 1 25 9v3.5"/><rect class="T" x="4.5" y="12.5" width="31" height="22" rx="4.5"/><path class="as" d="M10.5 28.5l6-6 4.2 3.6 7.8-8"/><path class="as" d="M23.8 18.1h4.7v4.7"/>`,
+ calc:`<rect class="T" x="8" y="4" width="24" height="32" rx="4.5"/><rect class="o" x="12" y="8.5" width="16" height="7" rx="2"/><path class="as" d="M14.5 19.6v5M12 22.1h5M12.6 28.2l3.8 3.8M16.4 28.2l-3.8 3.8"/><path d="M23 22.1h5M23 28.6h5M23 31.6h5"/>`,
  /* goals */
  edu:`<path class="T" d="M11 18.5v7.6c2.5 2.6 5.6 3.9 9 3.9s6.5-1.3 9-3.9v-7.6"/><path class="o" d="M20 8 36 15.6 20 23.2 4 15.6z"/><path class="as" d="M20 15.6l9.8 4.4v8"/><circle class="a" cx="29.8" cy="29.6" r="2.3"/>`,
  house:`<path class="a" d="M26.5 13.4V8.5h4v8.2z"/><path class="T" d="M9 18.5V34h22V18.5L20 9z"/><path d="M5 21 20 7.5 35 21"/><path class="o" d="M16.5 34v-8a1.5 1.5 0 0 1 1.5-1.5h4a1.5 1.5 0 0 1 1.5 1.5v8"/><path d="M6 34h28"/>`,
@@ -2608,8 +2633,7 @@ const CUF={inr:v=>inr(Math.round(v)),inrS:v=>inrS(Math.round(v)),int:v=>fmt(Math
 function spark(seed,p,{W=300,H=56,col='#fff',fill='rgba(255,255,255,.16)'}={}){const n=30,v=series(seed,n,p/(n-1),Math.min(1.4,.25+Math.abs(p)/12));const mn=Math.min(...v),mx=Math.max(...v)||1;
  const pt=v.map((x,i)=>`${i?'L':'M'}${(i/(n-1)*W).toFixed(1)} ${(H-6-(x-mn)/((mx-mn)||1)*(H-12)).toFixed(1)}`).join('');
  return `<svg class="spark" viewBox="0 0 ${W} ${H}" width="100%" height="${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${pt}L${W} ${H}L0 ${H}Z" fill="${fill}"/><path class="ln" d="${pt}" fill="none" stroke="${col}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${W}" cy="${(H-6-(v[n-1]-mn)/((mx-mn)||1)*(H-12)).toFixed(1)}" r="4" fill="${col}" class="pulse-dot"/></svg>`}
-const HP={'1D':0.42,'1W':1.1,'1M':2.6,'1Y':14.8};S.hp='1M';S.unread=2;S.nd=[];S.hd=0;S.psort='value';S.prod=['ins','lamf'];S.reqs=[];S.rtab='inv';S.rm=0;S.nud=[];S.drop=20;
-S.inx={tab:'term',age:32,inc:1200000,liab:500000,fam:1,cover:10};
+const HP={'1D':0.42,'1W':1.1,'1M':2.6,'1Y':14.8};S.hp='1M';S.unread=2;S.nd=[];S.hd=0;S.psort='value';S.reqs=[];S.rtab='inv';S.rm=0;S.nud=[];S.drop=20;
 const _seedGoals=seedGoals;seedGoals=function(){_seedGoals();S.sips.forEach((s,i)=>s.tu=i===0?{on:true,t:'%',v:10}:{on:false,t:'%',v:10})};seedGoals();
 const tuDesc=tu=>tu&&tu.on?(tu.t==='%'?tu.v+'% every year':'+'+inr(tu.v)+' every year'):'Not set';
 const amtIn=(a,tu,yrs)=>{if(!tu||!tu.on)return a;let x=a;for(let i=0;i<yrs;i++)x=tu.t==='%'?x*(1+tu.v/100):x+tu.v;return Math.round(x)};
@@ -2619,23 +2643,26 @@ async function copyTxt(t,msg){try{await navigator.clipboard.writeText(t)}catch(e
 const NUDGES=()=>S.journey==='existing'?[
  ['risk','heartbeat',hlHead()[0].toUpperCase()+hlHead().slice(1),'Review funds',"go('analysis')",'a'],
  ['top','trend','Add a 10% yearly top-up to your education SIP','Add a top-up',"go('sips')",'g'],
- ['ins','umbrella','Is your family covered? Check in 30 seconds','Check cover',"go('ins')",'b'],
  ['ref','users','Plan together: invite family and friends','Invite',"go('refer')",'b']]:[
  ['plan','sparkle','Your plan is ready: start with ₹10,000 a month','See my plan',"go('analysis')",'b'],
  ['risk','shield','See your risk appetite','Open',"go('risk')",'g'],
- ['ins','umbrella','Protect your goals with the right cover','Check cover',"go('ins')",'a'],
  ['ref','users','Invest with friends and family','Invite',"go('refer')",'b']];
 
+/* emergency fund vs a 6-month target (same sums as the Emergency fund screen) */
+const EM_TGT=285000;
+function emStat(){const H=holdings().filter(h=>['Liquid','Arbitrage'].includes(fund(h.fid).s)),c=H.reduce((a,h)=>a+h.cur,0);return{cur:c,pc:Math.min(100,Math.round(c/EM_TGT*100))}}
+function emNudge(){const e=emStat();return e.pc>=100?['em','umbrella','Emergency fund fully covered','Withdraw up to ₹50,000 instantly when you need it',"go('emergency')"]
+ :['em','umbrella',`Emergency fund at ${e.pc}% of target`,`Top it up: ${inrS(EM_TGT-e.cur)} more covers 6 months of expenses`,"go('emergency')"]}
 const ALERTS=()=>{const ex=S.journey==='existing',nx=S.sips.filter(s=>s.st==='active')[0],A=[];
  if(ex)A.push(['health','heartbeat','Health score 64 / 100',ACTS.length+' changes could lift it to 82',"go('analysis')"]);
  else A.push(['plan','sparkle','Your financial plan is ready','₹5,000 emergency SIP and ₹10,000 for growth',"go('analysis')"]);
  if(nx)A.push(['sip','calendar','Next SIP on '+nx.next,fund(nx.fid).n+' · '+inr(nx.amt),"go('sips')"]);
  else A.push(['risk','shield','See your risk appetite','It shapes every recommendation',"go('risk')"]);
- A.push(['ins','umbrella',ex?'Is your family covered?':'Protect your goals with the right cover','Check in 30 seconds',"go('ins')"]);
+ A.push(ex?emNudge():['s100','coins','Start small: SIPs from ₹100','Try a SIP before you commit more',"go('funds',{pre:'sip100'})"]);
  return A};
 
 SCR.home=()=>{const T=totals(),isNew=T.n===0,al=ALERTS();
- const svc=[['sip','Start SIP',"startInvest([[recFunds()[0].id,5000]],'sip')"],['lump','Lump sum',"startInvest([[recFunds()[0].id,10000]],'lump')"],['tax','Tax saver',"go('funds',{s:['ELSS']})"],['emergency','Emergency fund',"go('emergency')"],['nfo','NFOs',"go('nfo')"],['sif','SIF',"go('sif')"],['loan','Loan against MF',"go('loan')"],['insurance','Insurance',"go('ins')"]];
+ const svc=[['start100','Start with ₹100',"go('funds',{pre:'sip100'})"],['recommended','Funds for you',"go('recommended')"],['emergency','Emergency fund',"go('emergency')"],['nfo','NFOs',"go('nfo')"],['loan','Loan against MF',"go('loan')"],['sif','SIF',"go('sif')"],['aif','AIF & PMS',"go('aif')"],['calc','Calculators',"go('calc')"]];
  return{sbar:'surface',nav:'home',html:`<header class="hdr home-hdr"><button class="amc" style="background:var(--brand);color:#fff;border-radius:50%;width:42px;height:42px" onclick="familySheet()" aria-label="Switch investor profile">${ini(S.full)}</button>
    <button class="grow" style="text-align:left;min-width:0" onclick="familySheet()"><div class="t-xs mute row" style="gap:2px">${esc(S.family)}<span style="display:inline-flex">${ic('chevd')}</span></div><div class="hello">Hi, ${esc(S.name)}</div></button>
    <button class="ib hh-b" onclick="go('assistant')" aria-label="Ask Prodigy AI"><img src="${LOGO_MARK}" alt="" style="width:22px;height:22px"></button><button class="ib hh-b bellb" onclick="S.unread=0;$('.bellb b')?.remove();notifSheet()" aria-label="Notifications">${ic('bell')}${S.unread?`<b>${S.unread}</b>`:''}</button></header><div class="body">
@@ -2846,36 +2873,6 @@ SCR.refer=()=>{const c=i=>FRN.filter(x=>x[1]>=i).length,sip=c(3);const inv=`<div
  return{sbar:'surface',html:`${hdr('Refer and grow together')}<div class="body pad"><div class="art-wrap">${art('share',120)}</div><div class="t-l mt16">Invite people you know</div><p class="t-s mute">${sip} of your invites have started a SIP. You earn recognition and tools, never cash.</p>
  <div class="seg mt12">${[['inv','Invite'],['st','Status']].map(x=>`<button class="${S.rtab===x[0]?'on':''}" onclick="S.rtab='${x[0]}';rerender()">${x[1]}</button>`).join('')}</div><div class="mt16">${S.rtab==='inv'?inv:st}</div>
  <p class="note mt16">Share only with people who would like to hear from you. No cash or gifts are offered for referrals. Mutual fund investments are subject to market risks.</p></div>`}};
-
-/* ---------- Insurance ---------- */
-function insCalc(){const I=S.inx,T=totals();const need=Math.max(0,I.inc*10+I.liab-T.cur);const prem=Math.round((need/1e7)*(I.age<30?7800:I.age<40?11200:I.age<50?19800:36500));return{need,prem}}
-const HPREM={0:[5,6200],1:[5,9800],2:[5,13900]};
-SCR.ins=()=>{const I=S.inx,c=insCalc(),sl=(l,k,mn,mx,st,f)=>`<div class="mt12"><div class="row sb t-s"><span>${l}</span><b class="num br" id="iv_${k}">${f(I[k])}</b></div><input type="range" class="sl mt4" min="${mn}" max="${mx}" step="${st}" value="${I[k]}" data-k="${k}" aria-label="${l}"></div>`;
- const hp=Math.round(HPREM[I.fam][1]*(I.cover/5)**.72*(I.age<35?1:I.age<45?1.4:2.1));
- return{sbar:'surface',html:`${hdr('Insurance')}<div class="body pad"><div class="art-wrap">${art('ins',110)}</div><div class="t-l mt16">Protect your goals</div><p class="t-s mute">Cover keeps your family’s goals safe if something happens to you.</p>
- <div class="seg mt12">${[['term','Term life'],['health','Health']].map(x=>`<button class="${I.tab===x[0]?'on':''}" onclick="S.inx.tab='${x[0]}';rerender()">${x[1]}</button>`).join('')}</div>
- ${I.tab==='term'?`<div class="card mt16">${sl('Your age','age',21,60,1,x=>x+' yrs')}${sl('Yearly income','inc',300000,5000000,100000,inrS)}${sl('Loans and liabilities','liab',0,10000000,500000,inrS)}</div>
-  <div class="heroCard mt12"><div class="t-s mute">Cover to discuss</div><div class="t-xl num mt4" style="font-size:38px" id="insN">${inrS(c.need)}</div><p class="t-xs ink2 mt8" style="margin:0">10 times income plus loans, less your investments of ${inrS(totals().cur)}. A rule of thumb to start a conversation, not a quote.</p><div class="pf-split mt12"><div><span class="k">Indicative premium</span><b class="num" id="insP">${inr(c.prem)}/yr</b></div><div><span class="k">Cover till age</span><b>60</b></div></div></div>`
- :`<div class="card mt16"><div class="t-xs mute">Who needs cover</div><div class="row mt8" style="gap:6px;flex-wrap:wrap">${['Self','Self and spouse','Family of 4'].map((t,i)=>`<button class="chip ${I.fam===i?'on':''}" onclick="S.inx.fam=${i};rerender()">${t}</button>`).join('')}</div><div class="t-xs mute mt16">Cover amount</div><div class="row mt8" style="gap:6px;flex-wrap:wrap">${[5,10,15,25].map(v=>`<button class="chip ${I.cover===v?'on':''}" onclick="S.inx.cover=${v};rerender()">₹${v} L</button>`).join('')}</div></div>
-  <div class="heroCard mt12"><div class="t-s mute">Indicative premium</div><div class="t-xl num mt4" style="font-size:38px" data-cu="${hp}" data-f="inr">${inr(hp)}</div><p class="t-xs ink2 mt8" style="margin:0">a year for ₹${I.cover} L family floater. Partner insurers set the final premium.</p></div>`}
- <button class="btn block mt16" onclick="S.reqs.push({pid:'ins'});toast('A partner adviser will call you within a day')">Talk to an expert</button>
- <p class="note mt16">Insurance is the subject matter of solicitation. Cover, premium and terms are set by the insurer. Premiums shown are indicative samples for design review.</p></div>`,
- after:el=>{$$('input[data-k]',el).forEach(r=>r.oninput=()=>{const k=r.dataset.k;S.inx[k]=+r.value;$('#iv_'+k,el).textContent=k==='age'?r.value+' yrs':inrS(+r.value);const c=insCalc();$('#insN',el).textContent=inrS(c.need);$('#insP',el).textContent=inr(c.prem)+'/yr'})}}};
-
-/* ---------- Add-on products ---------- */
-const PRD=[['ins','Insurance','Term life and health cover from partner insurers','ins','Partner insurers'],['lamf','Loan against mutual funds','Borrow against your units without selling them','loan','Partner lender'],['fd','Fixed deposits','Compare deposits from partner banks and NBFCs','fd','Partner banks'],['gold','Digital gold and SGB','Add gold to your mix in small amounts','gold','Partner platform'],['nps','NPS retirement account','A long-term pension account with tax benefits','retire','Regulated pension scheme'],['tax','Tax planning and filing','Capital gains report and filing help','tax','Partner CA network'],['credit','Credit score','Check and track your credit score','credit','Credit bureau partner'],['adv','Talk to an adviser','Book a 20-minute portfolio review','adv','BFC Capital advisers']];
-const PNOTE={ins:'Cover, premium and terms are set by the insurer.',lamf:'Interest rates and loan-to-value limits are set by the lender. Pledged units cannot be redeemed until released.',fd:'Rates are set by the bank or NBFC. Deposit insurance limits apply only to banks.',gold:'Gold prices rise and fall. Sovereign gold bonds have a fixed tenure and can be hard to exit early.',nps:'Money is locked until retirement with limited early withdrawal. Returns are market-linked.',tax:'Tax rules change. A qualified professional prepares and files your return.',credit:'Checking your own score does not lower it.',adv:'A review call with a SEBI-registered adviser from BFC Capital.'};
-function openProd(id){if(id==='ins')return go('ins');if(id==='lamf')return go('loan');go('prod',{id})}
-SCR.products=()=>{const on=PRD.filter(x=>S.prod.includes(x[0])),off=PRD.filter(x=>!S.prod.includes(x[0]));
- return{sbar:'surface',html:`${hdr('Add-on products')}<div class="body pad">
- <h2 class="sec" style="margin-top:4px">Your products</h2>${on.length?`<div class="grid2">${on.map(x=>`<button class="gart" style="width:auto" onclick="openProd('${x[0]}')">${art(x[3],72)}<div style="padding:10px 12px;text-align:left"><b class="t-s">${x[1]}</b><div class="t-xs mute">${x[4]}</div></div></button>`).join('')}</div>`:`<p class="t-s mute">Add products to see them here and on your home screen.</p>`}
- <h2 class="sec">Add more products</h2><div class="card" style="padding:4px 16px">${off.map(x=>`<div class="li"><div style="width:64px;border-radius:12px;overflow:hidden;flex:none">${art(x[3],44)}</div><button class="grow" style="text-align:left;min-width:0" onclick="openProd('${x[0]}')"><b class="t-s">${x[1]}</b><div class="t-xs mute">${x[2]}</div></button><button class="btn xs soft" onclick="S.prod.push('${x[0]}');rerender();toast('${x[1]} added')">${ic('plus')}Add</button></div>`).join('')||'<p class="t-s mute" style="padding:12px 0">You’ve added everything.</p>'}</div>
- <p class="note mt16">Products other than mutual funds are offered by partners. BFC Capital may receive a referral fee. Read each partner’s terms before you proceed.</p></div>`}};
-SCR.prod=p=>{const x=PRD.find(y=>y[0]===p.id)||PRD[2],has=S.reqs.some(r=>r.pid===x[0]),mine=S.prod.includes(x[0]);
- return{sbar:'surface',html:`${hdr(x[1])}<div class="body pad"><div class="art-wrap">${art(x[3],130)}</div><div class="t-l mt16">${x[1]}</div><p class="t-s mute">${x[2]}.</p><span class="tag">${x[4]}</span>
- <h2 class="sec">How it works</h2><div class="card">${['Tell us you are interested','A partner contacts you with options and terms','You decide at your own pace. Nothing starts without your consent'].map((t,i)=>`<div class="tl"><span class="nd-ic">${i+1}</span><span class="t-s">${t}</span></div>`).join('')}</div>
- <h2 class="sec">Good to know</h2><div class="card soft t-s">${PNOTE[x[0]]}</div></div>
- <div class="foot"><button class="btn soft grow" onclick="${mine?`S.prod=S.prod.filter(z=>z!=='${x[0]}');toast('Removed from your products')`:`S.prod.push('${x[0]}');toast('Added to your products')`};rerender()">${mine?'Remove':'Add to my products'}</button><button class="btn grow" ${has?'disabled':''} onclick="S.reqs.push({pid:'${x[0]}'});rerender();toast('Request sent. A partner will contact you.')">${has?'Request sent':'I am interested'}</button></div>`}};
 
 /* ---------- More: new entries ---------- */
 const _more=SCR.more;SCR.more=()=>{const r=_more();
@@ -3367,7 +3364,7 @@ SCR.calc1=p=>{const c=CAL[p.k],g=p.gid&&S.goals.find(x=>x.id===p.gid),key=p.k+(g
    const r=CRUN[p.k](V),fid=r.y!=null?recFunds(r.y)[0].id:null,inv=r.one?`startInvest([['${fid}',${Math.max(fund(fid).lump,Math.round(r.one/100)*100)}]],'lump')`:r.mo?`startInvest([['${fid}',${Math.max(fund(fid).sip,Math.round(r.mo/100)*100)}]],'sip')`:'';
    $('#cres',el).innerHTML=r.h;
    const gb=c.goal&&r.tgt?(g?`<button class="btn line grow" onclick="calcToGoal('${g.id}',${Math.round(r.tgt)})">Use as goal target</button>`:`<button class="btn line grow" onclick="calcNewGoal('${c.goal==='any'?'other':c.goal}',${Math.round(r.tgt)},${r.y})">Make it a goal</button>`):'';
-   const extra=p.k==='elss'?`<button class="btn grow" onclick="go('funds',{s:['ELSS']})">Explore ELSS funds</button>`:p.k==='fd'?`<button class="btn grow" onclick="go('prod',{id:'fd'})">See FD options</button>`:'';
+   const extra=p.k==='elss'?`<button class="btn grow" onclick="go('funds',{s:['ELSS']})">Explore ELSS funds</button>`:'';
    $('#cfoot',el).innerHTML=gb+(inv?`<button class="btn grow" onclick="${inv}">Invest</button>`:'')+extra;$('#cfoot',el).hidden=!(gb||inv||extra)};
   $$('[data-k]',el).forEach(i=>{i.oninput=()=>{const t=i.dataset.t;let v=t==='yr'?+i.value:t==='inr'?+(i.value.replace(/\D/g,'')||0):parseFloat(i.value)||0;V[i.dataset.k]=v;if(t==='yr')$('#cv_'+i.dataset.k,el).textContent=yrsL(v);show()};if(i.dataset.t==='inr')i.onblur=()=>{i.value=fmt(V[i.dataset.k])}});
   $$('[data-s]',el).forEach(b=>b.onclick=()=>{const k=b.dataset.s,v=b.dataset.v;V[k]=isNaN(+v)?v:+v;$$(`[data-s="${k}"]`,el).forEach(x=>x.classList.toggle('on',x===b));show()});show()}}};
@@ -3519,7 +3516,7 @@ document.addEventListener('pointerdown',e=>{const t=e.target;$$('.srw:not(.inl)'
 
 /* ---------- Explore ---------- */
 const DSC=[['bars','Equity funds','eq'],['bank','Debt funds','debt'],['balance','Hybrid funds','hyb'],['trend','Best returns','top'],['pct','Tax saver','tax'],['ingot','Gold & silver','gold']];
-const PRE={eq:{t:'Equity Funds',a:'Equity'},debt:{t:'Debt Funds',a:'Debt'},hyb:{t:'Hybrid Funds',a:'Hybrid'},top:{t:'Top Performer Funds',a:'Equity',sort:'ret'},tax:{t:'Tax Saver Funds',a:'Equity',s:['ELSS']},gold:{t:'Gold & Silver Funds',a:'Commodity'}};
+const PRE={eq:{t:'Equity Funds',a:'Equity'},debt:{t:'Debt Funds',a:'Debt'},hyb:{t:'Hybrid Funds',a:'Hybrid'},top:{t:'Top Performer Funds',a:'Equity',sort:'ret'},tax:{t:'Tax Saver Funds',a:'Equity',s:['ELSS']},gold:{t:'Gold & Silver Funds',a:'Commodity'},sip100:{t:'Start with ₹100',a:'Equity',min:100,cat:1}};
 const cartIb=()=>`<button class="ib" style="position:relative" onclick="openCart()" aria-label="Cart">${ic('basket')}${S.cart.length?`<span style="position:absolute;top:4px;right:4px;background:var(--red);color:#fff;font-size:10px;border-radius:9px;min-width:16px;height:16px;display:grid;place-items:center">${S.cart.length}</span>`:''}</button>`;
 /* popular funds (Home and Explore): every fund the API returns for the category, in API order; 3Y CAGR to two decimals, the 1Y return when 3Y is missing */
 popFunds=function(){const c=CATS.includes(S.pop)?S.pop:(S.pop=CATS[0]),L=F.filter(f=>f.s===c).slice(0,10);
@@ -3546,11 +3543,11 @@ const retLab=per=>PMO[per]<=12?per+' returns':per+' CAGR';
 const ATY2=[['Equity','Equity'],['Debt','Debt'],['Hybrid','Hybrid'],['Commodity','Other']];
 const SORT2=[['ret','Returns, high to low','Returns'],['aum','Fund size, high to low','Fund size'],['min','Minimum investment, low to high','Min. investment'],['name','Fund name, A to Z','A to Z']];
 /* the list the screen opens with: all equity (the API needs a type, so there's no "All"), or the Discover preset */
-function fl0(p){const pr=p.pre&&PRE[p.pre];return{a:pr?pr.a:'Equity',s:pr&&pr.s?[...pr.s]:[],h:[],r:null,sort:pr&&pr.sort||null,per:'3Y'}}
+function fl0(p){const pr=p.pre&&PRE[p.pre];return{a:pr?pr.a:'Equity',s:pr&&pr.s?[...pr.s]:[],h:[],r:null,sort:pr&&pr.sort||null,per:'3Y',min:pr&&pr.min||null}}
 function flF(p){const d=fl0(p);let a=Array.isArray(p.a)?p.a[0]:p.a;const s=p.s||(p.cat&&!['All','Hybrid','Debt'].includes(p.cat)?[p.cat]:null);
  if(!a&&p.cat&&['Hybrid','Debt'].includes(p.cat))a=p.cat;if(!a&&s&&s.length){const m=F.find(f=>f.s===s[0]);if(m)a=m.c}
- return{a:a||d.a,s:s||d.s,h:p.h||d.h,r:p.r!=null?p.r:d.r,sort:p.sort!==undefined?p.sort:d.sort,per:p.per||d.per}}
-function flList(X){const L=F.filter(f=>f.c===X.a&&(!X.s.length||X.s.includes(f.s))&&(!X.h.length||X.h.includes(f.a))&&(X.r==null||f.rk===X.r));
+ return{a:a||d.a,s:s||d.s,h:p.h||d.h,r:p.r!=null?p.r:d.r,sort:p.sort!==undefined?p.sort:d.sort,per:p.per||d.per,min:d.min}}
+function flList(X){const L=F.filter(f=>f.c===X.a&&(!X.s.length||X.s.includes(f.s))&&(!X.h.length||X.h.includes(f.a))&&(X.r==null||f.rk===X.r)&&(!X.min||f.sip<=X.min));
  const rv=f=>{const v=retOf(f,X.per);return v==null?-1e9:v};
  if(X.sort==='ret')L.sort((a,b)=>rv(b)-rv(a));else if(X.sort==='aum')L.sort((a,b)=>b.aum-a.aum);else if(X.sort==='min')L.sort((a,b)=>a.sip-b.sip);else if(X.sort==='name')L.sort((a,b)=>a.n.localeCompare(b.n));return L}
 function flRow(f,X){const v=retOf(f,X.per),sub=[f.c==='Commodity'?'Other':f.c,X.sort==='aum'?crore(f.aum):`SIP from ${inr(f.sip)}`].join(' · ');
@@ -3568,7 +3565,7 @@ SCR.funds=p=>{const X=flF(p),pr=p.pre&&PRE[p.pre],d=fl0(p),nf=X.h.length+(X.r!=n
   :L.map(f=>flRow(f,X)).join('');
  return{sbar:'surface',html:`${hdr(pr?pr.t:'All funds',{onback:"ST.length>1?back():tab('explore')"})}
  <div class="fl-pin" id="flpin">${srchHTML()}
-  <div class="row fl-bar" id="flbar"><div class="row" style="gap:8px">${pr?'':`<button class="chip fl ${catAct?'act':''}" onclick="flOpen('cat')">${esc(cl)}${ic('chevd')}</button>`}<button class="chip fl ${nf?'act':''}" onclick="flOpen('flt')">${nf?`Filter (${nf})`:'Filter'}${ic('chevd')}</button></div>
+  <div class="row fl-bar" id="flbar"><div class="row" style="gap:8px">${pr&&!pr.cat?'':`<button class="chip fl ${catAct?'act':''}" onclick="flOpen('cat')">${esc(cl)}${ic('chevd')}</button>`}<button class="chip fl ${nf?'act':''}" onclick="flOpen('flt')">${nf?`Filter (${nf})`:'Filter'}${ic('chevd')}</button></div>
   <div class="row" style="gap:8px"><button class="chip fl" id="perdd" aria-haspopup="listbox" aria-label="Returns for: ${X.per}" onclick="flPer(this)">${X.per}${ic('chevd')}</button><button class="chip fl srt" onclick="flSort()" aria-label="Sort by${so?': '+so[2]:''}">${ic('sort')}${so?so[2]:'Sort'}</button></div></div></div>
  <div class="body" id="flbody"><div class="pad" style="padding-top:0">${list}</div></div>`,
  after:el=>{srBind(el);const b=$('#flbody',el),pin=$('#flpin',el);b.addEventListener('scroll',()=>pin.classList.toggle('sc',b.scrollTop>0),{passive:true});
@@ -3811,16 +3808,16 @@ const WEB={sec:'home',sc:{},wide:()=>innerWidth>=1100,
  focus:['splash','walk','login','otp','onboard','aa','analysing','kyc','ekyc','ucc','uccauth','ready'],
  /* content column width per screen (default: wide) */
  W:{chat:['onboard','assistant','retake'],
-    narrow:['splash','walk','login','otp','aa','analysing','kyc','ekyc','ucc','uccauth','ready','invest','review','done','profile','consents','prod','soon','order','loan'],
-    mid:['calc','actions','analysis','planx','withdraw','compare','calc1','sips','asset','nfo','sif','products','ins','refer','recommended','goals','baskets','assets','emergency']},
+    narrow:['splash','walk','login','otp','aa','analysing','kyc','ekyc','ucc','uccauth','ready','invest','review','done','profile','consents','aif','order','loan'],
+    mid:['calc','actions','analysis','planx','withdraw','compare','calc1','sips','asset','nfo','sif','refer','recommended','goals','baskets','assets','emergency']},
  /* how a screen is re-arranged on a wide viewport */
  lay:{home:'home',portfolio:'portfolio',fund:'fund',more:'secs',assets:'secs',calc:'secs',
-      holding:'cards',goal:'cards',goals:'cards',analysis:'cards',risk:'cards',basket:'cards',asset:'cards',ins:'cards',products:'cards',
+      holding:'cards',goal:'cards',goals:'cards',analysis:'cards',risk:'cards',basket:'cards',asset:'cards',
       recommended:'cards',sips:'cards',planx:'cards',nfo:'cards',sif:'cards',refer:'cards',compare:'cards',emergency:'cards',baskets:'cards',actions:'cards'},
  /* sidebar item to highlight for screens that are not one of the main tabs */
  /* main tab a detail screen belongs to */
  par:{funds:'explore',fund:'explore',compare:'explore',invest:'explore',review:'explore',done:'explore',baskets:'explore',basket:'explore',recommended:'explore',nfo:'explore',sif:'explore',
-      holding:'portfolio',order:'portfolio',profile:'more',consents:'more',emergency:'more',loan:'more',refer:'more',ins:'more',products:'more',prod:'more',soon:'more',retake:'more'},
+      holding:'portfolio',order:'portfolio',profile:'more',consents:'more',emergency:'more',loan:'more',refer:'more',aif:'more',retake:'more'},
  hot:{sips:'sips',analysis:'analysis',actions:'analysis',healthx:'analysis',planx:'analysis',risk:'risk',withdraw:'withdraw',calc:'calc',calc1:'calc',assets:'assets',asset:'assets',goals:'goals',goal:'goals',assistant:'assistant'}};
 WEB.w=n=>Object.keys(WEB.W).find(k=>WEB.W[k].includes(n))||'wide';
 WEB.isFocus=c=>WEB.focus.includes(c.n)&&!(c.n==='aa'&&c.p&&c.p.next&&c.p.next!=='analysing');
