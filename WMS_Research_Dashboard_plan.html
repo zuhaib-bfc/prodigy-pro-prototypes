@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WMS Research Dashboard</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: one reading column (~760px) for prose; wireframes break out to the full 1080px container and scroll sideways on phones. */
+:root{
+  --bg:#F5F6FA; --surface:#FFFFFF; --ink:#151A31; --ink2:#434A64; --mute:#6A7190; --line:#DCE0EB; --line2:#ECEEF4;
+  --accent:#2C40C4; --accent-soft:#E6E9FA; --accent-ink:#1E2C8F;
+  --good:#0D7F49; --good-soft:#E1F3E8; --warn:#9A6200; --warn-soft:#FAEFD6; --bad:#BC3326; --bad-soft:#FAE4E1;
+  --info:#5A3EC0; --info-soft:#ECE7FA; --grey-soft:#EDEFF4;
+  --wf-bg:#FBFBFD; --wf-side:#1A2146; --wf-side-ink:#C5CBE8; --wf-side-on:#2E3870;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0E1222; --surface:#161B31; --ink:#E7EAF6; --ink2:#B5BBD4; --mute:#8990AD; --line:#2A3151; --line2:#20263F;
+  --accent:#8C9CFF; --accent-soft:#232A54; --accent-ink:#C3CBFF;
+  --good:#4FC68A; --good-soft:#15301F; --warn:#E6B24D; --warn-soft:#33270E; --bad:#FF7B6F; --bad-soft:#3A1B19;
+  --info:#B4A3FF; --info-soft:#29224E; --grey-soft:#1F2540;
+  --wf-bg:#12172C; --wf-side:#0A0E1E; --wf-side-ink:#A9B0D3; --wf-side-on:#232C5A; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E1222; --surface:#161B31; --ink:#E7EAF6; --ink2:#B5BBD4; --mute:#8990AD; --line:#2A3151; --line2:#20263F;
+  --accent:#8C9CFF; --accent-soft:#232A54; --accent-ink:#C3CBFF;
+  --good:#4FC68A; --good-soft:#15301F; --warn:#E6B24D; --warn-soft:#33270E; --bad:#FF7B6F; --bad-soft:#3A1B19;
+  --info:#B4A3FF; --info-soft:#29224E; --grey-soft:#1F2540;
+  --wf-bg:#12172C; --wf-side:#0A0E1E; --wf-side-ink:#A9B0D3; --wf-side-on:#232C5A; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15.5px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 64px}
+.wrap{max-width:1080px;margin:0 auto}
+.col{max-width:760px}
+h1,h2,h3,h4{text-wrap:balance;line-height:1.25;margin:0;color:var(--ink)}
+h1{font-size:34px;font-weight:700;letter-spacing:-.01em}
+h2{font-size:24px;font-weight:600;letter-spacing:-.005em}
+h3{font-size:18.5px;font-weight:600}
+h4{font-size:15.5px;font-weight:600}
+p{margin:0}
+a{color:var(--accent)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+code,.mono{font-family:var(--mono);font-size:.88em}
+.mute{color:var(--mute)} .ink2{color:var(--ink2)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.stack{display:flex;flex-direction:column;gap:14px}
+.stack-l{display:flex;flex-direction:column;gap:22px}
+ul.clean{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+ul.clean li::marker{color:var(--mute)}
+ol.clean{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px}
+
+/* header */
+.top{padding-block:44px 28px;border-bottom:1px solid var(--line)}
+.top .meta{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:14px;font-size:13.5px;color:var(--mute)}
+.lede{font-size:17.5px;color:var(--ink2);margin-top:14px;max-width:700px}
+
+/* toc */
+.toc{margin-top:24px;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px 24px;font-size:14px}
+.toc a{color:var(--ink2);text-decoration:none;display:flex;gap:10px;padding:5px 0;border-bottom:1px dashed var(--line2)}
+.toc a:hover{color:var(--accent)}
+.toc a span{font-family:var(--mono);color:var(--mute);font-size:12.5px;min-width:22px}
+
+section.s{padding-block:44px 8px;scroll-margin-top:12px}
+section.s > .head{display:flex;flex-direction:column;gap:6px;margin-bottom:18px}
+
+/* callouts / boxes */
+.box{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.note{border-left:3px solid var(--accent);background:var(--accent-soft);padding:12px 16px;border-radius:0 8px 8px 0;color:var(--ink);font-size:14.5px}
+.note.warn{border-color:var(--warn);background:var(--warn-soft)}
+.note.bad{border-color:var(--bad);background:var(--bad-soft)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.grid2>*,.grid3>*{min-width:0}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:6px 14px;font-size:14px}
+.kv dt{color:var(--mute)} .kv dd{margin:0}
+
+/* tables */
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table.t{width:100%;border-collapse:collapse;font-size:14px}
+table.t th{text-align:left;font-weight:600;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);padding:10px 12px;border-bottom:1px solid var(--line);background:var(--line2);white-space:nowrap}
+table.t td{padding:10px 12px;border-bottom:1px solid var(--line2);vertical-align:top}
+table.t tr:last-child td{border-bottom:0}
+table.t td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+table.t.fields td:first-child{font-family:var(--mono);font-size:12.5px;white-space:nowrap;color:var(--ink)}
+
+/* chips */
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;line-height:1;padding:4px 7px;border-radius:5px;white-space:nowrap;background:var(--grey-soft);color:var(--ink2)}
+.chip.g{background:var(--good-soft);color:var(--good)}
+.chip.a{background:var(--warn-soft);color:var(--warn)}
+.chip.r{background:var(--bad-soft);color:var(--bad)}
+.chip.b{background:var(--info-soft);color:var(--info)}
+.chip.p{background:var(--accent-soft);color:var(--accent-ink)}
+.tagline{display:flex;flex-wrap:wrap;gap:6px}
+
+/* severity list for gaps */
+.gap{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;padding:14px 0;border-bottom:1px solid var(--line2)}
+.gap:last-child{border-bottom:0}
+.gap .sev{grid-row:span 3;width:8px;border-radius:4px}
+.sev.h{background:var(--bad)} .sev.m{background:var(--warn)} .sev.l{background:var(--mute)}
+.gap h4{font-size:15px}
+.gap .fix{font-size:14px;color:var(--ink2)}
+.gap .fix b{color:var(--ink)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-bottom:6px}
+.legend i{display:inline-block;width:8px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+
+/* ===== wireframes ===== */
+.wf-fig{margin:18px 0 6px;display:flex;flex-direction:column;gap:8px}
+.wf-cap{font-size:13px;color:var(--mute)}
+.wf-cap b{color:var(--ink2);font-weight:600}
+.wf{border:1px solid var(--line);border-radius:12px;background:var(--wf-bg);overflow:hidden;box-shadow:0 1px 0 var(--line2)}
+.wf-scroll{overflow-x:auto}
+.wf-bar{display:flex;align-items:center;gap:10px;padding:9px 14px;border-bottom:1px solid var(--line);background:var(--surface);font-family:var(--mono);font-size:11.5px;color:var(--mute);min-width:860px}
+.wf-bar .dots{display:flex;gap:5px} .wf-bar .dots i{width:9px;height:9px;border-radius:50%;background:var(--line)}
+.wf-bar .crumb b{color:var(--ink2);font-weight:500}
+.wf-in{min-width:860px;font-size:12.5px;line-height:1.45;color:var(--ink)}
+.wf-in.side{display:grid;grid-template-columns:232px 1fr}
+.wf-main{padding:16px 18px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.wf-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.wf-row.sb{justify-content:space-between}
+.wf-h{font-size:15px;font-weight:600}
+.wf-sub{font-size:11.5px;color:var(--mute)}
+.fb{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 11.5px var(--sans);padding:6px 10px;border-radius:6px;white-space:nowrap}
+.fb.pri{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.fi{display:inline-flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:6px 9px;font-size:12px;color:var(--ink);min-width:120px}
+.fi::after{content:"";}
+.fi.dd::after{content:"▾";color:var(--mute);font-size:10px}
+.fl{font-size:10.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--mute)}
+.ff{display:flex;flex-direction:column;gap:4px}
+.wpanel{border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:12px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.wt{width:100%;border-collapse:collapse;font-size:12px}
+.wt th{text-align:left;font-size:10.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--mute);padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.wt td{padding:7px 8px;border-bottom:1px solid var(--line2);vertical-align:middle}
+.wt tr:last-child td{border-bottom:0}
+.wt td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.wt tr.on td{background:var(--accent-soft)}
+.drag{color:var(--mute);letter-spacing:-2px;margin-right:6px}
+.cb{display:inline-block;width:12px;height:12px;border:1.5px solid var(--mute);border-radius:3px;vertical-align:-2px;margin-right:6px}
+.cb.on{background:var(--accent);border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--surface)}
+.rb{display:inline-block;width:12px;height:12px;border:1.5px solid var(--mute);border-radius:50%;vertical-align:-2px;margin-right:6px}
+.rb.on{border-color:var(--accent);box-shadow:inset 0 0 0 3px var(--surface);background:var(--accent)}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tabs span{padding:7px 11px;font-size:12px;color:var(--mute);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs span.on{color:var(--accent);border-color:var(--accent);font-weight:600}
+.banner{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border-radius:6px;font-size:12px}
+.banner.g{background:var(--good-soft);color:var(--ink)} .banner.a{background:var(--warn-soft);color:var(--ink)} .banner.r{background:var(--bad-soft);color:var(--ink)}
+.banner b.k{font-weight:700}
+.banner.g b.k{color:var(--good)} .banner.a b.k{color:var(--warn)} .banner.r b.k{color:var(--bad)}
+.split{display:grid;gap:12px}
+.split>*{min-width:0}
+.tile{border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:10px 12px;display:flex;flex-direction:column;gap:3px}
+.tile b{font-size:18px;font-variant-numeric:tabular-nums}
+.mini{font-size:11px;color:var(--mute)}
+
+/* wms sidebar */
+.wside{background:var(--wf-side);color:var(--wf-side-ink);padding:14px 0;font-size:12px}
+.wside .brand{padding:0 16px 12px;font-weight:700;color:#fff;font-size:13px;letter-spacing:.02em}
+.wside .grp{padding:6px 16px;opacity:.65;font-size:10.5px;letter-spacing:.07em;text-transform:uppercase}
+.wside .it{padding:5px 16px;display:flex;justify-content:space-between;gap:6px}
+.wside .it.l1{padding-left:16px;font-weight:600;color:#fff}
+.wside .it.l2{padding-left:28px}
+.wside .it.l3{padding-left:42px;opacity:.9}
+.wside .it.on{background:var(--wf-side-on);color:#fff;box-shadow:inset 3px 0 0 #8C9CFF}
+.wside .new{font-size:9.5px;font-weight:700;padding:2px 5px;border-radius:4px;background:#8C9CFF;color:#0A0E1E;letter-spacing:.04em}
+.wside .dim{opacity:.45}
+
+/* matrix */
+.mx{border-collapse:separate;border-spacing:4px;font-size:11px;width:100%}
+.mx th{font-size:10.5px;color:var(--mute);font-weight:600;padding:2px 4px;text-align:left;white-space:nowrap}
+.mx td{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:6px 7px;vertical-align:top;line-height:1.3}
+.mx td .eq{display:block;margin-top:4px;font-family:var(--mono);font-size:10px;color:var(--mute)}
+.mx td.sel{border-color:var(--accent);box-shadow:0 0 0 1.5px var(--accent);background:var(--accent-soft)}
+.mx td.flag{border-color:var(--warn);background:var(--warn-soft)}
+.mx td.more{background:transparent;border-style:dashed;color:var(--mute);text-align:center}
+.bar{display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--line2)}
+.bar i{display:block;height:100%}
+
+.flowbox{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;overflow-x:auto}
+pre.mermaid{margin:0;background:transparent;font-family:var(--sans)}
+
+.phase{display:grid;grid-template-columns:110px 1fr;gap:6px 18px;padding:16px 0;border-bottom:1px solid var(--line2)}
+.phase:last-child{border-bottom:0}
+.phase .pk{font-family:var(--mono);font-size:12.5px;color:var(--accent);font-weight:500;padding-top:2px}
+.dec{counter-reset:d}
+.dec li{margin-bottom:4px}
+
+@media (max-width:640px){
+  h1{font-size:27px} h2{font-size:21px}
+  body{font-size:15px}
+  .kv{grid-template-columns:1fr}
+  .phase{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+html{scroll-behavior:smooth}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+<header class="top">
+  <div class="eyebrow">Prodigy Pro · WMS admin · Planning draft</div>
+  <h1 style="margin-top:10px">Research Dashboard in WMS</h1>
+  <p class="lede">How the research team will define risk profiles, scheme ratings, switch and redemption rules, risk-by-horizon recommendations and fixed baskets in WMS. The Prodigy Pro app, web and portfolio review PDF read everything from here. Fund data comes from Accord.</p>
+  <div class="meta"><span>Prepared 1 Dec 2026</span><span>Inputs: research team's <i>Risk Profiling.xlsx</i> (4 tabs), app prototype v6</span><span>Status: for discussion, no build yet</span><span>Clickable prototype: <a href="WMS_Research_Dashboard_prototype.html">WMS_Research_Dashboard_prototype.html</a> (open questions Q01–Q31 are tracked there)</span></div>
+  <nav class="toc" aria-label="Contents">
+    <a href="#summary"><span>1</span>Summary</a>
+    <a href="#menu"><span>2</span>Menu and data flow</a>
+    <a href="#gaps"><span>3</span>Gaps in the research sheet</a>
+    <a href="#risk"><span>4</span>Risk profiling</a>
+    <a href="#class"><span>5</span>Scheme classification</a>
+    <a href="#basket"><span>6</span>Product basket</a>
+    <a href="#masters"><span>7</span>Masters (proposed)</a>
+    <a href="#cross"><span>8</span>Rules that apply everywhere</a>
+    <a href="#tools"><span>9</span>Research tools</a>
+    <a href="#decisions"><span>10</span>Decisions needed</a>
+    <a href="#phases"><span>11</span>Build order</a>
+  </nav>
+</header>
+
+<!-- ============ 1 SUMMARY ============ -->
+<section class="s" id="summary">
+  <div class="head"><div class="eyebrow">1 · Summary</div><h2>What we are building and why it needs more than the sheet</h2></div>
+  <div class="col stack">
+    <p>The app already shows four things that depend on research judgement. Each one gets its own screen in WMS, and the app reads only what research has approved and published.</p>
+  </div>
+  <div class="tw" style="margin-top:16px">
+    <table class="t">
+      <tr><th>What the client sees in the app</th><th>Where research defines it in WMS</th><th>Key input from Accord</th></tr>
+      <tr><td>Investor profile after the quiz, and its description</td><td>Risk profiling › Risk profile types, Risk profile questionnaire</td><td>None (age comes from KYC date of birth)</td></tr>
+      <tr><td>Portfolio review and financial plan: <span class="chip g">Keep</span> <span class="chip a">Under watch</span> <span class="chip b">Switch</span> <span class="chip r">Redeem</span></td><td>Scheme classification › Satisfactory, Under watch, Switch schemes, Redemption</td><td>Scheme master, plans and options, category, AMC</td></tr>
+      <tr><td>Recommended funds for a profile and time frame (horizon slider, goal plans)</td><td>Product basket › Risk / horizon</td><td>Category, look-through equity from monthly portfolios</td></tr>
+      <tr><td>Product baskets (Bharat Bluechips, Smart Parking and others)</td><td>Product basket › Fixed basket</td><td>Min SIP, riskometer, NAV history for returns</td></tr>
+    </table>
+  </div>
+  <div class="col stack" style="margin-top:20px">
+    <h3>Five ideas the plan rests on</h3>
+    <ol class="clean">
+      <li><b>Research rates schemes. The system works out what each client should do.</b> Research sets one rating per scheme (Satisfactory, Under watch, Redeem, or Not reviewed). The app combines that rating with the client's profile, horizon and holdings to decide Keep, Under watch, Switch or Redeem for each holding. Research never edits client-level advice.</li>
+      <li><b>Pick by category and rank, not by scheme name in every cell.</b> The sheet repeats ABSL Arbitrage Fund in 17 cells. In WMS, a matrix cell names categories and weights, and the actual schemes come from the ranked Satisfactory list. If research replaces one fund, every cell and basket that uses it updates.</li>
+      <li><b>Identify every scheme by its Accord code.</b> Names like "HSBC Small Cap Fund-Reg(G" cannot be matched reliably. A rating applies to the whole fund, so every plan (Regular, Direct) and option (Growth, IDCW) is covered. This is what lets the review work for any portfolio, including holdings from other platforms imported through CAS or AA.</li>
+      <li><b>Draft, approve, publish.</b> Analysts edit drafts. The head of research approves. Every publish is a numbered version with an impact preview, and every recommendation shown to a client records the version it came from.</li>
+      <li><b>No silent "Redeem".</b> A scheme research has not looked at is shown as "Not reviewed", not "Redeem", unless research has closed that category on purpose.</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============ 2 MENU ============ -->
+<section class="s" id="menu">
+  <div class="head"><div class="eyebrow">2 · Menu and data flow</div><h2>The menu you asked for, plus four supporting sections</h2>
+  <p class="col ink2">The three sub-menus you listed stay exactly as named. Items marked <span class="chip p">NEW</span> are proposed additions. Without them some screens have nowhere to get their inputs from (for example, ideal horizon per category) and research has nowhere to approve changes.</p></div>
+
+  <figure class="wf-fig">
+    <div class="wf"><div class="wf-scroll">
+      <div class="wf-bar"><span class="dots"><i></i><i></i><i></i></span><span class="crumb">WMS › <b>Research dashboard</b> › Home</span></div>
+      <div class="wf-in side">
+        <nav class="wside" aria-label="Sample WMS menu">
+          <div class="brand">WMS</div>
+          <div class="it dim">Clients</div><div class="it dim">Orders</div><div class="it dim">Reports</div>
+          <div class="it l1" style="margin-top:6px">Research dashboard</div>
+          <div class="it l2 on">Home <span class="new">NEW</span></div>
+          <div class="it l2">Risk profiling</div>
+          <div class="it l3">Risk profile types</div>
+          <div class="it l3">Risk profile questionnaire</div>
+          <div class="it l2">Scheme classification</div>
+          <div class="it l3">Satisfactory performance</div>
+          <div class="it l3">Under watch</div>
+          <div class="it l3">Switch schemes</div>
+          <div class="it l3">Redemption</div>
+          <div class="it l2">Product basket</div>
+          <div class="it l3">Risk / horizon</div>
+          <div class="it l3">Fixed basket</div>
+          <div class="it l2">Masters <span class="new">NEW</span></div>
+          <div class="it l3">Category settings</div>
+          <div class="it l3">Horizon bands</div>
+          <div class="it l2">Research tools <span class="new">NEW</span></div>
+          <div class="it l3">Scheme 360</div>
+          <div class="it l3">Compare schemes</div>
+          <div class="it l3">Screener</div>
+          <div class="it l3">Alerts and watchlist</div>
+          <div class="it l2">Publish and audit <span class="new">NEW</span></div>
+          <div class="it l3">Drafts and approvals</div>
+          <div class="it l3">Version history</div>
+        </nav>
+        <div class="wf-main">
+          <div class="wf-row sb"><div><div class="wf-h">Research dashboard</div><div class="wf-sub">Live version v14 · published 28 Nov 2026 by Head of Research</div></div><div class="wf-row"><span class="fb">View live version</span><span class="fb pri">Review draft v15 (3 changes)</span></div></div>
+          <div class="split" style="grid-template-columns:repeat(4,1fr)">
+            <div class="tile"><span class="mini">Client AUM with a rating</span><b>94.2%</b><span class="mini">₹38 Cr in "Not reviewed"</span></div>
+            <div class="tile"><span class="mini">Schemes rated</span><b>286</b><span class="mini">of 1,482 open funds</span></div>
+            <div class="tile"><span class="mini">Open alerts</span><b>7</b><span class="mini">2 manager changes, 1 merger</span></div>
+            <div class="tile"><span class="mini">Switch targets missing</span><b>3</b><span class="mini">clients will see Redeem</span></div>
+          </div>
+          <div class="wpanel">
+            <div class="wf-row sb"><b>Needs attention</b><span class="mini">From Accord sync, 1 Dec 06:10</span></div>
+            <table class="wt">
+              <tr><th>Event</th><th>Scheme</th><th>Effect</th><th></th></tr>
+              <tr><td><span class="chip a">Manager change</span></td><td>Kotak Mid Cap Fund</td><td>Rated Satisfactory, rank 2 in Mid Cap. Used in 6 matrix cells, 1 basket.</td><td><span class="fb">Review</span></td></tr>
+              <tr><td><span class="chip r">Merger</span></td><td>XYZ Focused Fund → XYZ Flexi Cap</td><td>Old scheme's rating ends on 15 Dec. 41 clients hold it.</td><td><span class="fb">Map rating</span></td></tr>
+              <tr><td><span class="chip">New scheme</span></td><td>3 NFOs closed last week</td><td>Will show as Not reviewed until rated</td><td><span class="fb">Rate</span></td></tr>
+              <tr><td><span class="chip b">Switch target</span></td><td>HDFC Dividend Yield Fund</td><td>Its target moved to Under watch. No fallback.</td><td><span class="fb">Fix</span></td></tr>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div></div>
+    <figcaption class="wf-cap"><b>Wireframe A.</b> Menu tree and a home page that shows coverage, alerts and pending drafts. All numbers are sample data.</figcaption>
+  </figure>
+
+  <div class="col stack" style="margin-top:26px">
+    <h3>How data moves</h3>
+    <p class="ink2">Accord syncs the scheme universe and analytics into WMS every day. Research works on a draft. When it is approved, WMS freezes a numbered snapshot. The app, web and PDF read only that snapshot through APIs, so a half-finished edit never reaches clients.</p>
+  </div>
+  <div class="flowbox" style="margin-top:14px">
+<pre class="mermaid">
+flowchart LR
+  A["Accord feeds<br/>scheme master, NAV,<br/>portfolios, ratios,<br/>managers, events"] --> B["Scheme universe<br/>in WMS<br/>(fund = all plans + options)"]
+  B --> C["Research inputs (draft)<br/>profiles, questionnaire,<br/>ratings, switch map,<br/>matrix, baskets"]
+  C --> D{"Maker-checker<br/>+ impact preview"}
+  D -->|approve| E["Published snapshot<br/>v14, v15 ..."]
+  D -->|send back| C
+  E --> F["Recommendation engine<br/>rating x profile x horizon<br/>x holdings"]
+  F --> G["App and web<br/>quiz, plan, review,<br/>recommended funds, baskets"]
+  F --> H["Portfolio review PDF<br/>and RM view"]
+  B --> T["Research tools<br/>Scheme 360, Compare,<br/>Screener, Alerts"]
+  T -.-> C
+</pre>
+  </div>
+</section>
+
+<!-- ============ 3 GAPS ============ -->
+<section class="s" id="gaps">
+  <div class="head"><div class="eyebrow">3 · Review of the research sheet</div><h2>What the sheet gets right, and the gaps to close before build</h2></div>
+  <div class="col stack">
+    <p>The sheet shows a clear philosophy. Horizon drives how growth-oriented a portfolio is. Profile adjusts it within that. Each category has a ranked set of preferred AMCs. The newest tab ("New – Section of Product Basket") already moves from typing fund names to picking by category, AMC and priority. That is the right direction, and this plan builds on it.</p>
+    <p>These are the gaps that would cause wrong advice or a hard-to-maintain system if built as-is. Each one has a proposed fix.</p>
+  </div>
+  <div class="legend" style="margin-top:16px"><span><i style="background:var(--bad)"></i>Can produce wrong or unsuitable advice</span><span><i style="background:var(--warn)"></i>Blocks a clean build</span><span><i style="background:var(--mute)"></i>Clean-up</span></div>
+  <div class="box">
+    <div class="gap"><span class="sev h"></span><h4>One question decides 40% of the risk score</h4>
+      <p class="ink2" style="font-size:14px">Q7 (current investments) carries up to 40 points, and Q1–Q6 together carry 60. Take someone with middle answers on Q1–Q6 (home loan 8, balanced 8, hold 8, stable 5, age 40–50 8, three months' corpus 8 = 45). They score 50 (<i>Moderate</i>) with FD only and 85 (<i>Very High</i>) if they also hold stocks. A 62-year-old with a personal loan, who would sell in a fall, has irregular income and no emergency fund still scores 55 (<i>Moderately High</i>) because they own stocks.</p>
+      <p class="fix"><b>Fix:</b> rebalance the weights so no question exceeds about 20%, and add cap rules (section 4.2). For example: "Age above 60 → at most Moderate" and "Would sell in a 20% fall → at most Low to Moderate". Tag each question as capacity or tolerance so both can be reported, as the app already does.</p></div>
+    <div class="gap"><span class="sev h"></span><h4>"Under watch" means two different things</h4>
+      <p class="ink2" style="font-size:14px">In the sheet, Under watch is the "Satellite portfolio", and Section 6 picks the top 2 schemes from it for recommended funds. In the app, Under watch means "Hold, don't add more". We cannot recommend fresh SIPs into a fund while telling holders to stop adding to it.</p>
+      <p class="fix"><b>Fix:</b> keep Under watch as "hold, no fresh money" and never recommend it. If research wants a second tier of approved funds, add a <i>Core / Satellite</i> tag inside Satisfactory. Decision needed (D3).</p></div>
+    <div class="gap"><span class="sev h"></span><h4>Everything not listed becomes "Redeem"</h4>
+      <p class="ink2" style="font-size:14px">Step 2 says all remaining AMCs go to the redemption list automatically. The Accord universe has about 1,500 open funds, including index funds, ETFs, international FoFs, debt and solution funds that research has not covered. Each of those would tell a client to sell.</p>
+      <p class="fix"><b>Fix:</b> let research set a default per category: <i>Redeem</i>, <i>Hold</i> or <i>Not reviewed</i>. Research's "everything else is Redeem" rule applies only in categories they have closed. The home page shows how much client AUM is not reviewed.</p></div>
+    <div class="gap"><span class="sev h"></span><h4>Changing one fund means redefining every switch target</h4>
+      <p class="ink2" style="font-size:14px">The sheet itself names this pain point (Step 3).</p>
+      <p class="fix"><b>Fix:</b> work out switch targets from rules (same AMC + same category if approved, otherwise the AMC's default target), and let research override only the exceptions. When a target loses its rating, only the affected mappings go to a "needs target" queue (section 5.3).</p></div>
+    <div class="gap"><span class="sev h"></span><h4>Risk can drop as horizon gets longer</h4>
+      <p class="ink2" style="font-size:14px">Low at 8 and 9 years gets Aggressive Hybrid (65–80% equity). Low at 10 years gets Multi Asset, which usually holds less equity. Very High goes from Aggressive Hybrid + Dividend Yield at 4 years to Multi Asset at 5 years. There is also no debt or gold category anywhere in the matrix (the app plans 5–10% gold).</p>
+      <p class="fix"><b>Fix:</b> give each cell a target asset mix. WMS computes look-through equity for every cell and warns when a longer horizon gets less equity than a shorter one. Research confirms whether leaving out debt and gold is intended (D7).</p></div>
+    <div class="gap"><span class="sev h"></span><h4>The matrix and the suitability rule pull in opposite directions</h4>
+      <p class="ink2" style="font-size:14px">In the matrix, a Low-risk investor gets Aggressive Hybrid at 8–9 years and Multi Asset at 10 years, which are usually "Very High" on the SEBI riskometer. If each profile may only buy products up to its own riskometer level, 35 of the 72 cells break that rule. Also, every profile column puts Multi Asset straight after Aggressive Hybrid + DYP, so 6 cells hold less equity than the horizon before them.</p>
+      <p class="fix"><b>Fix:</b> research and compliance decide whether the profile is a hard limit on product risk, a warning with client confirmation, or only a dial within each horizon (D2, D7). The prototype marks every affected cell.</p></div>
+    <div class="gap"><span class="sev m"></span><h4>Matrix cells have no weights or amount rules</h4>
+      <p class="ink2" style="font-size:14px">A cell lists 2–4 schemes, such as "Arbitrage & Equity Savings" with two of each. The sheet doesn't say whether the client splits money equally, picks one, or something else. At ₹2,000 a month, four schemes may not each meet their minimum SIP.</p>
+      <p class="fix"><b>Fix:</b> a cell holds category slots with weights. Amount tiers set how many schemes per slot (for example, below ₹5,000 → 1 per slot).</p></div>
+    <div class="gap"><span class="sev m"></span><h4>Schemes are identified by typed names</h4>
+      <p class="ink2" style="font-size:14px">Names in the sheet are truncated ("Fund-Reg(G"), misspelled ("Agressive", "Mutli") and carry plan suffixes. ABSL Large Cap appears in the Satisfactory output (H3), in the Under watch list (P10) and as a recommended fund in 5 matrix cells, all at once.</p>
+      <p class="fix"><b>Fix:</b> pick from the Accord scheme master only. A fund can hold only one rating at a time. WMS shows where each fund is used before it can be moved.</p></div>
+    <div class="gap"><span class="sev m"></span><h4>Picking by AMC + category breaks for some categories</h4>
+      <p class="ink2" style="font-size:14px">SEBI allows one scheme per category per AMC, so "Axis + Large Cap" resolves to one fund. That rule does not apply to sectoral/thematic funds, index funds, ETFs, FoFs or solution-oriented funds, where an AMC can run several.</p>
+      <p class="fix"><b>Fix:</b> pick by AMC in single-scheme categories, as the sheet shows, and switch to picking by scheme in multi-scheme categories.</p></div>
+    <div class="gap"><span class="sev m"></span><h4>Horizon steps and profile count don't match the app</h4>
+      <p class="ink2" style="font-size:14px">The sheet uses 6 profiles and 1–10 years in whole years, with no "under 1 year" or "10+ years". The app uses 5 profiles and 5 horizon bands. Fractional horizons (for example, a goal 2.5 years away) are not defined.</p>
+      <p class="fix"><b>Fix:</b> profiles and horizon bands become data (Masters). The matrix builds its rows and columns from them. The app reads whatever is published (D1, D8).</p></div>
+    <div class="gap"><span class="sev m"></span><h4>The questionnaire mixes horizon into the profile</h4>
+      <p class="ink2" style="font-size:14px">Q2 "Parking short-term surplus" is really a horizon answer, and horizon is already a matrix axis, so it counts twice. In v4 the app moved horizon to each goal for this reason. Q1 and Q7 options are not mutually exclusive (home loan and credit card, MF without gold). Q6 stops at "up to 6 months", with no option for more.</p>
+      <p class="fix"><b>Fix:</b> reword the options. Support multi-select with a stated rule (lowest or highest option counts). Ask compliance to sign off the final wording.</p></div>
+    <div class="gap"><span class="sev l"></span><h4>Unclear columns</h4>
+      <p class="ink2" style="font-size:14px">The "Weightage" column next to the profiles (100, 78, 60, 46, 35, 20) is not used by any rule. Product basket names have 10 alternatives each but no constituents, weights, minimum, horizon or rebalancing. "Tax Smart" is marked discarded but is still in the app. "Residual schemes" (Section 3) has no defined client action.</p>
+      <p class="fix"><b>Fix:</b> confirm with research (D4, D9). Fixed baskets get a complete form (section 6.2).</p></div>
+  </div>
+</section>
+
+<!-- ============ 4 RISK ============ -->
+<section class="s" id="risk">
+  <div class="head"><div class="eyebrow">4 · Research dashboard › Risk profiling</div><h2>Risk profiling</h2>
+  <p class="col ink2">Two screens. Profile types define the buckets and what each one means for the client. The questionnaire defines the questions, points and rules that put a client into a bucket. Both are versioned, because SEBI expects us to show which questionnaire produced a client's profile.</p></div>
+
+  <h3 style="margin-top:8px">4.1 Risk profile types</h3>
+  <div class="tw" style="margin-top:12px">
+    <table class="t fields">
+      <tr><th>Field</th><th>What it holds</th><th>Rule</th></tr>
+      <tr><td>code</td><td>Short code used in the matrix (L, LM, M, MH, H, VH)</td><td>Unique, fixed once published</td></tr>
+      <tr><td>research_name</td><td>"Moderately High Risk"</td><td>Internal and in records</td></tr>
+      <tr><td>app_name</td><td>Client-facing name, e.g. "Growth seeker"</td><td>Shown in the app; can change without changing the code</td></tr>
+      <tr><td>score_min / score_max</td><td>51–60</td><td>All bands together must cover the questionnaire's lowest-to-highest score with no gaps or overlaps</td></tr>
+      <tr><td>max_product_risk</td><td>Highest SEBI riskometer level this profile may buy without an extra confirmation</td><td>Drives suitability checks on recommendations, baskets and the cart</td></tr>
+      <tr><td>description, bullets</td><td>"You're in it for growth and can sit through falls…"</td><td>Plain-language text, max 240 characters</td></tr>
+      <tr><td>colour, order</td><td>Riskometer colour and display order</td><td>Order must follow risk</td></tr>
+      <tr><td>reprofile_months</td><td>When to ask the client to retake the quiz (e.g. 24)</td><td>Drives the "Things change…" prompt already in the app</td></tr>
+    </table>
+  </div>
+
+  <figure class="wf-fig">
+    <div class="wf"><div class="wf-scroll">
+      <div class="wf-bar"><span class="dots"><i></i><i></i><i></i></span><span class="crumb">WMS › Research dashboard › Risk profiling › <b>Risk profile types</b></span></div>
+      <div class="wf-in"><div class="wf-main">
+        <div class="wf-row sb"><div><div class="wf-h">Risk profile types</div><div class="wf-sub">Draft v4 · linked to questionnaire v3 (score 20–100)</div></div><div class="wf-row"><span class="fb">+ Add type</span><span class="fb pri">Send for approval</span></div></div>
+        <div class="banner g"><b class="k">✓</b><span>Score bands cover 20–100 with no gaps or overlaps.</span></div>
+        <div class="split" style="grid-template-columns:1.6fr 1fr">
+          <div class="wpanel" style="padding:0">
+            <table class="wt">
+              <tr><th>Code</th><th>Research name</th><th>App name</th><th>Score</th><th>Max product risk</th><th>Clients today</th></tr>
+              <tr><td>L</td><td>Low Risk</td><td>Safety first</td><td class="n">20–30</td><td>Low</td><td class="n">1,204</td></tr>
+              <tr><td>LM</td><td>Low to Moderate</td><td>Steady grower</td><td class="n">31–40</td><td>Low to Moderate</td><td class="n">3,880</td></tr>
+              <tr><td>M</td><td>Moderate</td><td>Balanced grower</td><td class="n">41–50</td><td>Moderate</td><td class="n">6,512</td></tr>
+              <tr class="on"><td>MH</td><td>Moderately High</td><td>Growth seeker</td><td class="n">51–60</td><td>Moderately High</td><td class="n">5,097</td></tr>
+              <tr><td>H</td><td>High Risk</td><td>Bold grower</td><td class="n">61–80</td><td>High</td><td class="n">4,316</td></tr>
+              <tr><td>VH</td><td>Very High Risk</td><td><span class="chip a">Name needed</span></td><td class="n">81–100</td><td>Very High</td><td class="n">2,021</td></tr>
+            </table>
+          </div>
+          <div class="wpanel">
+            <div class="wf-row sb"><b>Edit · MH</b><span class="mini">Last changed 18 Nov by R. Analyst</span></div>
+            <div class="ff"><span class="fl">App name</span><span class="fi">Growth seeker</span></div>
+            <div class="split" style="grid-template-columns:1fr 1fr"><div class="ff"><span class="fl">Score from</span><span class="fi">51</span></div><div class="ff"><span class="fl">Score to</span><span class="fi">60</span></div></div>
+            <div class="ff"><span class="fl">Max product risk (riskometer)</span><span class="fi dd">Moderately High</span></div>
+            <div class="ff"><span class="fl">Above that</span><span class="fi dd">Allow with client confirmation</span></div>
+            <div class="ff"><span class="fl">Description in app</span><span class="fi" style="min-height:44px;align-items:flex-start">You're in it for growth and can look past short-term falls…</span></div>
+            <div class="ff"><span class="fl">Retake prompt after</span><span class="fi dd">24 months</span></div>
+          </div>
+        </div>
+      </div></div>
+    </div></div>
+    <figcaption class="wf-cap"><b>Wireframe B.</b> Six profile types from the sheet, mapped to the SEBI riskometer one to one. "Clients today" shows how many clients sit in each type, so research can see the effect of changing a band.</figcaption>
+  </figure>
+
+  <h3 style="margin-top:30px">4.2 Risk profile questionnaire</h3>
+  <div class="grid2" style="margin-top:12px">
+    <div class="box stack">
+      <h4>Per questionnaire version</h4>
+      <ul class="clean" style="font-size:14px">
+        <li>Version number, status (draft, in approval, live, retired), effective date</li>
+        <li><b>Scoring method:</b> <i>sum of points</i> (research sheet) or <i>lower of tolerance and capacity</i> (current app). Recommendation: sum of points with cap rules.</li>
+        <li><b>Cap rules:</b> "if answer X, the profile can be at most Y". These act like knock-out questions.</li>
+        <li><b>Retake policy on publish:</b> keep existing results until the next retake prompt, or ask everyone to retake (for big changes only)</li>
+        <li>Compliance sign-off is required before a version can go live</li>
+      </ul>
+    </div>
+    <div class="box stack">
+      <h4>Per question and option</h4>
+      <ul class="clean" style="font-size:14px">
+        <li>Client-facing text, helper text, internal label, order</li>
+        <li>Type: single choice, multi choice, <i>derived</i> (age from KYC date of birth, never asked)</li>
+        <li>Dimension: capacity or tolerance (reported separately)</li>
+        <li>Multi-select rule: lowest option counts, highest counts, or sum up to a cap</li>
+        <li>Options with points. WMS shows each question's maximum as a share of the total.</li>
+        <li>Optional show-if condition (e.g. skip the loans question for minors)</li>
+      </ul>
+    </div>
+  </div>
+
+  <figure class="wf-fig">
+    <div class="wf"><div class="wf-scroll">
+      <div class="wf-bar"><span class="dots"><i></i><i></i><i></i></span><span class="crumb">WMS › Research dashboard › Risk profiling › <b>Risk profile questionnaire</b></span></div>
+      <div class="wf-in"><div class="wf-main">
+        <div class="wf-row sb"><div><div class="wf-h">Questionnaire v3 <span class="chip">Draft</span></div><div class="wf-sub">Live: v2 since 1 Jul 2026 · Scoring: sum of points, then cap rules</div></div><div class="wf-row"><span class="fb">Compare with v2</span><span class="fb">Simulate</span><span class="fb pri">Send for approval</span></div></div>
+        <div class="split" style="grid-template-columns:220px 1fr 250px">
+          <div class="wpanel" style="gap:4px">
+            <span class="fl">Questions</span>
+            <div class="wf-row sb"><span>1 · Loans and EMIs</span><span class="chip">Cap 10</span></div>
+            <div class="wf-row sb"><span>2 · Investment objective</span><span class="chip b">Tol 10</span></div>
+            <div class="wf-row sb"><span>3 · 20% market fall</span><span class="chip b">Tol 10</span></div>
+            <div class="wf-row sb"><span>4 · Income stability</span><span class="chip">Cap 10</span></div>
+            <div class="wf-row sb"><span>5 · Age <span class="mini">(derived)</span></span><span class="chip">Cap 10</span></div>
+            <div class="wf-row sb"><span>6 · Emergency corpus</span><span class="chip">Cap 10</span></div>
+            <div class="wf-row sb" style="background:var(--accent-soft);margin:0 -6px;padding:3px 6px;border-radius:4px"><b>7 · Current investments</b><span class="chip r">Cap 40</span></div>
+            <span class="fb" style="margin-top:6px;justify-content:center">+ Add question</span>
+            <div class="mini" style="margin-top:8px">Lowest possible score 20 · highest 100</div>
+          </div>
+          <div class="wpanel">
+            <div class="banner a"><b class="k">!</b><span>This question can decide up to <b>40%</b> of the score. Suggested ceiling: 20%.</span></div>
+            <div class="ff"><span class="fl">Question shown to client</span><span class="fi">Where is your money invested today?</span></div>
+            <div class="split" style="grid-template-columns:1fr 1fr 1fr">
+              <div class="ff"><span class="fl">Type</span><span class="fi dd">Multi choice</span></div>
+              <div class="ff"><span class="fl">If several picked</span><span class="fi dd">Highest counts</span></div>
+              <div class="ff"><span class="fl">Dimension</span><span class="fi dd">Capacity</span></div>
+            </div>
+            <table class="wt">
+              <tr><th>Option</th><th>Points</th><th>Picked by (v2)</th></tr>
+              <tr><td>FD / PPF / NPS / Post office</td><td class="n">5</td><td class="n">31%</td></tr>
+              <tr><td>… + Gold</td><td class="n">20</td><td class="n">18%</td></tr>
+              <tr><td>… + Mutual funds + Gold</td><td class="n">30</td><td class="n">34%</td></tr>
+              <tr><td>… + Mutual funds + Gold + Stocks</td><td class="n">40</td><td class="n">17%</td></tr>
+              <tr><td class="mute">+ Add option</td><td></td><td></td></tr>
+            </table>
+            <div class="ff"><span class="fl">Cap rules (this version)</span>
+              <div class="wf-row" style="gap:6px"><span class="chip">Age = Above 60 → at most M</span><span class="chip">Market fall = Sell → at most LM</span><span class="chip">Emergency corpus = None → at most MH</span><span class="fb">+ Rule</span></div></div>
+          </div>
+          <div class="wpanel">
+            <b>Simulator</b>
+            <div class="mini">Pick answers to see the result</div>
+            <div class="mini">Loans: Personal · Objective: Parking · Fall: Sell · Income: Irregular · Age: 62 · Corpus: None · Investments: incl. stocks</div>
+            <div class="tile"><span class="mini">Score</span><b>55</b><span class="mini">Band: Moderately High</span></div>
+            <div class="tile" style="border-color:var(--accent)"><span class="mini">After cap rules</span><b style="font-size:15px">Low to Moderate</b><span class="mini">Capped by "Market fall = Sell"</span></div>
+            <div class="mini" style="border-top:1px solid var(--line2);padding-top:8px">Re-scoring live clients whose v2 answers carry over: <b>2,140 would move</b> (1,610 down, 530 up)</div>
+          </div>
+        </div>
+      </div></div>
+    </div></div>
+    <figcaption class="wf-cap"><b>Wireframe C.</b> Question list with each question's dimension and maximum points, an option editor, cap rules, and a simulator. The simulator uses the 62-year-old example from section 3: the sum of points says Moderately High, and the cap rule brings it to Low to Moderate.</figcaption>
+  </figure>
+
+  <div class="col stack" style="margin-top:18px">
+    <h4>How the app uses it</h4>
+    <ul class="clean ink2" style="font-size:14.5px">
+      <li>On load, the quiz fetches the live questionnaire version. Age is never asked; it comes from the KYC date of birth, as the app does in v6.1.</li>
+      <li>The result is stored with the questionnaire version, answers, raw score, the cap rule applied (if any), capacity and tolerance scores, and a timestamp. That is the compliance record.</li>
+      <li>Each family member has their own profile. A minor takes the guardian's profile unless research sets otherwise.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ 5 CLASSIFICATION ============ -->
+<section class="s" id="class">
+  <div class="head"><div class="eyebrow">5 · Research dashboard › Scheme classification</div><h2>Scheme classification</h2>
+  <p class="col ink2">This is the most important section. It drives the portfolio review for every client, whether their holdings are with us or imported from elsewhere. The four sub-menus are four views of one data set: a rating per fund, a priority rank within its category, and a switch map per AMC.</p></div>
+
+  <h3>5.0 The rating model</h3>
+  <div class="col stack" style="margin-top:10px">
+    <p class="ink2">Research sets <b>one rating per fund</b>. A fund covers every plan and option, so a client holding the Regular IDCW option of Axis Large Cap gets the same rating as one holding Direct Growth. The app then works out the <b>client action</b> by combining the rating with whether the fund fits that client's plan. "Fits" means the category is allowed for the client's profile and the goal's horizon in the risk/horizon matrix, and the holding is not pushing the portfolio outside its target mix.</p>
+  </div>
+  <div class="tw" style="margin-top:14px">
+    <table class="t">
+      <tr><th>Research rating (WMS)</th><th>Fits client's plan?</th><th>Client action (app)</th><th>What the client is told</th></tr>
+      <tr><td><span class="chip g">Satisfactory</span></td><td>Yes</td><td><span class="chip g">Keep</span></td><td>Keep it, keep your SIPs going</td></tr>
+      <tr><td><span class="chip g">Satisfactory</span></td><td>No (too risky for profile, or horizon too short)</td><td><span class="chip a">Under watch</span></td><td>Don't add fresh money; trim at the next rebalance</td></tr>
+      <tr><td><span class="chip a">Under watch</span></td><td>Either</td><td><span class="chip a">Under watch</span></td><td>Hold, don't add more. Fresh SIPs are redirected.</td></tr>
+      <tr><td><span class="chip r">Redeem</span></td><td>Same AMC has a valid switch target</td><td><span class="chip b">Switch</span></td><td>Move to [target] in the same fund house</td></tr>
+      <tr><td><span class="chip r">Redeem</span></td><td>No valid target</td><td><span class="chip r">Redeem</span></td><td>Exit, and reinvest in your recommended funds</td></tr>
+      <tr><td><span class="chip">Hold (neutral)</span></td><td>Either</td><td><span class="chip">No action</span></td><td>Shown without a verdict. This is the proposed meaning of "Residual" (D4).</td></tr>
+      <tr><td><span class="chip">Not reviewed</span></td><td>n/a</td><td><span class="chip">Not reviewed</span></td><td>"Our research team hasn't reviewed this fund yet." Listed in the coverage report.</td></tr>
+    </table>
+  </div>
+  <div class="note" style="margin-top:14px">Timing rules apply on top of every Switch or Redeem: exit load window, short-term capital gains, and the ELSS 3-year lock-in. Example: "Switch after 12 Mar 2027 to avoid a 1% exit load." Tax and exit-load rules are system settings, not research inputs.</div>
+
+  <h3 style="margin-top:30px">5.1 Satisfactory performance</h3>
+  <div class="col stack" style="margin-top:10px">
+    <p class="ink2">One ranked list per SEBI category. Research adds funds in the sheet's own way: pick a category, tick AMCs, and the fund resolves from Accord with all its plans and options. Ranks are a single drag-ordered list, replacing the sheet's interleaved P1, P3, P5 / P2, P6, P8 numbering. Each fund can carry a Core or Satellite tag if D3 goes that way.</p>
+  </div>
+  <figure class="wf-fig">
+    <div class="wf"><div class="wf-scroll">
+      <div class="wf-bar"><span class="dots"><i></i><i></i><i></i></span><span class="crumb">WMS › Research dashboard › Scheme classification › <b>Satisfactory performance</b></span></div>
+      <div class="wf-in"><div class="wf-main">
+        <div class="wf-row sb"><div><div class="wf-h">Satisfactory performance</div><div class="wf-sub">Funds that can be recommended and that holders should keep</div></div><div class="wf-row"><span class="fb">Import from Excel</span><span class="fb pri">+ Add funds</span></div></div>
+        <div class="tabs"><span class="on">Large Cap · 4</span><span>Mid Cap · 4</span><span>Large &amp; Mid Cap · 4</span><span>Flexi Cap · 3</span><span>Small Cap · 3</span><span>Multi Cap · 2</span><span>Arbitrage · 4</span><span>Equity Savings · 4</span><span>BAF · 4</span><span>+ 14 more</span></div>
+        <div class="wf-row sb">
+          <div class="wf-row"><span class="fl">Schemes not listed in Large Cap</span><span class="fi dd">Redeem (category closed)</span><span class="mini">Other categories default to "Not reviewed"</span></div>
+          <span class="mini">Ranks are used by Risk / horizon and Fixed basket</span>
+        </div>
+        <div class="split" style="grid-template-columns:1.7fr 1fr">
+          <div class="wpanel" style="padding:0">
+            <table class="wt">
+              <tr><th>Rank</th><th>Fund</th><th>Plans covered</th><th>3Y quartile</th><th>Beat benchmark (3Y rolling)</th><th>Used in</th><th>Since</th></tr>
+              <tr><td><span class="drag">⋮⋮</span>1</td><td><b>Axis Large Cap Fund</b><div class="mini">Axis MF</div></td><td>Reg + Dir · G + IDCW</td><td class="n">Q1</td><td class="n">78%</td><td>9 cells · 1 basket</td><td class="n">Apr 2025</td></tr>
+              <tr><td><span class="drag">⋮⋮</span>2</td><td><b>Franklin India Large Cap Fund</b><div class="mini">Franklin Templeton</div></td><td>Reg + Dir · G + IDCW</td><td class="n">Q1</td><td class="n">71%</td><td>9 cells · 1 basket</td><td class="n">Apr 2025</td></tr>
+              <tr><td><span class="drag">⋮⋮</span>3</td><td><b>HDFC Large Cap Fund</b><div class="mini">HDFC MF</div></td><td>Reg + Dir · G + IDCW</td><td class="n">Q2</td><td class="n">64%</td><td>4 cells</td><td class="n">Jan 2026</td></tr>
+              <tr><td><span class="drag">⋮⋮</span>4</td><td><b>ICICI Pru Large Cap Fund</b><div class="mini">ICICI Prudential</div></td><td>Reg + Dir · G + IDCW</td><td class="n">Q2</td><td class="n">60%</td><td>2 cells</td><td class="n">Jan 2026</td></tr>
+            </table>
+          </div>
+          <div class="wpanel">
+            <b>Add funds · Large Cap</b>
+            <span class="fi">Search AMC</span>
+            <div><span class="cb on"></span>Axis <span class="mini">· already rated</span></div>
+            <div><span class="cb on"></span>Franklin Templeton <span class="mini">· already rated</span></div>
+            <div><span class="cb"></span>Kotak</div>
+            <div><span class="cb on"></span>Nippon India</div>
+            <div><span class="cb"></span>SBI</div>
+            <div class="banner a"><b class="k">!</b><span>Nippon India Large Cap Fund is rated <b>Under watch</b>. Adding it here moves it out of Under watch.</span></div>
+            <div class="mini">Resolves to: Nippon India Large Cap Fund · 4 plan/option codes from Accord</div>
+            <span class="fb pri" style="justify-content:center">Add to rank 5</span>
+          </div>
+        </div>
+      </div></div>
+    </div></div>
+    <figcaption class="wf-cap"><b>Wireframe D.</b> Category tabs, a drag-ranked list, the category's default for funds that aren't listed, and the sheet's AMC tick-box way of adding funds. A fund can hold only one rating, so a conflict is shown before saving. Performance columns come from Accord and are sample values.</figcaption>
+  </figure>
+
+  <h3 style="margin-top:30px">5.2 Under watch</h3>
+  <div class="grid2" style="margin-top:12px">
+    <div class="stack">
+      <p class="ink2">Same layout as Satisfactory, with three more fields. Under watch is meant to be temporary, so every entry needs a reason and a date to review it again.</p>
+      <ul class="clean ink2" style="font-size:14.5px">
+        <li><b>Reason</b> (pick list): manager change, underperformance for N quarters, AUM falling, style drift, mandate change, credit event (debt), other</li>
+        <li><b>Review by</b> date. Overdue items show on the home page.</li>
+        <li><b>Fresh money:</b> blocked. Lumpsum is blocked; for existing SIPs research picks "continue", "pause" or "redirect to rank 1 in category".</li>
+      </ul>
+    </div>
+    <div class="tw">
+      <table class="t">
+        <tr><th>Fund</th><th>Reason</th><th>Review by</th></tr>
+        <tr><td>Bajaj Finserv Large Cap</td><td>Track record under 3 years</td><td class="n">Mar 2027</td></tr>
+        <tr><td>WhiteOak Capital Large Cap</td><td>Underperformed 2 quarters</td><td class="n">Feb 2027</td></tr>
+        <tr><td>Quant Mid Cap</td><td>Style drift, high turnover</td><td class="n">Jan 2027</td></tr>
+        <tr><td>JM Mid Cap</td><td>Track record under 3 years</td><td class="n">Mar 2027</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <h3 style="margin-top:30px">5.3 Switch schemes</h3>
+  <div class="col stack" style="margin-top:10px">
+    <p class="ink2">A switch happens within one AMC, so the map is organised by AMC. As the sheet asks, only AMCs with at least one Satisfactory fund appear. Targets are worked out in this order, and research only steps in where the rules don't give the right answer:</p>
+    <ol class="clean ink2" style="font-size:14.5px">
+      <li><b>Override</b> set by research for this specific source fund</li>
+      <li><b>Same category:</b> the AMC's Satisfactory fund in the source fund's category</li>
+      <li><b>AMC default target</b> (the sheet's "Default Scheme" tick box)</li>
+      <li>No valid target: the client sees <i>Redeem</i> and the mapping goes to the "needs target" queue</li>
+    </ol>
+    <p class="ink2">At client level, the app also checks that the target suits the client's profile and horizon. If it doesn't, it moves to the next rule. When a target loses its Satisfactory rating, only mappings that pointed to it are flagged. This removes the "redefine everything" problem.</p>
+  </div>
+  <figure class="wf-fig">
+    <div class="wf"><div class="wf-scroll">
+      <div class="wf-bar"><span class="dots"><i></i><i></i><i></i></span><span class="crumb">WMS › Research dashboard › Scheme classification › <b>Switch schemes</b></span></div>
+      <div class="wf-in"><div class="wf-main">
+        <div class="wf-row sb"><div><div class="wf-h">Switch schemes</div><div class="wf-sub">Source funds are those rated Redeem in AMCs that have at least one Satisfactory fund</div></div><span class="fb">Show only "needs target" (3)</span></div>
+        <div class="split" style="grid-template-columns:220px 1fr">
+          <div class="wpanel" style="gap:2px">
+            <span class="fi">Search AMC</span>
+            <div class="wf-row sb" style="padding:5px 0"><span>Axis</span><span class="chip g">12 mapped</span></div>
+            <div class="wf-row sb" style="padding:5px 0"><span>Franklin Templeton</span><span class="chip g">9 mapped</span></div>
+            <div class="wf-row sb" style="padding:5px 6px;margin:0 -6px;background:var(--accent-soft);border-radius:4px"><b>HDFC</b><span class="chip a">1 needs target</span></div>
+            <div class="wf-row sb" style="padding:5px 0"><span>ICICI Prudential</span><span class="chip g">14 mapped</span></div>
+            <div class="wf-row sb" style="padding:5px 0"><span>Kotak</span><span class="chip a">2 need target</span></div>
+            <div class="wf-row sb" style="padding:5px 0"><span>Edelweiss</span><span class="chip g">7 mapped</span></div>
+            <div class="mini" style="margin-top:6px">Not listed: 21 AMCs with no Satisfactory fund. Their holdings show Redeem.</div>
+          </div>
+          <div class="wpanel">
+            <div class="wf-row sb"><b>HDFC Mutual Fund</b><div class="wf-row"><span class="fl">AMC default target</span><span class="fi dd">HDFC Large Cap Fund</span></div></div>
+            <table class="wt">
+              <tr><th>Source fund (rated Redeem)</th><th>Category</th><th>Target</th><th>Set by</th><th>Clients</th></tr>
+              <tr><td>HDFC Focused Fund</td><td>Focused</td><td>HDFC Large Cap Fund</td><td><span class="chip">Rule: AMC default</span></td><td class="n">212</td></tr>
+              <tr><td>HDFC Large and Mid Cap Fund</td><td>Large &amp; Mid Cap</td><td>HDFC Large Cap Fund</td><td><span class="chip p">Override · 12 Nov</span></td><td class="n">96</td></tr>
+              <tr><td>HDFC Hybrid Equity Fund</td><td>Aggressive Hybrid</td><td>HDFC Balanced Advantage</td><td><span class="chip p">Override · 3 Oct</span></td><td class="n">143</td></tr>
+              <tr class="on"><td>HDFC Dividend Yield Fund</td><td>Dividend Yield</td><td><span class="chip a">Needs target</span><div class="mini">Was HDFC Balanced Advantage, moved to Under watch on 28 Nov</div></td><td><span class="fi dd" style="min-width:150px">Choose target</span></td><td class="n">58</td></tr>
+            </table>
+            <div class="banner a"><b class="k">!</b><span>Until a target is set, 58 clients holding HDFC Dividend Yield Fund will see <b>Redeem</b> instead of Switch.</span></div>
+          </div>
+        </div>
+      </div></div>
+    </div></div>
+    <figcaption class="wf-cap"><b>Wireframe E.</b> Switch map by AMC. Most rows are filled by rules. The analyst only sets overrides and fixes rows flagged after a rating change.</figcaption>
+  </figure>
+
+  <h3 style="margin-top:30px">5.4 Redemption</h3>
+  <div class="col stack" style="margin-top:10px">
+    <p class="ink2">Mostly a computed, read-only list, as the sheet intends. Research can still mark a fund Redeem directly (e.g. a credit event). Every row shows <b>why</b> it is on the list, because "the AMC isn't approved" and "we rated this fund poorly" mean different things to an RM explaining it to a client.</p>
+  </div>
+  <figure class="wf-fig">
+    <div class="wf"><div class="wf-scroll">
+      <div class="wf-bar"><span class="dots"><i></i><i></i><i></i></span><span class="crumb">WMS › Research dashboard › Scheme classification › <b>Redemption</b></span></div>
+      <div class="wf-in"><div class="wf-main">
+        <div class="wf-row sb"><div><div class="wf-h">Redemption</div><div class="wf-sub">Worked out from ratings, category defaults and the switch map · draft v15</div></div><div class="wf-row"><span class="fb">Export</span><span class="fb pri">+ Mark fund Redeem</span></div></div>
+        <div class="split" style="grid-template-columns:repeat(4,1fr)">
+          <div class="tile"><span class="mini">Funds on the list</span><b>412</b></div>
+          <div class="tile"><span class="mini">Clients holding one</span><b>1,860</b></div>
+          <div class="tile"><span class="mini">Client AUM</span><b>₹62.4 Cr</b></div>
+          <div class="tile"><span class="mini">Of which can switch</span><b>₹41.0 Cr</b></div>
+        </div>
+        <div class="wf-row"><span class="chip p">All</span><span class="chip">Rated Redeem · 18</span><span class="chip">Closed category default · 236</span><span class="chip">AMC has no Satisfactory fund · 158</span></div>
+        <table class="wt">
+          <tr><th>Fund</th><th>Category</th><th>Why it is here</th><th>Client action</th><th>Clients</th><th>AUM</th></tr>
+          <tr><td>HDFC Focused Fund</td><td>Focused</td><td>Closed category default</td><td><span class="chip b">Switch → HDFC Large Cap</span></td><td class="n">212</td><td class="n">₹3.1 Cr</td></tr>
+          <tr><td>JM Large Cap Fund</td><td>Large Cap</td><td>AMC has no Satisfactory fund</td><td><span class="chip r">Redeem</span></td><td class="n">37</td><td class="n">₹0.4 Cr</td></tr>
+          <tr><td>Example Credit Risk Fund</td><td>Credit Risk</td><td>Rated Redeem · credit downgrade</td><td><span class="chip r">Redeem</span></td><td class="n">19</td><td class="n">₹0.9 Cr</td></tr>
+          <tr><td>Kotak Small Cap Fund</td><td>Small Cap</td><td>Closed category default</td><td><span class="chip a">Switch · needs target</span></td><td class="n">88</td><td class="n">₹1.6 Cr</td></tr>
+        </table>
+      </div></div>
+    </div></div>
+    <figcaption class="wf-cap"><b>Wireframe F.</b> Redemption list with the reason for each fund and the client action it leads to. Sample data.</figcaption>
+  </figure>
+</section>
+
+<!-- ============ 6 BASKET ============ -->
+<section class="s" id="basket">
+  <div class="head"><div class="eyebrow">6 · Research dashboard › Product basket</div><h2>Product basket</h2>
+  <p class="col ink2"><b>Risk / horizon</b> drives "Recommended funds" and the goal plans: given a profile and a time frame, what should the money go into? <b>Fixed basket</b> holds the named, ready-made baskets clients can buy in one tap.</p></div>
+
+  <h3>6.1 Risk / horizon</h3>
+  <div class="col stack" style="margin-top:10px">
+    <p class="ink2">The grid is built from the published profile types (columns) and horizon bands (rows). Each cell holds:</p>
+  </div>
+  <div class="tw" style="margin-top:12px">
+    <table class="t fields">
+      <tr><th>Field</th><th>What it holds</th><th>Rule</th></tr>
+      <tr><td>strategy_label</td><td>"Arbitrage &amp; Equity Savings", as in the sheet</td><td>Shown to research; the app shows a plain version</td></tr>
+      <tr><td>target_mix</td><td>Equity / debt / gold / other %, plus a ± band</td><td>Used by the app's portfolio health check and look-through band</td></tr>
+      <tr><td>slots[]</td><td>Category + weight %, e.g. Equity Savings 50%, Arbitrage 50%</td><td>Weights add up to 100. A category must be allowed for this profile's max product risk.</td></tr>
+      <tr><td>picks_per_slot</td><td>How many funds per slot, by amount tier (e.g. under ₹5,000 → 1, ₹5,000+ → 2)</td><td>Each fund's share must meet its minimum SIP</td></tr>
+      <tr><td>source</td><td>"Top N by rank from Satisfactory" (default), or pinned funds</td><td>Pinned funds must be rated Satisfactory</td></tr>
+      <tr><td>assumed_return</td><td>Computed from the slots' category settings</td><td>Used for projections, with a disclaimer</td></tr>
+    </table>
+  </div>
+  <figure class="wf-fig">
+    <div class="wf"><div class="wf-scroll">
+      <div class="wf-bar"><span class="dots"><i></i><i></i><i></i></span><span class="crumb">WMS › Research dashboard › Product basket › <b>Risk / horizon</b></span></div>
+      <div class="wf-in"><div class="wf-main">
+        <div class="wf-row sb"><div><div class="wf-h">Risk / horizon</div><div class="wf-sub">12 horizon bands × 6 profiles · draft v15</div></div><div class="wf-row"><span class="fb">Select several cells</span><span class="fb">Preview as client</span><span class="fb pri">Send for approval</span></div></div>
+        <div class="banner a"><b class="k">!</b><span>2 cells hold less equity than the band before them: <b>L · 10y</b> (after 9y) and <b>VH · 5y</b> (after 4y). Check before publishing.</span></div>
+        <div class="split" style="grid-template-columns:1.35fr 1fr">
+          <div style="overflow-x:auto">
+          <table class="mx">
+            <tr><th></th><th>L</th><th>LM</th><th>M</th><th>MH</th><th>H</th><th>VH</th></tr>
+            <tr><th>1 year</th><td>Arbitrage<span class="eq">eq 0%</span></td><td>Arbitrage<span class="eq">eq 0%</span></td><td>Arbitrage<span class="eq">eq 0%</span></td><td>Arbitrage<span class="eq">eq 0%</span></td><td>Arbitrage<span class="eq">eq 0%</span></td><td>Arbitrage<span class="eq">eq 0%</span></td></tr>
+            <tr><th>2 years</th><td>Arbitrage<span class="eq">eq 0%</span></td><td>Arbitrage<span class="eq">eq 0%</span></td><td>Arbitrage<span class="eq">eq 0%</span></td><td>Arbitrage<span class="eq">eq 0%</span></td><td>Equity Savings<span class="eq">eq 30%</span></td><td>Equity Savings<span class="eq">eq 30%</span></td></tr>
+            <tr><th>3 years</th><td>Arbitrage<span class="eq">eq 0%</span></td><td>Arbitrage<span class="eq">eq 0%</span></td><td>Arbitrage<span class="eq">eq 0%</span></td><td class="sel">Arbitrage + Equity Savings<span class="eq">eq 17%</span></td><td>ES + BAF<span class="eq">eq 40%</span></td><td>BAF<span class="eq">eq 50%</span></td></tr>
+            <tr><th>4 years</th><td>Arbitrage<span class="eq">eq 0%</span></td><td>Arb + ES<span class="eq">eq 17%</span></td><td>ES + BAF<span class="eq">eq 40%</span></td><td>BAF<span class="eq">eq 50%</span></td><td>Agg. Hybrid<span class="eq">eq 72%</span></td><td>Agg. Hybrid + DYP<span class="eq">eq 80%</span></td></tr>
+            <tr><th>5 years</th><td>Arb + ES<span class="eq">eq 17%</span></td><td>ES + BAF<span class="eq">eq 40%</span></td><td>BAF<span class="eq">eq 50%</span></td><td>Agg. Hybrid<span class="eq">eq 72%</span></td><td>Agg. Hybrid + DYP<span class="eq">eq 80%</span></td><td class="flag">MAA<span class="eq">eq 62% ↓</span></td></tr>
+            <tr><th>6–10y, 10y+</th><td class="more" colspan="6">7 more rows</td></tr>
+          </table>
+          </div>
+          <div class="wpanel">
+            <div class="wf-row sb"><b>3 years × Moderately High</b><span class="mini">Apply to more cells ▾</span></div>
+            <div class="ff"><span class="fl">Strategy label</span><span class="fi">Arbitrage &amp; Equity Savings</span></div>
+            <div class="ff"><span class="fl">Target mix (look-through)</span>
+              <div class="bar"><i style="width:17%;background:var(--accent)"></i><i style="width:83%;background:var(--good)"></i></div>
+              <span class="mini">Equity 17% (band 12–22%) · Debt/arbitrage 83% · Gold 0%</span></div>
+            <table class="wt">
+              <tr><th>Slot</th><th>Weight</th><th>Funds</th></tr>
+              <tr><td>Equity Savings</td><td class="n">50%</td><td>Top 2 by rank</td></tr>
+              <tr><td>Arbitrage</td><td class="n">50%</td><td>Top 2 by rank</td></tr>
+            </table>
+            <div class="ff"><span class="fl">Amount tiers</span><span class="mini">Under ₹5,000/mo: top 1 per slot · ₹5,000+: top 2 per slot</span></div>
+            <div class="ff"><span class="fl">Resolves today to</span>
+              <span class="mini">Bajaj Finserv Equity Savings · HSBC Equity Savings · ABSL Arbitrage · WhiteOak Capital Arbitrage</span></div>
+            <div class="banner g"><b class="k">✓</b><span>All 4 rated Satisfactory. Look-through equity is within band.</span></div>
+          </div>
+        </div>
+      </div></div>
+    </div></div>
+    <figcaption class="wf-cap"><b>Wireframe G.</b> The research sheet's matrix (rows 1–5 years shown) with look-through equity per cell. The selected cell matches the sheet's "3 years · MH" funds, but here they come from rank, not typed names. "Apply to more cells" covers the sheet's Section 6 idea of setting several horizons and profiles at once. Equity percentages are illustrative.</figcaption>
+  </figure>
+
+  <h3 style="margin-top:30px">6.2 Fixed basket</h3>
+  <div class="col stack" style="margin-top:10px">
+    <p class="ink2">The research sheet covers basket names only. The form below adds the fields the app already shows on each basket (prototype v6), plus rules that keep a basket valid when ratings change.</p>
+  </div>
+  <figure class="wf-fig">
+    <div class="wf"><div class="wf-scroll">
+      <div class="wf-bar"><span class="dots"><i></i><i></i><i></i></span><span class="crumb">WMS › Research dashboard › Product basket › <b>Fixed basket</b></span></div>
+      <div class="wf-in"><div class="wf-main">
+        <div class="split" style="grid-template-columns:220px 1fr 260px">
+          <div class="wpanel" style="gap:4px">
+            <span class="fl">Baskets</span>
+            <div class="wf-row sb" style="padding:5px 6px;margin:0 -6px;background:var(--accent-soft);border-radius:4px"><b>Bharat Bluechips</b><span class="chip g">Live</span></div>
+            <div class="wf-row sb" style="padding:4px 0"><span>Next-gen India</span><span class="chip g">Live</span></div>
+            <div class="wf-row sb" style="padding:4px 0"><span>All Weather</span><span class="chip g">Live</span></div>
+            <div class="wf-row sb" style="padding:4px 0"><span>Smart Parking</span><span class="chip g">Live</span></div>
+            <div class="wf-row sb" style="padding:4px 0"><span>Golden Horizon</span><span class="chip">Draft</span></div>
+            <div class="wf-row sb" style="padding:4px 0"><span>Small Cap (Alpha)</span><span class="chip">Draft</span></div>
+            <div class="wf-row sb" style="padding:4px 0"><span class="mute">Tax Smart</span><span class="chip r">Retired</span></div>
+            <span class="fb" style="justify-content:center;margin-top:6px">+ New basket</span>
+          </div>
+          <div class="wpanel">
+            <div class="split" style="grid-template-columns:1fr 1fr">
+              <div class="ff"><span class="fl">Name in app</span><span class="fi">Bharat Bluechips</span></div>
+              <div class="ff"><span class="fl">Theme / category</span><span class="fi dd">Large Cap · Top 100</span></div>
+            </div>
+            <div class="ff"><span class="fl">Funds (Satisfactory only) and weights</span>
+              <table class="wt">
+                <tr><th>Fund</th><th>Rating</th><th>Weight</th><th>Min SIP</th></tr>
+                <tr><td>Axis Large Cap Fund</td><td><span class="chip g">Satisfactory · #1</span></td><td class="n">40%</td><td class="n">₹500</td></tr>
+                <tr><td>Franklin India Large Cap Fund</td><td><span class="chip g">Satisfactory · #2</span></td><td class="n">30%</td><td class="n">₹500</td></tr>
+                <tr><td>HDFC Large Cap Fund</td><td><span class="chip g">Satisfactory · #3</span></td><td class="n">30%</td><td class="n">₹500</td></tr>
+              </table></div>
+            <div class="split" style="grid-template-columns:1fr 1fr 1fr">
+              <div class="ff"><span class="fl">Ideal horizon</span><span class="fi">5+ years</span></div>
+              <div class="ff"><span class="fl">Rebalance</span><span class="fi dd">Every 6 months</span></div>
+              <div class="ff"><span class="fl">Show to</span><span class="fi dd">App + web + RM</span></div>
+            </div>
+            <div class="ff"><span class="fl">Why this basket · Who it's for</span><span class="fi" style="min-height:40px;align-items:flex-start">Large, established companies recover from falls faster… / First-time equity investors with a 5+ year horizon</span></div>
+          </div>
+          <div class="wpanel">
+            <b>Worked out by WMS</b>
+            <div class="tile"><span class="mini">Minimum per month</span><b>₹1,700</b><span class="mini">Each fund's share must meet its ₹500 min SIP (500 ÷ 30%)</span></div>
+            <div class="tile"><span class="mini">Basket riskometer</span><b style="font-size:15px">Very High</b><span class="mini">Highest of its funds</span></div>
+            <div class="tile"><span class="mini">Shown to profiles</span><b style="font-size:15px">H, VH</b><span class="mini">MH with client confirmation</span></div>
+            <div class="tile"><span class="mini">3Y return (backtest)</span><b>15.6%</b><span class="mini">At target weights, rebalanced 6-monthly</span></div>
+            <div class="banner a" style="margin-top:2px"><b class="k">!</b><span>If a fund here leaves Satisfactory, the basket is hidden from new investors until research replaces it.</span></div>
+          </div>
+        </div>
+      </div></div>
+    </div></div>
+    <figcaption class="wf-cap"><b>Wireframe H.</b> Fixed basket editor. Research enters the funds, weights, horizon and text. WMS works out the minimum, riskometer, which profiles see it, and the backtest. Sample data.</figcaption>
+  </figure>
+  <div class="col stack" style="margin-top:14px">
+    <h4>Open points on baskets</h4>
+    <ul class="clean ink2" style="font-size:14.5px">
+      <li>When research changes a basket's funds, do existing basket investors get a "rebalance to the new basket" prompt, or does the change apply to new money only? Recommendation: new money right away, plus a rebalance prompt on the next review date (D10).</li>
+      <li>Names: the sheet lists 10 alternatives per basket. Naming is a marketing call. WMS just stores the chosen name, and it can change without breaking anything.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ 7 MASTERS ============ -->
+<section class="s" id="masters">
+  <div class="head"><div class="eyebrow">7 · Proposed addition · Masters</div><h2>Masters: settings the other screens depend on</h2>
+  <p class="col ink2">Section 7 of the sheet ("Defining category and investment horizon") and the horizon steps belong here. They change rarely and feed every other screen.</p></div>
+  <div class="grid2">
+    <div class="box stack">
+      <h4>Category settings</h4>
+      <table class="t" style="font-size:13.5px">
+        <tr><th>Category</th><th>Ideal horizon</th><th>Assumed return</th><th>Unlisted funds</th></tr>
+        <tr><td>Large Cap</td><td class="n">7 yrs</td><td class="n">14%</td><td>Redeem</td></tr>
+        <tr><td>Mid Cap</td><td class="n">8 yrs</td><td class="n">17%</td><td>Redeem</td></tr>
+        <tr><td>Multi Cap</td><td class="n">7 yrs</td><td class="n">15%</td><td>Not reviewed</td></tr>
+      </table>
+      <p class="mute" style="font-size:13.5px">Also per category: Accord category code, asset class, typical look-through equity (from Accord, monthly), riskometer range, whether it can be recommended, and pick mode (by AMC or by scheme). Accord's historical category return sits next to the assumed return, so research can see the gap.</p>
+    </div>
+    <div class="box stack">
+      <h4>Horizon bands</h4>
+      <p class="ink2" style="font-size:14.5px">Label, from-month, to-month. Proposed: under 1 year, then each year from 1 to 10, then 10+ years (12 bands, keeping the sheet's level of detail). A goal 2.5 years away uses the band its months fall into (here, "2 years"). Rules on the band boundary are written here, not hard-coded.</p>
+      <p class="ink2" style="font-size:14.5px">Unlinked money (holdings not tied to a goal) uses a default horizon set here, as the app does today.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 8 CROSS-CUTTING ============ -->
+<section class="s" id="cross">
+  <div class="head"><div class="eyebrow">8 · Rules that apply everywhere</div><h2>What makes it work for any portfolio</h2></div>
+  <div class="grid2">
+    <div class="box stack">
+      <h4>Scheme identity (Accord)</h4>
+      <ul class="clean ink2" style="font-size:14.5px">
+        <li>One <b>fund</b> record groups all its plan and option codes. Accord's scheme master links the variants of one portfolio; the tech team to confirm the exact field. Ratings, ranks and switch targets attach to the fund.</li>
+        <li>Recommendations and baskets resolve to the plan and option the platform transacts in (Regular or Direct, D6), Growth by default.</li>
+        <li>Holdings resolve by Accord code, ISIN or AMFI code. CAS and AA imports in any plan or option, including old or merged codes, still find their fund.</li>
+      </ul>
+    </div>
+    <div class="box stack">
+      <h4>Accord events become research tasks</h4>
+      <ul class="clean ink2" style="font-size:14.5px">
+        <li>New scheme or NFO → "Not reviewed" and added to the home page queue</li>
+        <li>Merger → research confirms whether the rating moves to the surviving fund</li>
+        <li>Category change, rename, closure, manager change, TER change → alert with "used in" impact</li>
+        <li>Debt: rating downgrade or side pocket → urgent alert</li>
+      </ul>
+    </div>
+    <div class="box stack">
+      <h4>Draft, approve, publish</h4>
+      <ul class="clean ink2" style="font-size:14.5px">
+        <li>Roles: Research analyst (edit), Head of research (approve), Compliance (approve questionnaire and profile text), RM and product (view tools only)</li>
+        <li>Before approval, an impact preview: clients whose action changes, AUM moving to Redeem, switch orders that would be suggested, and estimated exit load and tax</li>
+        <li>Numbered versions with an effective date, a full field-level audit log, and one-click rollback to the previous version</li>
+      </ul>
+    </div>
+    <div class="box stack">
+      <h4>Records and the app</h4>
+      <ul class="clean ink2" style="font-size:14.5px">
+        <li>Every recommendation, review verdict and PDF is stamped with the research version and questionnaire version it used, so we can answer "what did we advise, and why?"</li>
+        <li>App, web and PDF read the published snapshot through read-only APIs, cached and refreshed on publish</li>
+        <li>Excel import and export with a validation report for each screen, since research works in Excel today</li>
+      </ul>
+    </div>
+  </div>
+  <div class="tw" style="margin-top:16px">
+    <table class="t">
+      <tr><th>Portfolio type</th><th>What it uses from the research dashboard</th></tr>
+      <tr><td>New investor, no holdings</td><td>Profile → matrix cell for each goal's horizon → recommended funds and plan. Baskets filtered by profile.</td></tr>
+      <tr><td>Existing investor, holdings with us</td><td>Rating per holding × fit → Keep / Under watch / Switch / Redeem, plus a plan to close gaps from the matrix</td></tr>
+      <tr><td>Holdings elsewhere (CAS, AA)</td><td>Same as above, resolved through Accord codes. Unrated funds show "Not reviewed", never a guessed verdict.</td></tr>
+      <tr><td>Family</td><td>Each member's own profile and review. The PDF finishes one member before the next (Mr A, Mrs A, Child 1…), as the sheet asks.</td></tr>
+      <tr><td>Goal-linked money</td><td>Each goal uses its own horizon row. Unlinked money uses the default horizon.</td></tr>
+      <tr><td>Non-MF assets (stocks, FDs, PMS, AIF)</td><td>Shown in the portfolio but not rated in this phase</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ============ 9 TOOLS ============ -->
+<section class="s" id="tools">
+  <div class="head"><div class="eyebrow">9 · Proposed addition · Research tools</div><h2>Research tools</h2>
+  <p class="col ink2">Built on the same Accord data. The aim is that research can make and justify a rating change without leaving WMS. Every tool links straight to an action ("Move to Under watch", "Add to basket"), and the action still goes through approval.</p></div>
+
+  <h3>9.1 Scheme 360</h3>
+  <div class="col stack" style="margin-top:8px"><p class="ink2">The app's scheme details screen, with the analytics research needs and our own research history added.</p></div>
+  <figure class="wf-fig">
+    <div class="wf"><div class="wf-scroll">
+      <div class="wf-bar"><span class="dots"><i></i><i></i><i></i></span><span class="crumb">WMS › Research dashboard › Research tools › <b>Scheme 360</b></span></div>
+      <div class="wf-in"><div class="wf-main">
+        <div class="wf-row sb"><div><div class="wf-h">Kotak Mid Cap Fund</div><div class="wf-sub">Kotak MF · Mid Cap · Very High risk · Benchmark Nifty Midcap 150 TRI · Since 2007</div></div><div class="wf-row"><span class="fi dd">Direct · Growth</span><span class="fb">Add to compare</span><span class="fb">Watch</span><span class="fb pri">Change rating</span></div></div>
+        <div class="split" style="grid-template-columns:repeat(6,1fr)">
+          <div class="tile"><span class="mini">AUM</span><b>₹52,140 Cr</b></div>
+          <div class="tile"><span class="mini">TER</span><b>0.38%</b></div>
+          <div class="tile"><span class="mini">3Y CAGR</span><b>22.8%</b></div>
+          <div class="tile"><span class="mini">vs category</span><b>+2.1%</b></div>
+          <div class="tile"><span class="mini">Sharpe</span><b>1.21</b></div>
+          <div class="tile"><span class="mini">Max drawdown</span><b>−18.4%</b></div>
+        </div>
+        <div class="tabs"><span>Returns</span><span>Rolling returns</span><span>Risk ratios</span><span>Portfolio</span><span>Manager</span><span>Costs and loads</span><span class="on">Our research</span></div>
+        <div class="split" style="grid-template-columns:1fr 1fr 1fr">
+          <div class="wpanel"><b>Rating history</b>
+            <div class="mini">Apr 2025 · <span class="chip g">Satisfactory</span> rank 3</div>
+            <div class="mini">Jan 2026 · <span class="chip g">Satisfactory</span> rank 2</div>
+            <div class="mini">1 Dec 2026 · <span class="chip a">Alert</span> manager change</div></div>
+          <div class="wpanel"><b>Where we use it</b>
+            <div class="mini">6 matrix cells (7y–10y × H, VH)</div><div class="mini">Basket: Next-gen India (35%)</div><div class="mini">Switch target for 2 Kotak funds</div></div>
+          <div class="wpanel"><b>Our clients</b>
+            <div class="mini">1,240 clients · ₹18.6 Cr</div><div class="mini">310 active SIPs · ₹42 L/month</div><div class="mini">Analyst notes (3) · AMC meeting 14 Oct</div></div>
+        </div>
+      </div></div>
+    </div></div>
+    <figcaption class="wf-cap"><b>Wireframe I.</b> Scheme 360 with the "Our research" tab open. Sample figures.</figcaption>
+  </figure>
+  <div class="tw" style="margin-top:6px">
+    <table class="t">
+      <tr><th>Tab</th><th>Contents</th></tr>
+      <tr><td>Returns</td><td>Trailing 1M–10Y vs benchmark and category average, quartile rank per period, calendar-year returns, SIP returns</td></tr>
+      <tr><td>Rolling returns</td><td>1Y / 3Y / 5Y rolling: median, min, max, % of periods that beat the benchmark</td></tr>
+      <tr><td>Risk ratios</td><td>Standard deviation, Sharpe, Sortino, beta, alpha, R², information ratio, upside/downside capture, max drawdown and recovery time</td></tr>
+      <tr><td>Portfolio</td><td>Top holdings, sectors, market-cap split, number of stocks, turnover, cash. For debt: YTM, modified duration, average maturity, credit-rating mix.</td></tr>
+      <tr><td>Manager</td><td>Current managers, tenure on this fund, other funds they run, change history</td></tr>
+      <tr><td>Costs and loads</td><td>TER history (Regular vs Direct), exit load, minimum lumpsum and SIP</td></tr>
+      <tr><td>Our research</td><td>Rating history, where it is used, client exposure, notes and AMC meeting log</td></tr>
+    </table>
+  </div>
+
+  <h3 style="margin-top:30px">9.2 Compare schemes</h3>
+  <div class="col stack" style="margin-top:8px"><p class="ink2">Up to 5 funds in one window. Research can add funds one by one, or load a preset: a category's full Satisfactory list, a fund and its peers, or a basket's funds. All periods are aligned to the youngest fund's start date so returns are comparable.</p></div>
+  <figure class="wf-fig">
+    <div class="wf"><div class="wf-scroll">
+      <div class="wf-bar"><span class="dots"><i></i><i></i><i></i></span><span class="crumb">WMS › Research dashboard › Research tools › <b>Compare schemes</b></span></div>
+      <div class="wf-in"><div class="wf-main">
+        <div class="wf-row sb"><div class="wf-row"><span class="fi dd" style="min-width:200px">Load: Mid Cap · Satisfactory + Under watch</span><span class="fb">+ Add fund</span></div><div class="wf-row"><span class="fb">Save set</span><span class="fb">Export</span></div></div>
+        <div class="split" style="grid-template-columns:1.5fr 1fr">
+          <div class="wpanel" style="padding:0">
+            <table class="wt">
+              <tr><th></th><th>Edelweiss MC</th><th>Kotak MC</th><th>Nippon Growth MC</th><th>Quant MC</th></tr>
+              <tr><td class="mute">Our rating</td><td><span class="chip g">Sat #1</span></td><td><span class="chip g">Sat #2</span></td><td><span class="chip g">Sat #3</span></td><td><span class="chip a">Watch</span></td></tr>
+              <tr><td class="mute">3Y CAGR</td><td class="n"><b>24.1%</b></td><td class="n">22.8%</td><td class="n">23.5%</td><td class="n">19.2%</td></tr>
+              <tr><td class="mute">5Y CAGR</td><td class="n">27.0%</td><td class="n">26.1%</td><td class="n"><b>28.4%</b></td><td class="n">29.0%*</td></tr>
+              <tr><td class="mute">3Y rolling beat %</td><td class="n"><b>82%</b></td><td class="n">74%</td><td class="n">69%</td><td class="n">51%</td></tr>
+              <tr><td class="mute">Sharpe</td><td class="n">1.18</td><td class="n"><b>1.21</b></td><td class="n">1.15</td><td class="n">0.86</td></tr>
+              <tr><td class="mute">Max drawdown</td><td class="n">−19.0%</td><td class="n"><b>−18.4%</b></td><td class="n">−20.2%</td><td class="n">−27.5%</td></tr>
+              <tr><td class="mute">TER (Direct)</td><td class="n">0.41%</td><td class="n"><b>0.38%</b></td><td class="n">0.74%</td><td class="n">0.62%</td></tr>
+              <tr><td class="mute">Manager tenure</td><td class="n">3.2 y</td><td class="n">0.0 y ⚠</td><td class="n">7.1 y</td><td class="n">2.4 y</td></tr>
+            </table>
+          </div>
+          <div class="wpanel"><b>Portfolio overlap</b>
+            <table class="wt">
+              <tr><th></th><th>Ede</th><th>Kot</th><th>Nip</th><th>Qnt</th></tr>
+              <tr><td>Ede</td><td class="n">—</td><td class="n">41%</td><td class="n">38%</td><td class="n">12%</td></tr>
+              <tr><td>Kot</td><td class="n">41%</td><td class="n">—</td><td class="n">44%</td><td class="n">9%</td></tr>
+              <tr><td>Nip</td><td class="n">38%</td><td class="n">44%</td><td class="n">—</td><td class="n">14%</td></tr>
+              <tr><td>Qnt</td><td class="n">12%</td><td class="n">9%</td><td class="n">14%</td><td class="n">—</td></tr>
+            </table>
+            <div class="mini">Also: growth of ₹10,000, rolling-return and drawdown charts, sector and market-cap side by side.</div>
+            <div class="mini">* period not aligned: shown greyed, excluded from best-in-row</div>
+          </div>
+        </div>
+      </div></div>
+    </div></div>
+    <figcaption class="wf-cap"><b>Wireframe J.</b> Compare with best-in-row highlighted, our rating as the first row, and a pairwise overlap table. Sample figures.</figcaption>
+  </figure>
+
+  <h3 style="margin-top:30px">9.3 More tools, in priority order</h3>
+  <div class="tw" style="margin-top:12px">
+    <table class="t">
+      <tr><th>Tool</th><th>What it does for research</th><th>Priority</th></tr>
+      <tr><td><b>Impact preview</b></td><td>Before publishing: clients and AUM whose action changes, switches that would be suggested, estimated exit load and tax. Part of the approval screen.</td><td><span class="chip r">Must have</span></td></tr>
+      <tr><td><b>Coverage report</b></td><td>Client AUM in Not reviewed funds, by category and AMC, largest first. Tells research what to rate next.</td><td><span class="chip r">Must have</span></td></tr>
+      <tr><td><b>Questionnaire simulator</b></td><td>Score any set of answers, and re-score existing clients against a draft version (in Wireframe C)</td><td><span class="chip r">Must have</span></td></tr>
+      <tr><td><b>Screener and peer ranking</b></td><td>Filter a category by AUM, age, TER, quartile consistency over the last N quarters and ratios, then send the results to Compare or a rating list</td><td><span class="chip a">High</span></td></tr>
+      <tr><td><b>Alerts and watchlist</b></td><td>Manager change, AUM down by more than X%, TER increase, quartile slip for 2 quarters, category change, merger, credit event. Thresholds set by research.</td><td><span class="chip a">High</span></td></tr>
+      <tr><td><b>Overlap analyser</b></td><td>Stock overlap between any funds, a basket's funds, or a matrix cell's funds</td><td><span class="chip b">Medium</span></td></tr>
+      <tr><td><b>Basket and cell backtest</b></td><td>Historical returns, drawdown and rebalancing of a basket or matrix cell at its weights</td><td><span class="chip b">Medium</span></td></tr>
+      <tr><td><b>Client exposure lookup</b></td><td>Which clients and RMs hold a fund, for planned outreach after a rating change (access-controlled)</td><td><span class="chip b">Medium</span></td></tr>
+      <tr><td><b>Model portfolio tracker</b></td><td>Performance of each published basket and matrix cell since it went live, against its benchmark</td><td><span class="chip">Later</span></td></tr>
+      <tr><td><b>Notes and AMC meeting log</b></td><td>Dated notes on a fund or AMC, shown in Scheme 360 and attached to rating changes</td><td><span class="chip">Later</span></td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ============ 10 DECISIONS ============ -->
+<section class="s" id="decisions">
+  <div class="head"><div class="eyebrow">10 · Decisions needed</div><h2>Decisions to take with research, compliance and product</h2>
+  <p class="col ink2">Each one has a recommendation. Most need research to confirm; D2, D5 and D11 also need compliance.</p></div>
+  <div class="tw">
+    <table class="t">
+      <tr><th>#</th><th>Decision</th><th>Recommendation</th><th>Owner</th></tr>
+      <tr><td class="n">D1</td><td>5 or 6 risk profiles?</td><td>6, matching the SEBI riskometer one to one, so suitability is a simple comparison. The app moves from 5 to 6 and needs one more client-facing name.</td><td>Research, product</td></tr>
+      <tr><td class="n">D2</td><td>Scoring: sum of points, or lower of tolerance and capacity?</td><td>Sum of points with cap rules. Rebalance weights so no question exceeds ~20%. Tag questions by dimension.</td><td>Research, compliance</td></tr>
+      <tr><td class="n">D3</td><td>Can Under watch funds be recommended?</td><td>No. Use a Core / Satellite tag inside Satisfactory for a second tier.</td><td>Research</td></tr>
+      <tr><td class="n">D4</td><td>What does "Residual" (sheet Section 3) mean for the client?</td><td>Treat it as "Hold (neutral)": no verdict, not recommended</td><td>Research</td></tr>
+      <tr><td class="n">D5</td><td>Default for funds research hasn't listed</td><td>Set per category. "Not reviewed" unless research closes the category, then "Redeem".</td><td>Research, compliance</td></tr>
+      <tr><td class="n">D6</td><td>Regular or Direct plans for recommendations?</td><td>Whichever the platform transacts in. Ratings apply to both either way.</td><td>Product, compliance</td></tr>
+      <tr><td class="n">D7</td><td>No debt or gold in the matrix: intended?</td><td>Confirm. If gold should be 5–10% for longer horizons as the app assumes, add it as a slot.</td><td>Research</td></tr>
+      <tr><td class="n">D8</td><td>Horizon granularity</td><td>12 bands: under 1 year, 1–10 years one by one, 10+ years</td><td>Research, product</td></tr>
+      <tr><td class="n">D9</td><td>Meaning of the "Weightage" column next to profiles (100, 78, 60, 46, 35, 20)</td><td>Ask research. Drop it if unused.</td><td>Research</td></tr>
+      <tr><td class="n">D10</td><td>When a rating or basket changes, how are clients told?</td><td>The review card updates right away. A monthly digest notification covers changes to funds the client holds. No push for every change.</td><td>Product</td></tr>
+      <tr><td class="n">D11</td><td>When the questionnaire changes, must clients retake it?</td><td>Only for material changes (decided at approval). Otherwise at the next retake prompt.</td><td>Compliance</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ============ 11 PHASES ============ -->
+<section class="s" id="phases">
+  <div class="head"><div class="eyebrow">11 · Build order</div><h2>Suggested build order</h2>
+  <p class="col ink2">Ordered by dependency: each phase uses what the one before it built. No dates until the decisions above are closed.</p></div>
+  <div class="box">
+    <div class="phase"><div class="pk">Phase 0</div><div class="stack" style="gap:6px"><h4>Foundation</h4><p class="ink2" style="font-size:14.5px">Accord sync into a fund-level scheme universe (plans and options grouped), category settings, horizon bands, roles, the draft–approve–publish engine, audit log, and read APIs. Close decisions D1–D9.</p></div></div>
+    <div class="phase"><div class="pk">Phase 1</div><div class="stack" style="gap:6px"><h4>Scheme classification + Scheme 360 + Compare</h4><p class="ink2" style="font-size:14.5px">Satisfactory, Under watch, Switch schemes, Redemption, coverage report and impact preview. Scheme 360 and Compare ship here because research needs them to make the first ratings. This unlocks the portfolio review and financial plan statuses.</p></div></div>
+    <div class="phase"><div class="pk">Phase 2</div><div class="stack" style="gap:6px"><h4>Risk profiling</h4><p class="ink2" style="font-size:14.5px">Profile types, questionnaire builder, cap rules, simulator, and versioned client results with compliance sign-off. The app quiz switches to reading the live version.</p></div></div>
+    <div class="phase"><div class="pk">Phase 3</div><div class="stack" style="gap:6px"><h4>Product basket</h4><p class="ink2" style="font-size:14.5px">Risk / horizon matrix with look-through checks and amount tiers, then fixed baskets with computed minimum, riskometer and backtest. This unlocks Recommended funds, goal plans and baskets in the app.</p></div></div>
+    <div class="phase"><div class="pk">Phase 4</div><div class="stack" style="gap:6px"><h4>More research tools</h4><p class="ink2" style="font-size:14.5px">Screener, alerts and watchlist thresholds, overlap analyser, backtests, client exposure, model portfolio tracker, notes.</p></div></div>
+  </div>
+  <p class="mute" style="font-size:13.5px;margin-top:18px">All client counts, AUM and performance figures in the wireframes are made-up sample data. Fund names and matrix entries come from the research team's sheet.</p>
+</section>
+
+</div>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({startOnLoad:true,theme:"neutral"});</script>
+</body>
+</html>

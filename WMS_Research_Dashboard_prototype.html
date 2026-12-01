@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WMS Research Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
+<style>
+/* Follows the existing BFC WMS look: dark navy top bar and sidebar, light grey-blue content area,
+   white rounded cards, purple icon tile next to page titles, DataTables-style lists, dark footer. */
+:root{
+  --nav:#1c2a50; --nav-2:#233a70; --side-ink:#e7ecf8; --side-ic:#c3d1f3; --side-on:#2a4688;
+  --bg:#eef2f8; --card:#ffffff; --ink:#1f2a44; --ink2:#4a5470; --mute:#7a839b; --line:#dfe4ee; --line2:#edf0f6;
+  --primary:#3b7ddd; --primary-d:#2f68c0; --primary-soft:#e8f0fd;
+  --purple1:#6366f1; --purple2:#8b5cf6;
+  --green:#15803d; --green-soft:#dcfce7; --amber:#b45309; --amber-soft:#fef3c7; --red:#b91c1c; --red-soft:#fee2e2;
+  --violet:#6d28d9; --violet-soft:#ede9fe; --grey-soft:#eef0f4; --teal:#0f766e; --teal-soft:#ccfbf1;
+  --font:"Poppins",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --side-w:300px; --top-h:76px;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:var(--font);font-size:14px;color:var(--ink);background:var(--bg);line-height:1.5}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+a{color:var(--primary);text-decoration:none}
+.ic{flex:none;display:inline-block;vertical-align:middle}
+:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+
+/* ---------- top bar ---------- */
+.top{position:fixed;inset:0 0 auto 0;height:var(--top-h);background:var(--nav);display:flex;align-items:center;z-index:30;border-bottom:1px solid rgba(255,255,255,.06)}
+.top .brand{width:var(--side-w);display:flex;align-items:center;gap:14px;padding-left:26px;color:#fff;font-weight:700;font-size:21px;letter-spacing:.09em}
+.logo{width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#3a2338,#141a33 70%);border:2px solid rgba(255,255,255,.25);display:grid;place-items:center;color:#ff6b6b;font-size:13px;font-weight:700;letter-spacing:0}
+.hamb{width:44px;height:44px;border-radius:10px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:#fff;display:grid;place-items:center;cursor:pointer;margin-left:22px}
+.top .right{margin-left:auto;display:flex;align-items:center;gap:14px;padding-right:44px}
+.psearch{position:relative}
+.psearch .box{display:flex;align-items:center;gap:10px;width:250px;height:44px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);padding:0 8px 0 14px;color:#cdd6ee}
+.psearch input{background:transparent;border:0;outline:0;color:#fff;width:100%;font-size:15px}
+.psearch input::placeholder{color:#b9c3de}
+.kbd{font-size:11px;border:1px solid rgba(255,255,255,.25);border-radius:5px;padding:2px 6px;color:#cdd6ee;white-space:nowrap}
+.psearch .res{position:absolute;top:50px;right:0;width:320px;background:#fff;border-radius:10px;box-shadow:0 12px 32px rgba(10,20,50,.25);padding:6px;display:none;max-height:360px;overflow:auto}
+.psearch .res.on{display:block}
+.psearch .res a{display:block;padding:8px 10px;border-radius:6px;color:var(--ink)}
+.psearch .res a:hover,.psearch .res a.hl{background:var(--primary-soft)}
+.psearch .res small{color:var(--mute);display:block;font-size:11.5px}
+.pill-admin{display:inline-flex;align-items:center;gap:6px;border:1px solid #3b6fd8;background:rgba(59,111,216,.16);color:#a9c6ff;border-radius:20px;padding:5px 13px;font-size:12px;font-weight:600;letter-spacing:.05em}
+.pill-proto{display:inline-flex;align-items:center;gap:6px;background:#fde68a;color:#78350f;border-radius:20px;padding:5px 12px;font-size:11.5px;font-weight:600;letter-spacing:.04em}
+.userpill{position:relative;display:flex;align-items:center;gap:10px;background:linear-gradient(90deg,#2f6ae0,#3b82f6);color:#fff;border-radius:26px;padding:6px 16px 6px 7px;font-weight:600;font-size:14px;letter-spacing:.02em;cursor:pointer;border:0;text-transform:uppercase}
+.userpill .av{width:34px;height:34px;border-radius:50%;background:#1e4fb8;display:grid;place-items:center;font-weight:700}
+.rolemenu{position:absolute;right:0;top:52px;background:#fff;color:var(--ink);border-radius:10px;box-shadow:0 12px 32px rgba(10,20,50,.25);padding:6px;width:250px;display:none;text-transform:none;letter-spacing:0;font-weight:400}
+.rolemenu.on{display:block}
+.rolemenu button{display:block;width:100%;text-align:left;background:none;border:0;padding:9px 10px;border-radius:6px;cursor:pointer}
+.rolemenu button:hover{background:var(--primary-soft)}
+.rolemenu .h{font-size:11px;color:var(--mute);padding:6px 10px;text-transform:uppercase;letter-spacing:.06em}
+
+/* ---------- sidebar ---------- */
+.side{position:fixed;top:var(--top-h);left:0;bottom:0;width:var(--side-w);background:linear-gradient(180deg,#1e2c55 0%,#243b74 100%);overflow-y:auto;padding:16px 12px 30px;z-index:20;transition:transform .2s}
+body.collapsed .side{transform:translateX(-100%)}
+body.collapsed .main{margin-left:0}
+.side::-webkit-scrollbar{width:6px}.side::-webkit-scrollbar-thumb{background:rgba(255,255,255,.2);border-radius:3px}
+.nv{display:flex;align-items:center;gap:14px;width:100%;min-height:46px;padding:0 16px;margin:2px 0;border-radius:10px;color:var(--side-ink);font-size:15px;font-weight:500;background:none;border:1px solid transparent;cursor:pointer;text-align:left}
+.nv .ic{color:var(--side-ic)}
+.nv:hover{background:rgba(255,255,255,.06)}
+.nv.on{background:linear-gradient(90deg,#2b4a90,#27427f);border-color:rgba(130,165,255,.35);box-shadow:0 4px 14px rgba(0,0,0,.18);color:#fff}
+.nv .chev{margin-left:auto;opacity:.8;transition:transform .15s}
+.nv.open .chev{transform:rotate(180deg)}
+.nv .new{font-size:10px;font-weight:700;background:#fbbf24;color:#422006;border-radius:4px;padding:2px 6px;letter-spacing:.04em}
+.nv.l2{min-height:38px;font-size:13.5px;padding-left:50px;font-weight:500}
+.nv.l3{min-height:34px;font-size:13px;padding-left:66px;font-weight:400;color:#cfd8f0}
+.nv.l3::before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.55;margin-left:-14px;margin-right:-5px}
+.nv.l2.leaf::before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.55;margin-left:-14px;margin-right:-5px}
+.nv .cnt{margin-left:auto;background:#f59e0b;color:#fff;font-size:11px;font-weight:700;border-radius:10px;padding:1px 8px}
+.sub{display:none}.sub.on{display:block}
+.side .sep{height:1px;background:rgba(255,255,255,.08);margin:8px 6px}
+
+/* ---------- main ---------- */
+.main{margin-left:var(--side-w);padding-top:var(--top-h);min-height:100vh;display:flex;flex-direction:column;transition:margin .2s}
+.content{flex:1;padding:8px 30px 40px}
+.foot{background:var(--nav);color:#c8d0e4;text-align:center;font-size:14px;padding:6px}
+.foot b{color:#5a9bff}
+.ph{display:flex;align-items:center;gap:12px;padding:26px 4px 20px;border-bottom:1px solid var(--line);margin-bottom:18px}
+.ph-ic{width:42px;height:42px;border-radius:9px;background:linear-gradient(135deg,var(--purple1),var(--purple2));display:grid;place-items:center;color:#fff;box-shadow:0 4px 10px rgba(99,102,241,.3);flex:none}
+.ph h1{font-size:22px;font-weight:500;margin:0;line-height:1.2}
+.ph .sub2{font-size:13px;color:var(--mute);margin-top:2px}
+.ph .act{margin-left:auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.crumbs{font-size:12px;color:var(--mute);margin-top:16px}
+.crumbs b{font-weight:500;color:var(--ink2)}
+.draftbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-left:4px solid #f59e0b;border-radius:10px;padding:10px 16px;margin-bottom:18px;font-size:13px;color:var(--ink2)}
+.draftbar b{color:var(--ink)}
+.draftbar a{margin-left:auto;font-weight:600}
+
+.card{background:var(--card);border-radius:16px;padding:26px 30px;box-shadow:0 1px 2px rgba(16,24,40,.05);border:1px solid #e7ebf3;margin-bottom:20px;min-width:0}
+.card.tight{padding:18px 20px}
+.card h2{font-size:17px;font-weight:600;margin:0 0 4px}
+.card h3{font-size:15px;font-weight:600;margin:0 0 4px}
+.card .lead{color:var(--mute);font-size:13px;margin:0 0 16px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.row.sb{justify-content:space-between}
+.grid{display:grid;gap:20px}
+.grid>*{min-width:0}
+.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+.g-side{grid-template-columns:minmax(0,1.7fr) minmax(320px,1fr)}
+.g-quiz{grid-template-columns:270px minmax(0,1fr) 320px}
+.mute{color:var(--mute)} .ink2{color:var(--ink2)} .small{font-size:12.5px} .tiny{font-size:11.5px}
+.num{font-variant-numeric:tabular-nums}
+.mt8{margin-top:8px}.mt12{margin-top:12px}.mt16{margin-top:16px}.mt20{margin-top:20px}
+hr.sep{border:0;border-top:1px solid var(--line2);margin:16px 0}
+
+/* forms (bootstrap-like, as in WMS) */
+label.lb,.lb{display:block;font-weight:600;font-size:14px;margin-bottom:6px;color:var(--ink)}
+.fc{width:100%;height:40px;border:1px solid #ced4da;border-radius:4px;padding:6px 12px;background:#fff;font-size:14px}
+textarea.fc{height:auto;min-height:70px;resize:vertical}
+select.fc{padding-right:28px}
+.fc:focus{border-color:#86b7fe;box-shadow:0 0 0 3px rgba(13,110,253,.15);outline:0}
+.fc.sm{height:32px;font-size:13px;padding:4px 8px}
+.fc.xs{height:30px;font-size:12.5px;padding:3px 6px;width:auto}
+.ff{margin-bottom:14px}
+.btn{display:inline-flex;align-items:center;gap:7px;background:var(--primary);color:#fff;border:1px solid var(--primary);border-radius:4px;padding:9px 18px;font-size:13px;font-weight:500;letter-spacing:.04em;text-transform:uppercase;cursor:pointer;box-shadow:0 2px 6px rgba(59,125,221,.25);white-space:nowrap}
+.btn:hover{background:var(--primary-d)}
+.btn.o{background:#fff;color:var(--primary);box-shadow:none}
+.btn.o:hover{background:var(--primary-soft)}
+.btn.g{background:#16a34a;border-color:#16a34a}
+.btn.r{background:#fff;color:var(--red);border-color:#f3b4b4;box-shadow:none}
+.btn.sm{padding:5px 10px;font-size:11.5px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.lnk{background:none;border:0;color:var(--primary);cursor:pointer;padding:0;font-weight:500}
+.ib{width:28px;height:28px;border-radius:6px;border:1px solid var(--line);background:#fff;display:inline-grid;place-items:center;cursor:pointer;color:var(--ink2)}
+.ib:hover{background:var(--primary-soft);color:var(--primary)}
+.ib:disabled{opacity:.35;cursor:default;background:#fff;color:var(--ink2)}
+.radio{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:14px;margin-right:18px}
+.radio input,.chk input{width:16px;height:16px;accent-color:var(--primary)}
+.chk{display:flex;align-items:center;gap:8px;cursor:pointer;padding:5px 0}
+
+/* chips & badges */
+.chip{display:inline-flex;align-items:center;gap:5px;border-radius:20px;padding:3px 10px;font-size:12px;font-weight:500;white-space:nowrap;background:var(--grey-soft);color:var(--ink2);line-height:1.4}
+.chip.g{background:var(--green-soft);color:var(--green)} .chip.a{background:var(--amber-soft);color:var(--amber)}
+.chip.r{background:var(--red-soft);color:var(--red)} .chip.v{background:var(--violet-soft);color:var(--violet)}
+.chip.b{background:var(--primary-soft);color:var(--primary-d)} .chip.t{background:var(--teal-soft);color:var(--teal)}
+.qb{display:inline-flex;align-items:center;gap:4px;border:1px dashed #f59e0b;background:#fffbeb;color:#92400e;border-radius:12px;padding:1px 8px 1px 6px;font-size:11px;font-weight:600;cursor:pointer;vertical-align:middle;white-space:nowrap;line-height:1.5}
+.qb:hover{background:#fef3c7}
+
+/* banners */
+.ban{display:flex;gap:10px;align-items:flex-start;border-radius:8px;padding:10px 14px;font-size:13px;margin-bottom:14px}
+.ban .ic{margin-top:1px}
+.ban.g{background:var(--green-soft);color:#14532d} .ban.a{background:var(--amber-soft);color:#78350f} .ban.r{background:var(--red-soft);color:#7f1d1d} .ban.b{background:var(--primary-soft);color:#1e3a8a}
+
+/* tiles */
+.tile{background:#fff;border:1px solid #e7ebf3;border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.tile .k{font-size:12.5px;color:var(--mute)}
+.tile .v{font-size:24px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.2}
+.tile .s{font-size:12px;color:var(--mute)}
+.tile.click{cursor:pointer}.tile.click:hover{border-color:#b9cdf3}
+.hub{display:flex;flex-direction:column;gap:10px;background:#fff;border:1px solid #e7ebf3;border-radius:16px;padding:22px 24px;cursor:pointer;text-align:left;transition:border-color .15s,box-shadow .15s}
+.hub:hover{border-color:#b9cdf3;box-shadow:0 6px 18px rgba(30,60,120,.08)}
+.hub .top2{display:flex;justify-content:space-between;align-items:center}
+.hub .t{width:46px;height:46px;border-radius:10px;display:grid;place-items:center}
+.hub h3{margin:4px 0 0;font-size:16.5px;font-weight:600}
+.hub p{margin:0;color:var(--mute);font-size:13px}
+
+/* DataTables-like */
+.dt-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.dt-top .show{display:flex;align-items:center;gap:8px;font-size:14.5px}
+.dt-top select{height:34px;border:1px solid #ced4da;border-radius:4px;padding:0 6px;background:#fff}
+.dt-top input{height:36px;width:260px;border:1px solid #ced4da;border-radius:4px;padding:0 10px}
+.tw{overflow-x:auto}
+table.dt{width:100%;border-collapse:collapse;font-size:13.5px}
+table.dt th{text-align:left;font-weight:500;font-size:14px;color:var(--ink);padding:12px 10px;border-bottom:1px solid #d8dde7;white-space:nowrap;user-select:none}
+table.dt th.s{cursor:pointer}
+table.dt th .so{display:inline-flex;flex-direction:column;margin-left:8px;vertical-align:middle;line-height:6px;font-size:9px;color:#b8bfcc}
+table.dt th .so i{font-style:normal}
+table.dt th .so i.on{color:var(--ink)}
+table.dt td{padding:10px;border-bottom:1px solid #e9edf3;vertical-align:middle}
+table.dt tr.on td{background:#f2f6fe}
+table.dt tr.clk{cursor:pointer}
+table.dt tr.clk:hover td{background:#f7f9fd}
+table.dt td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.dt-foot{display:flex;justify-content:space-between;align-items:center;margin-top:14px;font-size:14.5px;flex-wrap:wrap;gap:10px}
+.pg{display:flex;align-items:center;gap:4px}
+.pg button{background:none;border:0;color:var(--mute);padding:6px 10px;cursor:pointer;font-size:14.5px;border-radius:3px}
+.pg button.on{background:var(--primary);color:#fff;box-shadow:0 2px 6px rgba(59,125,221,.3)}
+.pg button:disabled{opacity:.5;cursor:default}
+.empty{padding:16px 10px;color:var(--ink2);font-size:13.5px}
+
+/* simple table (no controls) */
+table.st{width:100%;border-collapse:collapse;font-size:13px}
+table.st th{text-align:left;font-weight:500;color:var(--mute);font-size:12px;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
+table.st td{padding:8px;border-bottom:1px solid var(--line2);vertical-align:middle}
+table.st tr:last-child td{border-bottom:0}
+table.st td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* tabs */
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:16px;overflow-x:auto}
+.tabs button{background:none;border:0;border-bottom:2px solid transparent;padding:10px 14px;font-size:13.5px;color:var(--mute);cursor:pointer;white-space:nowrap;margin-bottom:-1px}
+.tabs button.on{color:var(--primary);border-color:var(--primary);font-weight:600}
+.tabs button .c{font-size:11px;background:var(--grey-soft);border-radius:10px;padding:0 7px;margin-left:6px;color:var(--ink2)}
+
+/* questionnaire */
+.qlist button{display:flex;width:100%;gap:8px;align-items:center;justify-content:space-between;text-align:left;background:none;border:1px solid transparent;border-radius:8px;padding:9px 10px;cursor:pointer;font-size:13px}
+.qlist button:hover{background:var(--line2)}
+.qlist button.on{background:var(--primary-soft);border-color:#c7d8f8}
+.share{height:6px;border-radius:3px;background:var(--line2);overflow:hidden;margin-top:4px}
+.share i{display:block;height:100%;background:var(--primary)}
+.share i.w{background:#f59e0b}
+.simq{padding:8px 0;border-bottom:1px solid var(--line2)}
+.simq:last-child{border-bottom:0}
+.simq .t{font-size:12px;font-weight:600;margin-bottom:4px}
+.simq select{width:100%}
+.result{border-radius:12px;padding:14px 16px;background:linear-gradient(135deg,#eef2ff,#f5f3ff);border:1px solid #dcd7fe}
+.result .big{font-size:28px;font-weight:600;line-height:1.1}
+
+/* matrix */
+.mxw{overflow-x:auto}
+table.mx{border-collapse:separate;border-spacing:5px;width:100%;min-width:900px}
+table.mx th{font-size:12px;font-weight:600;color:var(--ink2);text-align:left;padding:4px 6px;white-space:nowrap}
+table.mx th small{display:block;font-weight:400;color:var(--mute)}
+table.mx td{background:#fff;border:1px solid var(--line);border-radius:8px;padding:7px 8px;vertical-align:top;cursor:pointer;font-size:12px;line-height:1.3;min-width:120px;height:64px}
+table.mx td:hover{border-color:#9bb8ee}
+table.mx td.sel{border-color:var(--primary);box-shadow:0 0 0 2px var(--primary);background:#f3f7ff}
+table.mx td.msel{background:#e8f0fd;border-color:var(--primary)}
+table.mx td.undef{background:repeating-linear-gradient(45deg,#fafbfd,#fafbfd 6px,#f1f3f8 6px,#f1f3f8 12px);color:var(--mute);text-align:center;vertical-align:middle}
+table.mx td .lbl{font-weight:600;color:var(--ink)}
+table.mx td .meta{display:flex;gap:6px;align-items:center;margin-top:6px;flex-wrap:wrap}
+table.mx td .eq{font-size:11px;color:var(--ink2);background:var(--line2);border-radius:4px;padding:0 5px;font-variant-numeric:tabular-nums}
+.mk{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;font-size:10px;font-weight:700;color:#fff}
+.mk.dip{background:#f59e0b}.mk.suit{background:#dc2626}.mk.short{background:#7c3aed}
+.eqbar{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--line2)}
+.eqbar i{display:block;height:100%}
+
+/* open questions */
+.qcard{display:grid;grid-template-columns:6px 1fr;gap:0 18px;background:#fff;border:1px solid #e7ebf3;border-radius:14px;padding:20px 22px 20px 0;margin-bottom:14px;scroll-margin-top:96px}
+.qcard .stripe{border-radius:0 4px 4px 0}
+.qcard.focus{box-shadow:0 0 0 2px #f59e0b}
+.stripe.high{background:#dc2626}.stripe.med{background:#f59e0b}.stripe.low{background:#94a3b8}
+.qcard h3{margin:4px 0 10px;font-size:16px;font-weight:600}
+.qcard dl{display:grid;grid-template-columns:170px 1fr;gap:8px 16px;margin:0;font-size:13.5px}
+.qcard dt{color:var(--mute)} .qcard dd{margin:0;color:var(--ink2)}
+.qcard dd.as{color:var(--ink);background:#f0f7ff;border-radius:6px;padding:6px 10px}
+.qcard ul{margin:0;padding-left:18px}
+
+/* chart */
+.chart text{font-family:var(--font);font-size:11px;fill:var(--mute)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--ink2)}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.barrow{display:grid;grid-template-columns:160px 1fr 50px;gap:10px;align-items:center;font-size:12.5px;padding:4px 0}
+.barrow .b{height:8px;background:var(--line2);border-radius:4px;overflow:hidden}
+.barrow .b i{display:block;height:100%;background:var(--primary)}
+
+/* modal & toast */
+.ov{position:fixed;inset:0;background:rgba(15,23,42,.45);display:none;align-items:center;justify-content:center;z-index:50;padding:20px}
+.ov.on{display:flex}
+.md{background:#fff;border-radius:14px;width:min(560px,100%);max-height:90vh;overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.md .mh{display:flex;justify-content:space-between;align-items:center;padding:18px 22px;border-bottom:1px solid var(--line)}
+.md .mh h3{margin:0;font-size:17px;font-weight:600}
+.md .mb{padding:20px 22px}
+.md .mf{display:flex;justify-content:flex-end;gap:10px;padding:14px 22px;border-top:1px solid var(--line);background:#fafbfd}
+.toast{position:fixed;bottom:40px;left:50%;transform:translateX(-50%) translateY(20px);background:#1f2a44;color:#fff;padding:10px 18px;border-radius:8px;font-size:13.5px;opacity:0;transition:all .2s;z-index:60;pointer-events:none}
+.toast.on{opacity:1;transform:translateX(-50%)}
+
+@media (max-width:1280px){.g-quiz{grid-template-columns:240px minmax(0,1fr)}.g-quiz>.simcol{grid-column:1/-1}.g4{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:1000px){.g-side,.g2,.g3{grid-template-columns:1fr}:root{--side-w:260px}.top .brand{width:auto;padding-left:16px}.psearch{display:none}}
+@media (max-width:760px){body:not(.collapsed) .main{margin-left:0}.side{transform:translateX(-100%)}body.mopen .side{transform:none}.content{padding:8px 14px 30px}.g-quiz,.g4{grid-template-columns:1fr}.pill-proto,.pill-admin{display:none}.top .right{padding-right:12px}.qcard dl{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand"><div class="logo">BFC</div>BFC WMS</div>
+  <button class="hamb" onclick="toggleSide()" aria-label="Toggle menu"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+  <div class="right">
+    <span class="pill-proto" title="Fund figures, client counts and AUM are sample data">PROTOTYPE · SAMPLE DATA</span>
+    <div class="psearch">
+      <div class="box"><svg class="ic" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input id="pq" placeholder="Search pages..." autocomplete="off" oninput="pageSearch(this.value)" onfocus="pageSearch(this.value)" onkeydown="pageSearchKey(event)"><span class="kbd">Ctrl K</span></div>
+      <div class="res" id="pres"></div>
+    </div>
+    <span class="pill-admin"><svg class="ic" width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>RESEARCH</span>
+    <div style="position:relative">
+      <button class="userpill" id="upill" onclick="toggleRole(event)" aria-haspopup="true"><span class="av" id="uav">R</span><span id="uname">Research Analyst</span><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M7 10l5 5 5-5z"/></svg></button>
+      <div class="rolemenu" id="rolemenu"><div class="h">View the prototype as</div><button onclick="setRole('analyst',event)">Research Analyst <span class="mute small">(maker)</span></button><button onclick="setRole('head',event)">Head of Research <span class="mute small">(checker)</span></button></div>
+    </div>
+  </div>
+</header>
+
+<nav class="side" id="side" aria-label="WMS menu"></nav>
+
+<div class="main">
+  <main class="content" id="page"></main>
+  <footer class="foot">©2026 Copyright <b>bfcsofttech</b>. All Rights Reserved</footer>
+</div>
+
+<div class="ov" id="ov" onclick="if(event.target===this)closeModal()"><div class="md" id="md"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* =====================================================================
+   WMS Research Dashboard — clickable prototype
+   Everything is held in memory; reloading the page resets it.
+   Research inputs are seeded from "Risk Profiling.xlsx" (4 tabs).
+   Fund metrics, client counts and AUM are generated sample data.
+   ===================================================================== */
+
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function hsh(s){let x=2166136261;for(let i=0;i<s.length;i++){x^=s.charCodeAt(i);x=Math.imul(x,16777619)>>>0}return x}
+const rnd=s=>(hsh(s)%10000)/10000;
+const fmt=n=>Math.round(n).toLocaleString('en-IN');
+const cr=n=>'₹'+(n>=100?fmt(n):n.toFixed(1))+' Cr';
+const pc=(n,d=1)=>n==null||isNaN(n)?'—':(+n).toFixed(d)+'%';
+const inr=n=>'₹'+fmt(n);
+const now=()=>{const d=new Date();return d.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})+', '+d.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})};
+
+const IC={
+ home:'<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
+ upload:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>',
+ card:'<rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/>',
+ swap:'<polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>',
+ gift:'<polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/>',
+ bank:'<path d="M3 21h18M4 10h16M5 10v8M9.5 10v8M14.5 10v8M19 10v8M12 3l9 5H3z"/>',
+ trend:'<polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/>',
+ db:'<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>',
+ scale:'<path d="M12 3v18M5 21h14M6 7h12M6 7l-3 7a3 3 0 0 0 6 0zM18 7l-3 7a3 3 0 0 0 6 0z"/>',
+ userplus:'<path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/>',
+ users:'<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+ mail:'<path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>',
+ user:'<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+ clip:'<path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/>',
+ bell:'<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>',
+ layers:'<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>',
+ flask:'<path d="M9 3h6M10 3v6L4.5 18.5A2 2 0 0 0 6.2 21.5h11.6a2 2 0 0 0 1.7-3L14 9V3"/><path d="M7 15h10"/>',
+ shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+ list:'<line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>',
+ grid:'<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>',
+ bag:'<path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/>',
+ sliders:'<line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>',
+ search:'<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>',
+ cols:'<path d="M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7m0-18H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h7m0-18v18"/>',
+ clock:'<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+ help:'<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>',
+ down:'<polyline points="6 9 12 15 18 9"/>',
+ right:'<polyline points="9 18 15 12 9 6"/>',
+ up:'<line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/>',
+ dn:'<line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/>',
+ x:'<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
+ check:'<polyline points="20 6 9 17 4 12"/>',
+ alert:'<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>',
+ eye:'<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>',
+ plus:'<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
+ trash:'<polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+ edit:'<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>',
+ send:'<line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>',
+ pie:'<path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/>',
+ target:'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+ file:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>',
+ refresh:'<polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>',
+ pin:'<line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24z"/>',
+ info:'<circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>'
+};
+const ic=(n,s=18,w=2)=>`<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]||''}</svg>`;
+
+/* ---------- reference data ---------- */
+const RISKO=['Low','Low to Moderate','Moderate','Moderately High','High','Very High'];
+const RISKC=['#16a34a','#65a30d','#ca8a04','#ea580c','#dc2626','#991b1b'];
+const AMC={axis:'Axis',ft:'Franklin Templeton',hdfc:'HDFC',icici:'ICICI Prudential',kotak:'Kotak Mahindra',nippon:'Nippon India',absl:'Aditya Birla Sun Life',edel:'Edelweiss',wo:'WhiteOak Capital',bajaj:'Bajaj Finserv',hsbc:'HSBC',tata:'Tata',sbi:'SBI',quant:'Quant',jm:'JM Financial',zer:'Zerodha',boi:'Bank of India',uti:'UTI',mo:'Motilal Oswal',twc:'The Wealth Company',ppfas:'PPFAS'};
+
+/* Category settings. hz/ret given by research only for Large, Mid and Multi Cap (sheet tab 4, Section 7). */
+const CAT={
+ lc:{n:'Large Cap',cls:'Equity',eq:97,rk:5,r3:15.2,r5:16.8,sd:12.8,hz:7,ret:14,def:'redeem',pick:'amc',bench:'Nifty 100 TRI',src:'sheet'},
+ mc:{n:'Mid Cap',cls:'Equity',eq:97,rk:5,r3:21.5,r5:24.6,sd:16.2,hz:8,ret:17,def:'redeem',pick:'amc',bench:'Nifty Midcap 150 TRI',src:'sheet'},
+ lm:{n:'Large & Mid Cap',cls:'Equity',eq:97,rk:5,r3:18.1,r5:20.2,sd:14,hz:null,ret:null,def:'redeem',pick:'amc',bench:'Nifty LargeMidcap 250 TRI'},
+ mu:{n:'Multi Cap',cls:'Equity',eq:97,rk:5,r3:19,r5:21.5,sd:15,hz:7,ret:15,def:'redeem',pick:'amc',bench:'Nifty 500 Multicap 50:25:25 TRI',src:'sheet'},
+ fx:{n:'Flexi Cap',cls:'Equity',eq:95,rk:5,r3:17,r5:19,sd:13.5,hz:null,ret:null,def:'nr',pick:'amc',bench:'Nifty 500 TRI'},
+ sc:{n:'Small Cap',cls:'Equity',eq:95,rk:5,r3:22,r5:28,sd:18.5,hz:null,ret:null,def:'redeem',pick:'amc',bench:'Nifty Smallcap 250 TRI'},
+ fo:{n:'Focused',cls:'Equity',eq:96,rk:5,r3:16,r5:18,sd:13.5,hz:null,ret:null,def:'redeem',pick:'amc',bench:'Nifty 500 TRI'},
+ dyp:{n:'Dividend Yield',cls:'Equity',eq:92,rk:5,r3:20,r5:22,sd:13,hz:null,ret:null,def:'redeem',pick:'amc',bench:'Nifty 500 TRI'},
+ arb:{n:'Arbitrage',cls:'Hybrid',eq:0,rk:0,r3:7.1,r5:5.9,sd:.7,hz:null,ret:null,def:'redeem',pick:'amc',bench:'Nifty 50 Arbitrage'},
+ es:{n:'Equity Savings',cls:'Hybrid',eq:30,rk:3,r3:10.2,r5:10.5,sd:5.2,hz:null,ret:null,def:'redeem',pick:'amc',bench:'Nifty Equity Savings'},
+ baf:{n:'Balanced Advantage',cls:'Hybrid',eq:50,rk:5,r3:13,r5:13.8,sd:8,hz:null,ret:null,def:'redeem',pick:'amc',bench:'Nifty 50 Hybrid Composite Debt 50:50'},
+ ah:{n:'Aggressive Hybrid',cls:'Hybrid',eq:72,rk:5,r3:16,r5:17.5,sd:10.5,hz:null,ret:null,def:'redeem',pick:'amc',bench:'CRISIL Hybrid 35+65 Aggressive'},
+ maa:{n:'Multi Asset Allocation',cls:'Hybrid',eq:60,rk:5,r3:16.5,r5:17,sd:8.8,hz:null,ret:null,def:'nr',pick:'amc',bench:'Equity + debt + gold composite'},
+ liq:{n:'Liquid',cls:'Debt',eq:0,rk:1,r3:6.9,r5:5.6,sd:.3,hz:null,ret:null,def:'nr',pick:'amc',bench:'CRISIL Liquid Debt A-I'},
+ gold:{n:'Gold FoF',cls:'Commodity',eq:0,rk:4,r3:22,r5:15,sd:13,hz:null,ret:null,def:'nr',pick:'scheme',bench:'Domestic gold price'},
+ elss:{n:'ELSS',cls:'Equity',eq:96,rk:5,r3:17,r5:19,sd:13.5,hz:null,ret:null,def:'nr',pick:'amc',bench:'Nifty 500 TRI'},
+ idx:{n:'Index Funds',cls:'Equity',eq:100,rk:5,r3:13.5,r5:15.5,sd:12.5,hz:null,ret:null,def:'nr',pick:'scheme',bench:'Index tracked'},
+ sec:{n:'Sectoral / Thematic',cls:'Equity',eq:98,rk:5,r3:14,r5:20,sd:19,hz:null,ret:null,def:'nr',pick:'scheme',bench:'Sector index'}
+};
+
+/* Fund universe (sample of the ~1,500 Accord funds). [id, name, amc, category, launch year] */
+const FL=[
+ ['axlc','Axis Large Cap Fund','axis','lc',2009],['frlc','Franklin India Large Cap Fund','ft','lc',1993],['hdlc','HDFC Large Cap Fund','hdfc','lc',1996],
+ ['iclc','ICICI Pru Large Cap Fund','icici','lc',2008],['bjlc','Bajaj Finserv Large Cap Fund','bajaj','lc',2024],['wolc','WhiteOak Capital Large Cap Fund','wo','lc',2022],
+ ['wclc','The Wealth Company Large Cap Fund','twc','lc',2025],['ablc','Aditya Birla SL Large Cap Fund','absl','lc',2002],['nplc','Nippon India Large Cap Fund','nippon','lc',2007],
+ ['hslc','HSBC Large Cap Fund','hsbc','lc',2003],['jmlc','JM Large Cap Fund','jm','lc',1995],['sblc','SBI Large Cap Fund','sbi','lc',2006],['kolc','Kotak Large Cap Fund','kotak','lc',1998],
+ ['edmc','Edelweiss Mid Cap Fund','edel','mc',2007],['komc','Kotak Mid Cap Fund','kotak','mc',2007],['npmc','Nippon India Growth Mid Cap Fund','nippon','mc',1995],
+ ['abmc','Aditya Birla SL Mid Cap Fund','absl','mc',2002],['qmc','Quant Mid Cap Fund','quant','mc',2001],['jmmc','JM Mid Cap Fund','jm','mc',2023],
+ ['bjmc','Bajaj Finserv Mid Cap Fund','bajaj','mc',2024],['zemc','Zerodha Mid Cap Fund','zer','mc',2025],['tamc','Tata Mid Cap Fund','tata','mc',1994],
+ ['hdmc','HDFC Mid Cap Fund','hdfc','mc',2007],['momc','Motilal Oswal Midcap Fund','mo','mc',2014],
+ ['npvlm','Nippon India Vision Large & Mid Cap Fund','nippon','lm',1995],['ablm','Aditya Birla SL Large & Mid Cap Fund','absl','lm',2008],
+ ['hslm','HSBC Large & Mid Cap Fund','hsbc','lm',2019],['sblm','SBI Large & Mid Cap Fund','sbi','lm',1993],['hdlm','HDFC Large and Mid Cap Fund','hdfc','lm',1994],
+ ['bjmu','Bajaj Finserv Multi Cap Fund','bajaj','mu',2024],['hsmu','HSBC Multi Cap Fund','hsbc','mu',2023],
+ ['kofx','Kotak Flexi Cap Fund','kotak','fx',2009],['hsfx','HSBC Flexi Cap Fund','hsbc','fx',2004],['hdfx','HDFC Flexi Cap Fund','hdfc','fx',1995],['ppfx','Parag Parikh Flexi Cap Fund','ppfas','fx',2013],
+ ['npsc','Nippon India Small Cap Fund','nippon','sc',2010],['bjsc','Bajaj Finserv Small Cap Fund','bajaj','sc',2025],['hssc','HSBC Small Cap Fund','hsbc','sc',2014],
+ ['absc','Aditya Birla SL Small Cap Fund','absl','sc',2007],['kosc','Kotak Small Cap Fund','kotak','sc',2005],
+ ['hdfo','HDFC Focused Fund','hdfc','fo',2004],
+ ['icdy','ICICI Pru Dividend Yield Equity Fund','icici','dyp',2014],['hddy','HDFC Dividend Yield Fund','hdfc','dyp',2020],
+ ['abar','Aditya Birla SL Arbitrage Fund','absl','arb',2009],['woar','WhiteOak Capital Arbitrage Fund','wo','arb',2024],['edar','Edelweiss Arbitrage Fund','edel','arb',2014],
+ ['frar','Franklin Arbitrage Fund','ft','arb',2024],['koar','Kotak Arbitrage Fund','kotak','arb',2005],
+ ['bjes','Bajaj Finserv Equity Savings Fund','bajaj','es',2024],['hses','HSBC Equity Savings Fund','hsbc','es',2011],['koes','Kotak Equity Savings Fund','kotak','es',2014],
+ ['fres','Franklin India Equity Savings Fund','ft','es',2018],
+ ['kobaf','Kotak Balanced Advantage Fund','kotak','baf',2018],['tabaf','Tata Balanced Advantage Fund','tata','baf',2019],['npbaf','Nippon India Balanced Advantage Fund','nippon','baf',2004],
+ ['abbaf','Aditya Birla SL Balanced Advantage Fund','absl','baf',2000],['hdbaf','HDFC Balanced Advantage Fund','hdfc','baf',2000],
+ ['boiah','Bank of India Mid & Small Cap Equity & Debt Fund','boi','ah',2016],['icah','ICICI Pru Equity & Debt Fund','icici','ah',1999],
+ ['npah','Nippon India Aggressive Hybrid Fund','nippon','ah',2005],['hsah','HSBC Aggressive Hybrid Fund','hsbc','ah',2011],['hdah','HDFC Hybrid Equity Fund','hdfc','ah',2000],
+ ['npmaa','Nippon India Multi Asset Allocation Fund','nippon','maa',2020],['sbmaa','SBI Multi Asset Allocation Fund','sbi','maa',2005],
+ ['hdliq','HDFC Liquid Fund','hdfc','liq',2000],['axliq','Axis Liquid Fund','axis','liq',2009],
+ ['sbgold','SBI Gold Fund','sbi','gold',2011],['axelss','Axis ELSS Tax Saver Fund','axis','elss',2009],
+ ['utn50','UTI Nifty 50 Index Fund','uti','idx',2000],['tadig','Tata Digital India Fund','tata','sec',2015]
+];
+const MGRS=['A. Mehta','R. Iyer','S. Kulkarni','P. Shah','N. Rao','V. Menon','K. Bansal','D. Joshi','M. Pillai','T. Ghosh','L. Nair','J. Desai'];
+const FUNDS=FL.map(([id,n,a,c,y])=>{const C=CAT[c],r=k=>rnd(id+k),age=2026-y;
+ const r3=age>=3?+(C.r3+(r('b')-.5)*6).toFixed(1):null, r5=age>=5?+(C.r5+(r('c')-.5)*6).toFixed(1):null, r1=age>=1?+(C.r3*.7+(r('a')-.5)*14).toFixed(1):null;
+ const sd=+(C.sd*(.85+r('d')*.3)).toFixed(1);
+ const aum=Math.round(Math.exp(Math.log(400)+r('e')*Math.log(140))), ter=+(.25+r('f')*.7).toFixed(2);
+ const cl=Math.round(15+r('g')*1300);
+ return {id,n,a,c,y,age,rk:C.rk,r1,r3,r5,sd,sharpe:r3==null?null:+((r3-6.5)/Math.max(sd,.5)).toFixed(2),
+  dd:-(+(sd*1.45*(.8+r('h')*.4)).toFixed(1)),beta:+(.8+r('i')*.35).toFixed(2),alpha:r3==null?null:+((r3-C.r3)*.8).toFixed(1),
+  aum,ter,terR:+(ter+.55+r('j')*.5).toFixed(2),minSip:[100,500,500,500,1000][Math.floor(r('k')*5)],
+  mgr:MGRS[hsh(id)%MGRS.length],ten:+(Math.min(age,.5+r('l')*9)).toFixed(1),code:10000+hsh(id)%89999,
+  beat:r3==null?null:Math.round(Math.min(92,Math.max(30,62+(r3-C.r3)*4+(r('m')-.5)*30))),
+  cl,cAum:+(cl*(.6+r('n')*2)/100).toFixed(1),exitLoad:C.cls==='Debt'?'Nil after 7 days (graded)':c==='arb'?'0.25% within 30 days':c==='elss'?'Nil · 3-year lock-in':'1% within 1 year'}});
+const F={};FUNDS.forEach(f=>F[f.id]=f);
+const fname=id=>F[id]?F[id].n:'—';
+
+/* ---------- research state (seeded from the sheet) ---------- */
+let RATE={};
+const seed=(ids,st,o={})=>ids.forEach((id,i)=>RATE[id]={st,...(st==='sat'?{rank:i+1,tier:'core'}:{}),since:'Draft v1',...o});
+/* Tab 4 "New – Section of Product Basket": Large Cap and Mid Cap lists */
+seed(['axlc','frlc','hdlc','iclc'],'sat');
+seed(['edmc','komc','npmc','abmc'],'sat');
+seed(['bjlc','wolc','wclc','ablc','qmc','jmmc','bjmc','zemc'],'watch',{reason:'',reviewBy:'',sip:'continue'});
+seed(['jmlc'],'hold',{note:'Residual list (Section 3 example)'});
+/* Other categories: funds named in tab 2 "Product Basket Spread", in sheet order */
+seed(['abar','woar','edar','frar'],'sat');seed(['bjes','hses','koes','fres'],'sat');seed(['kobaf','tabaf','npbaf','abbaf'],'sat');
+seed(['boiah','icah','npah','hsah'],'sat');seed(['icdy'],'sat');seed(['npmaa','sbmaa'],'sat');seed(['npvlm','ablm','hslm','sblm'],'sat');
+seed(['bjmu','hsmu'],'sat');seed(['kofx','hsfx'],'sat');seed(['npsc','bjsc','hssc','absc'],'sat');
+/* Needed by fixed baskets (tab 3), not named in the sheet: placeholders */
+seed(['hdliq','axliq'],'sat',{since:'Placeholder'});seed(['sbgold'],'sat',{since:'Placeholder'});
+const SHEET_RATED=new Set(Object.keys(RATE).filter(k=>RATE[k].since==='Draft v1'));
+
+let DEF={axis:'axlc',ft:'frlc',hdfc:'hdlc',icici:'iclc',kotak:'kofx',nippon:'npvlm',absl:'ablm',edel:'edmc',hsbc:'hslm',boi:'boiah',wo:'woar',bajaj:'',tata:'',sbi:'',quant:'',jm:'',zer:'',twc:'',mo:'',uti:'',ppfas:''};
+let OVR={hdlm:'hdlc'};
+
+let PROF=[
+ {c:'L',n:'Low Risk',app:'Safety first',min:20,max:30,mr:0,w:20,cl:1204,d:'You like your money steady. We keep it safe and add a little growth where your goals allow.'},
+ {c:'LM',n:'Low to Moderate',app:'Steady grower',min:31,max:40,mr:1,w:35,cl:3880,d:'You like steady progress. Most of your money grows calmly, with some equity for long-term goals.'},
+ {c:'M',n:'Moderate',app:'Balanced grower',min:41,max:50,mr:2,w:46,cl:6512,d:'You want growth over time with a smoother ride.'},
+ {c:'MH',n:'Moderately High',app:'Growth seeker',min:51,max:60,mr:3,w:60,cl:5097,d:'You are in it for growth and can look past short-term falls.'},
+ {c:'H',n:'High Risk',app:'Bold grower',min:61,max:80,mr:4,w:78,cl:4316,d:'You aim for high growth and accept sharp falls along the way.'},
+ {c:'VH',n:'Very High Risk',app:'',min:81,max:100,mr:5,w:100,cl:2021,d:''}
+];
+let SUIT='warn';
+
+let QN=[
+ {id:'q1',lab:'Existing Loans & Liabilities',txt:'Do you have any existing loans or liabilities?',help:'',dim:'cap',type:'multi',rule:'lowest',opts:[['None',10],['Home loan',8],['Car loan',5],['Personal loan / credit cards / others',0]]},
+ {id:'q2',lab:'Investment Objective',txt:'What is the main objective of your investment?',help:'',dim:'tol',type:'single',rule:'',opts:[['Parking short-term surplus',3],['Seeking returns better than FD',5],['Balanced: protection + growth',8],['Long-term wealth building',10]]},
+ {id:'q3',lab:'If the market falls by 20%',txt:'If the market falls by 20%, what will you do with your investments?',help:'',dim:'tol',type:'single',rule:'',opts:[['Sell',3],['Sell some',5],['Hold',8],['Buy more',10]]},
+ {id:'q4',lab:'Stability of Income',txt:'How stable is your income?',help:'',dim:'cap',type:'single',rule:'',opts:[['Irregular / seasonal',3],['Stable',5],['Stable + irregular growth',8],['Stable + regular growth',10]]},
+ {id:'q5',lab:'Age',txt:'Age band',help:'Not asked. Worked out from the date of birth in KYC (sheet note on Q5).',dim:'cap',type:'derived',rule:'',opts:[['Less than 40',10],['40–50',8],['50–60',5],['Above 60',3]]},
+ {id:'q6',lab:'Emergency Corpus',txt:'How many months of expenses do you keep aside for emergencies?',help:'',dim:'cap',type:'single',rule:'',opts:[['None',3],['Up to 1 month',5],['Up to 3 months',8],['Up to 6 months',10]]},
+ {id:'q7',lab:'Current Investment',txt:'Where do you invest today?',help:'',dim:'cap',type:'single',rule:'',opts:[['FD / PPF / NPS / Post office',5],['FD / PPF / NPS / Post office + Gold',20],['FD / PPF / NPS / Post office + MF + Gold',30],['FD / PPF / NPS / Post office + MF + Gold + Stocks',40]]}
+];
+let CAPS=[{q:'q5',o:3,max:2},{q:'q3',o:0,max:1},{q:'q6',o:0,max:3}];
+
+/* Horizon bands (rows of the matrix) */
+let HZ=[{k:'h0',l:'Under 1 year',from:0,to:11}];
+for(let y=1;y<=10;y++)HZ.push({k:'h'+y,l:y+(y===1?' year':' years'),from:y*12,to:y*12+11});
+HZ.push({k:'h11',l:'Above 10 years',from:132,to:null});
+
+/* Risk / horizon matrix from tab 2 "Product Basket Spread" */
+const STRAT={
+ 'Arbitrage':[['arb',100,4]],'Equity Savings':[['es',100,4]],'Arbitrage & Equity Savings':[['es',50,2],['arb',50,2]],
+ 'Equity Savings + BAF':[['es',50,2],['baf',50,2]],'BAF':[['baf',100,4]],'Aggressive Hybrid':[['ah',100,4]],
+ 'Aggressive Hybrid + DYP':[['ah',50,1],['dyp',50,1]],'MAA':[['maa',100,2]],'Large Cap':[['lc',100,4]],'Large & Mid Cap':[['lm',100,4]],
+ 'Mid Cap':[['mc',100,4]],'Mid Cap + Multi Cap':[['mc',50,2],['mu',50,2]],'Small Cap + Flexi Cap':[['sc',50,2],['fx',50,2]],'Small Cap':[['sc',100,4]]
+};
+const SHEETROWS={
+ 1:['Arbitrage','Arbitrage','Arbitrage','Arbitrage','Arbitrage','Arbitrage'],
+ 2:['Arbitrage','Arbitrage','Arbitrage','Arbitrage','Equity Savings','Equity Savings'],
+ 3:['Arbitrage','Arbitrage','Arbitrage','Arbitrage & Equity Savings','Equity Savings + BAF','BAF'],
+ 4:['Arbitrage','Arbitrage & Equity Savings','Equity Savings + BAF','BAF','Aggressive Hybrid','Aggressive Hybrid + DYP'],
+ 5:['Arbitrage & Equity Savings','Equity Savings + BAF','BAF','Aggressive Hybrid','Aggressive Hybrid + DYP','MAA'],
+ 6:['Equity Savings + BAF','BAF','Aggressive Hybrid','Aggressive Hybrid + DYP','MAA','Large Cap'],
+ 7:['BAF','Aggressive Hybrid','Aggressive Hybrid + DYP','MAA','Large Cap','Mid Cap'],
+ 8:['Aggressive Hybrid','Aggressive Hybrid + DYP','MAA','Large Cap','Large & Mid Cap','Mid Cap + Multi Cap'],
+ 9:['Aggressive Hybrid + DYP','MAA','Large Cap','Large & Mid Cap','Mid Cap + Multi Cap','Small Cap + Flexi Cap'],
+ 10:['MAA','Large Cap','Large & Mid Cap','Mid Cap + Multi Cap','Small Cap + Flexi Cap','Small Cap']
+};
+let MX={};
+const mkCell=label=>({label,slots:STRAT[label].map(([c,w,n])=>({c,w,n,pin:''}))});
+HZ.forEach(b=>{MX[b.k]={};const y=+b.k.slice(1);PROF.forEach((p,i)=>{MX[b.k][p.c]=SHEETROWS[y]?mkCell(SHEETROWS[y][i]):null})});
+let TIER=5000;
+
+/* Fixed baskets from tab 3 "Product Baskets" (names, alternatives, category). Funds and weights are placeholders. */
+let BK=[
+ {id:'blue',n:'Bharat Bluechips',alts:'India Leaders; Bharat Giants; Bluechip Legacy; India Champions; Nifty Leaders; Bharat Core; Bluechip Select; Market Leaders; India Prime; Legacy Wealth',sugg:'Top - 100',cat:'Large Cap',st:'live',funds:[['axlc',40],['frlc',30],['hdlc',30]],hz:5,reb:'Every 6 months',show:'App + web + RM',why:'Large, established companies recover from falls faster and keep investors invested through cycles.',who:'First-time equity investors and anyone with a 5+ year horizon who wants fewer surprises.'},
+ {id:'next',n:'Next-gen India',alts:"Emerging India; India Forward; Future Titans; Growth Frontier; India Unleashed; Tomorrow's Leaders; Rising India; Next Wave; Future Leaders; Emerging Giants",sugg:'Next Top - 100 / Future Large Cap',cat:'Mid Cap',st:'live',funds:[['edmc',35],['komc',35],['npmc',30]],hz:7,reb:'Every quarter',show:'App + web + RM',why:"Tomorrow's large caps are today's mid caps. Works best with SIPs and a long horizon.",who:'Aggressive investors who already have a core portfolio and an emergency fund.'},
+ {id:'gold',n:'Golden Horizon',alts:'Golden Legacy; Aurum Edge; Gold Compass; Golden Shield; Gold Reserve; Eternal Gold; Golden Wealth; Gold Standard; Precious Horizon',sugg:'Gold Reserve',cat:'Gold FoFs',st:'draft',funds:[['sbgold',100]],hz:5,reb:'Reviewed annually',show:'App + web + RM',why:'Gold often holds up when equity falls.',who:'Investors who want a diversifier next to equity.'},
+ {id:'park',n:'Smart Parking',alts:'Money Dock; Liquid Nest; Cash Reserve; Smart Reserve; Money Vault; Wealth Parking; Cash Compass; Liquidity Plus; Money Harbor; Safe Haven',sugg:'Cash Reserve, Liquidity Plus',cat:'Liquid Funds',st:'live',funds:[['hdliq',60],['axliq',40]],hz:0,reb:'No rebalancing',show:'App + web + RM',why:'Keeps idle cash accessible while it earns more than a savings account.',who:'Anyone holding cash for an emergency fund or a goal under 2 years away.'},
+ {id:'aw',n:'All Weather',alts:'EverySeason; All Terrain; Timeless Wealth; Market Shield; WeatherWise; Evergreen Portfolio; Dynamic Balance; Resilient Wealth; Universal Edge; Steady Compass',sugg:'Grow and Steady',cat:'Hybrid - Aggressive',st:'live',funds:[['icah',40],['boiah',30],['npah',30]],hz:3,reb:'Rebalanced annually',show:'App + web + RM',why:'Equity and debt together smooth the ride.',who:'Moderate investors who want growth but worry about volatility.'},
+ {id:'alpha',n:'Small Cap',alts:'',sugg:'Alpha · Growth Booster / Portfolio Booster',cat:'Small Cap',st:'draft',funds:[['npsc',50],['bjsc',50]],hz:7,reb:'Every quarter',show:'App + web + RM',why:'',who:''},
+ {id:'tax',n:'Tax Smart',alts:'Tax Advantage; TaxWise; Tax Saver Plus; Smart Tax Edge; Tax Shield; Tax Planner; Tax Benefit; Wealth Tax Saver; Tax Maximizer; Tax Savvy',sugg:'Discarded',cat:'ELSS',st:'retired',funds:[['axelss',100]],hz:5,reb:'Reviewed annually',show:'Hidden',why:'',who:''}
+];
+
+/* Draft / publish */
+let CH=[
+ {t:'1 Dec 2026, 10:05',by:'Research Analyst',mod:'Risk profiling',txt:'Imported 6 profile types and 7 questions with weights from tab "Risk Profiling"',f:[]},
+ {t:'1 Dec 2026, 10:12',by:'Research Analyst',mod:'Scheme classification',txt:'Imported Large Cap and Mid Cap ratings from tab "New – Section of Product Basket"; other categories from funds named in tab "Product Basket Spread"',f:[...SHEET_RATED]},
+ {t:'1 Dec 2026, 10:20',by:'Research Analyst',mod:'Product basket',txt:'Imported risk / horizon matrix (1–10 years × 6 profiles) from tab "Product Basket Spread"',f:[]},
+ {t:'1 Dec 2026, 10:26',by:'Research Analyst',mod:'Product basket',txt:'Created 7 fixed baskets from tab "Product Baskets" (funds and weights are placeholders)',f:[]}
+];
+let WF='draft', VER=[], VNUM=1;
+
+/* ---------- UI state ---------- */
+let UI={route:'rd-home',role:'analyst',open:{rd:1},dt:{},dtDefs:{},selP:3,selQ:'q7',
+ sim:{q1:[3],q2:0,q3:0,q4:0,q6:0,q7:3},simAge:62,satCat:'lc',addAmc:[],cell:['h3','MH'],msel:false,sel:new Set(),amt:10000,
+ bk:'blue',swAmc:'hdfc',rdFilter:'all',f360:'komc',t360:'ret',cmp:['edmc','komc','npmc','qmc'],qMod:'all',qSev:'all',focusQ:null,hzTest:30};
+
+/* ---------- rules ---------- */
+const st=id=>RATE[id]?.st||(CAT[F[id].c].def==='redeem'?'redeem':CAT[F[id].c].def==='hold'?'hold':'nr');
+const satList=c=>FUNDS.filter(f=>f.c===c&&RATE[f.id]?.st==='sat').sort((a,b)=>RATE[a.id].rank-RATE[b.id].rank);
+const amcHasSat=a=>FUNDS.some(f=>f.a===a&&RATE[f.id]?.st==='sat');
+function target(id){const f=F[id];if(!amcHasSat(f.a))return {id:null,by:'noamc'};
+ const o=OVR[id];if(o&&RATE[o]?.st==='sat')return {id:o,by:'override'};
+ const same=satList(f.c).find(x=>x.a===f.a&&x.id!==id);if(same)return {id:same.id,by:'same',broken:!!o};
+ const d=DEF[f.a];if(d&&RATE[d]?.st==='sat')return {id:d,by:'default',broken:!!o};
+ return {id:null,by:'none',broken:!!o}}
+function redeemReason(id){if(RATE[id]?.st==='redeem')return 'Rated Redeem';if(!amcHasSat(F[id].a))return 'AMC has no Satisfactory fund';return 'Closed category default'}
+function action(id){const s=st(id);if(s==='sat')return ['Keep','g'];if(s==='watch')return ['Under watch','a'];if(s==='hold')return ['No action','t'];if(s==='nr')return ['Not reviewed',''];
+ const t=target(id);return t.id?['Switch → '+fname(t.id),'v']:['Redeem','r']}
+const STL={sat:['Satisfactory','g'],watch:['Under watch','a'],redeem:['Redeem','r'],hold:['Residual (hold)','t'],nr:['Not reviewed','']};
+const stChip=id=>{const s=st(id),x=STL[s];return `<span class="chip ${x[1]}">${x[0]}${s!=='nr'&&!RATE[id]?' · default':''}</span>`};
+
+function resolveCell(cell,amt=UI.amt){if(!cell)return[];const out=[];
+ cell.slots.forEach(s=>{let L;if(s.pin){L=RATE[s.pin]?.st==='sat'?[F[s.pin]]:[]}else{const n=amt<TIER?1:s.n;L=satList(s.c).slice(0,n)}
+  L.forEach(f=>out.push({f,w:s.w/L.length,slot:s}))});return out}
+const cellEq=cell=>cell?Math.round(cell.slots.reduce((a,s)=>a+s.w*CAT[s.c].eq/100,0)):null;
+const cellRisk=cell=>cell?Math.max(...cell.slots.map(s=>CAT[s.c].rk)):null;
+function cellFlags(bk,pc){const cell=MX[bk][pc];if(!cell)return {undef:1};const fl={};const bi=HZ.findIndex(b=>b.k===bk);
+ if(bi>0){const prev=MX[HZ[bi-1].k][pc];if(prev&&cellEq(cell)<cellEq(prev)-5)fl.dip=cellEq(prev)}
+ const p=PROF.find(x=>x.c===pc);if(cellRisk(cell)>p.mr)fl.suit=1;
+ if(cell.slots.some(s=>s.pin?RATE[s.pin]?.st!=='sat':satList(s.c).length<s.n))fl.short=1;
+ if(Math.round(cell.slots.reduce((a,s)=>a+ +s.w,0))!==100)fl.wt=1;return fl}
+function allFlags(){let dip=0,suit=0,short=0,undef=0;HZ.forEach(b=>PROF.forEach(p=>{const f=cellFlags(b.k,p.c);if(f.dip)dip++;if(f.suit)suit++;if(f.short)short++;if(f.undef)undef++}));return{dip,suit,short,undef}}
+function usedIn(id){const cells=[];HZ.forEach(b=>PROF.forEach(p=>{if(resolveCell(MX[b.k][p.c],1e9).some(x=>x.f.id===id))cells.push(b.l+' × '+p.c)}));
+ const bks=BK.filter(b=>b.st!=='retired'&&b.funds.some(x=>x[0]===id)).map(b=>b.n);
+ const tg=FUNDS.filter(f=>st(f.id)==='redeem'&&target(f.id).id===id).map(f=>f.n);return{cells,bks,tg}}
+function qRange(){let mn=0,mx=0;QN.forEach(q=>{const p=q.opts.map(o=>+o[1]);mn+=Math.min(...p);mx+=q.rule==='sum'?Math.min(p.reduce((a,b)=>a+b,0),Math.max(...p)):Math.max(...p)});return[mn,mx]}
+function bandCheck(){const[mn,mx]=qRange();const P=[...PROF].sort((a,b)=>a.min-b.min);const iss=[];
+ if(P[0].min>mn)iss.push(`Scores ${mn}–${P[0].min-1} fall in no profile`);
+ for(let i=1;i<P.length;i++){if(P[i].min>P[i-1].max+1)iss.push(`Scores ${P[i-1].max+1}–${P[i].min-1} fall in no profile`);if(P[i].min<=P[i-1].max)iss.push(`${P[i-1].c} and ${P[i].c} overlap`)}
+ if(P[P.length-1].max<mx)iss.push(`Scores ${P[P.length-1].max+1}–${mx} fall in no profile`);return{iss,mn,mx}}
+function basketCalc(b){const tot=b.funds.reduce((a,x)=>a+ +x[1],0);
+ const min=b.funds.length?Math.max(...b.funds.map(([id,w])=>Math.ceil(F[id].minSip/(Math.max(+w,1)/100)/100)*100)):0;
+ const risk=b.funds.length?Math.max(...b.funds.map(([id])=>F[id].rk)):0;
+ const r3=b.funds.every(([id])=>F[id].r3!=null)&&tot?b.funds.reduce((a,[id,w])=>a+F[id].r3*w,0)/tot:null;
+ const bad=b.funds.filter(([id])=>RATE[id]?.st!=='sat');const prof=PROF.filter(p=>p.mr>=risk).map(p=>p.c);return{tot,min,risk,r3,bad,prof}}
+function log(mod,txt,f=[]){CH.unshift({t:now(),by:UI.role==='head'?'Head of Research':'Research Analyst',mod,txt,f});if(WF==='review'){WF='draft';toast('Draft changed, so it is back with the analyst')}}
+
+/* ---------- open questions ---------- */
+const QS=[
+ {id:'Q01',mod:'Risk profiling',sev:'high',t:'Six profiles in the sheet, five in the app',found:'The sheet defines 6 profiles from Low to Very High (tab "Risk Profiling", E2:E7), matching the 6 levels of the SEBI riskometer. App v6 uses 5 profiles (Safety first … Bold grower) mapped to 5 SEBI categories.',why:'The number of profiles sets the matrix columns, the suitability rule and the app copy.',opts:['6 profiles, one per riskometer level','5 profiles, merging two bands'],as:'6 profiles. Very High needs a client-facing name.',own:'Research, Product',links:['rp-types','pb-matrix']},
+ {id:'Q02',mod:'Risk profiling',sev:'high',t:'"Current investments" decides up to 40% of the score',found:'Q7 carries up to 40 of 100 points; Q1–Q6 share the other 60. With middle answers elsewhere, a client is Moderate (50) with FD only and Very High (85) once they hold stocks. A 62-year-old with a personal loan, irregular income, no emergency fund and who would sell in a fall still scores 55 (Moderately High) because they own stocks.',why:'Owning stocks would outweigh age, income, emergency fund and reaction to a fall put together, which can push clients into unsuitable products.',opts:['Rebalance so no question exceeds about 20%','Keep the weights and rely on cap rules (Q03)','Split Q7 into experience (tolerance) and assets (capacity)'],as:'Weights as in the sheet. The questionnaire screen warns above 20% and the simulator has the examples as presets.',own:'Research, Compliance',links:['rp-quiz']},
+ {id:'Q03',mod:'Risk profiling',sev:'high',t:'Which cap (knock-out) rules should apply?',found:'The sheet only adds points. A strong answer on one question can offset a disqualifying answer on another.',why:'Cap rules stop the total from overriding answers that should limit risk on their own.',opts:['Age above 60 → at most Moderate','Would sell in a 20% fall → at most Low to Moderate','No emergency corpus → at most Moderately High','No cap rules'],as:'The three rules above are active and marked "Proposed".',own:'Research, Compliance',links:['rp-quiz']},
+ {id:'Q04',mod:'Risk profiling',sev:'med',t:'Answers that are not mutually exclusive',found:'Q1: a client can have a home loan and a credit card, but each option has its own weight. Q7: the options are cumulative tiers (FD → +Gold → +MF → +Stocks), but a client may hold MF without gold, or stocks without gold.',why:'Without a rule, the same client can score differently depending on which option they tap.',opts:['Q1 multi-select, lowest points counts','Q1 multi-select, sum of points with a floor','Q7 multi-select of asset types with its own points'],as:'Q1 is multi-select and the lowest points counts. Q7 is single choice (nearest tier).',own:'Research',links:['rp-quiz']},
+ {id:'Q05',mod:'Risk profiling',sev:'med',t:'Gaps and overlaps in answer options',found:'Q5 age bands "40–50" and "50–60" both include 50, and it is unclear whether "Above 60" includes 60. Q6 has no option above "Up to 6 months", and "None" vs "less than a month" is unclear.',why:'Overlapping or missing options make the score ambiguous and are hard to defend in a compliance review.',opts:['Age: under 40 / 40–49 / 50–59 / 60+','Q6: add "More than 6 months"'],as:'Age 40–49, 50–59, 60 and above. Q6 kept as in the sheet.',own:'Research',links:['rp-quiz']},
+ {id:'Q06',mod:'Risk profiling',sev:'med',t:'The objective question repeats the time horizon',found:'Q2 option "Parking short-term surplus" describes a time frame. The time frame is already a separate axis of the risk / horizon matrix, so it is counted twice. App v4 moved the time frame out of the profile for this reason.',why:'Double-counting horizon pushes short-term savers into a low profile for all their goals, including long-term ones.',opts:['Reword Q2 to be about attitude (protect capital / steady income / balanced / maximum growth)','Keep as is'],as:'Kept as in the sheet.',own:'Research',links:['rp-quiz']},
+ {id:'Q07',mod:'Risk profiling',sev:'low',t:'What is the "Weightage" next to each profile?',found:'Tab "Risk Profiling", F2:F7 has 100, 78, 60, 46, 35 and 20 against the six profiles. No rule in the sheet uses them.',why:'If it is meant to be a default equity % or a score anchor, the app needs to know.',opts:['Default equity %','Representative score','Not needed (drop it)'],as:'Shown on Risk Profile Types; not used.',own:'Research',links:['rp-types']},
+ {id:'Q08',mod:'Risk profiling',sev:'low',t:'The High band is twice as wide as the others',found:'High covers 61–80 (20 points); the other bands cover about 10 points each.',why:'Together with the Q7 weight, many clients will land in High.',opts:['Keep','Even out the bands'],as:'As in the sheet.',own:'Research',links:['rp-types']},
+ {id:'Q09',mod:'Risk profiling',sev:'high',t:'Is the profile a limit on product risk, or a dial within each horizon?',found:'In the matrix, a Low-risk investor gets Aggressive Hybrid at 8–9 years and Multi Asset at 10 years. Those categories are usually "Very High" on the SEBI riskometer. If each profile may only buy products up to its own riskometer level, most cells break that rule (see the red markers on Risk / Horizon).',why:'This is a suitability question. It decides whether a Low-risk client can be recommended a Very High-risk fund at all.',opts:['Strict: never recommend above the profile\'s max product risk','Warn: allow, but show a warning and record client confirmation','Horizon decides; the profile only shifts equity within the horizon'],as:'Warn only. The matrix marks each cell above the profile\'s max product risk.',own:'Research, Compliance',links:['rp-types','pb-matrix']},
+ {id:'Q10',mod:'Scheme classification',sev:'high',t:'Can "Under watch" funds receive fresh money?',found:'Tab 4 calls Section 2 "Satellite Portfolio (Underwatch)", and Section 6 picks the top 2 funds from Sections 1 and 2 for recommended funds. In the app, Under watch tells holders "Hold, don\'t add more".',why:'We cannot recommend new SIPs into a fund while telling holders to stop adding to it.',opts:['Under watch = hold, never recommended. Use a Core / Satellite tag inside Satisfactory for a second tier.','Under watch = satellite, can be recommended. Change the app copy.'],as:'Under watch = hold, no fresh money, never recommended. Satisfactory has a Core / Satellite tag.',own:'Research',links:['sc-watch','sc-sat','pb-matrix']},
+ {id:'Q11',mod:'Scheme classification',sev:'med',t:'What does "Residual" mean for the client?',found:'Section 3 lists AMCs left after Sections 1 and 2 (e.g. JM Financial, Sahara) and asks for at least one scheme to be ticked "for portfolio review", but gives no client action.',why:'The app needs to show something for these holdings.',opts:['Hold (neutral): no verdict, not recommended','Same as Under watch','Redeem'],as:'Residual = Hold (neutral). JM Large Cap Fund is seeded as residual.',own:'Research',links:['sc-watch']},
+ {id:'Q12',mod:'Scheme classification',sev:'high',t:'Should every unlisted fund become "Redeem"?',found:'Step 2 says the AMCs left after Satisfactory and Under watch are "automatically defined under Redemption". That also covers index funds, ETFs, FoFs, debt and international funds that research has not reviewed.',why:'Clients would be told to sell funds nobody looked at.',opts:['Redeem everywhere (sheet rule)','Set per category: Redeem only in categories research has closed, "Not reviewed" elsewhere'],as:'Set per category. Equity and hybrid categories in the matrix are closed (Redeem); the rest are "Not reviewed". Change it in Category Settings.',own:'Research, Compliance',links:['sc-redeem','m-cat']},
+ {id:'Q13',mod:'Scheme classification',sev:'high',t:'Two different Large Cap and Mid Cap lists in the sheet',found:'The matrix (tab 2) recommends ABSL, Franklin, Nippon and HSBC Large Cap. Tab 4 rates Axis, Franklin, HDFC and ICICI Satisfactory and puts ABSL Large Cap under watch, while its own output cell (H3) lists ABSL as Satisfactory. Mid Cap: the matrix uses Edelweiss, Tata, Nippon and Kotak; tab 4 adds ABSL and leaves out Tata.',why:'A fund can only have one rating. Which list is current?',opts:['Tab 4 lists are current','Tab 2 matrix picks are current'],as:'Tab 4 lists. Tata Mid Cap therefore shows as Redeem under the category rule.',own:'Research',links:['sc-sat','pb-matrix']},
+ {id:'Q14',mod:'Scheme classification',sev:'med',t:'Odd and even priority numbers',found:'Satisfactory uses P1, P3, P5, P7 and Under watch uses P2, P6, P8, P10, which looks like a single ranking across both lists.',why:'If Under watch is never recommended (Q10), it does not need a rank.',opts:['One rank within Satisfactory only','One rank across both lists'],as:'Rank within Satisfactory only.',own:'Research',links:['sc-sat']},
+ {id:'Q15',mod:'Scheme classification',sev:'med',t:'Same category, different funds in different cells',found:'Equity Savings in "2 years × High" uses Kotak, Franklin, Bajaj and HSBC, but in "3 years × Moderately High" only Bajaj and HSBC. Balanced Advantage in "4 years × Moderate" uses Nippon and ABSL, but in "3 years × Very High" Kotak, Tata, Nippon and ABSL.',why:'If cells use the category ranking, one change updates every cell. Hand-picked cells must each be maintained.',opts:['Every cell uses the top-ranked funds of the category','Cells can pin specific funds where needed'],as:'Top-ranked by default. A slot can pin one fund.',own:'Research',links:['pb-matrix']},
+ {id:'Q16',mod:'Scheme classification',sev:'med',t:'Regular or Direct plan for recommendations?',found:'Tab 4 says Regular and Direct growth are both selected automatically. Matrix names end in "Reg(G)".',why:'Ratings can cover every plan, but a recommendation and an order need one plan.',opts:['Regular','Direct','Depends on the client\'s channel'],as:'Ratings cover all plans and options. The recommendation plan is not decided.',own:'Product, Compliance',links:['sc-sat']},
+ {id:'Q17',mod:'Scheme classification',sev:'med',t:'Can a switch move to a different category or a riskier fund?',found:'If the AMC has no Satisfactory fund in the same category, the sheet uses the AMC\'s "Default Scheme". Example: Kotak Arbitrage (Low) would switch to Kotak Flexi Cap (Very High).',why:'A switch that raises risk this much may not suit the client.',opts:['Allowed; the client-level suitability check decides','Only within the same asset class, otherwise Redeem'],as:'Allowed, with a "risk jump" marker on Switch Schemes.',own:'Research, Compliance',links:['sc-switch']},
+ {id:'Q18',mod:'Scheme classification',sev:'med',t:'Can an Under watch fund be a switch target?',found:'Step 3 says the switch dropdown lists AMCs from both Satisfactory and Under watch.',why:'Switching a client into a fund we are watching contradicts the Under watch message.',opts:['Targets must be Satisfactory','Under watch funds are allowed as targets'],as:'Targets must be Satisfactory.',own:'Research',links:['sc-switch']},
+ {id:'Q19',mod:'Product basket',sev:'high',t:'Weights and number of funds inside a cell',found:'Each matrix cell lists 2–4 funds with no weights. For "Arbitrage & Equity Savings" it is not clear how money is split. At ₹2,000 a month, four funds may not each meet their minimum SIP.',why:'The app needs an exact split to place an order.',opts:['Equal weights; fewer funds for small amounts','Research sets weights per cell'],as:'Weight per category slot (equal by default). Below ₹5,000 a month, 1 fund per slot.',own:'Research',links:['pb-matrix']},
+ {id:'Q20',mod:'Product basket',sev:'high',t:'Multi Asset comes after Aggressive Hybrid + DYP and lowers equity',found:'In every profile column, the horizon after "Aggressive Hybrid + DYP" (about 82% equity) is "MAA" (about 60%), followed by Large Cap (about 97%). That gives 6 cells where a longer horizon holds less equity.',why:'Clients would see a less growth-oriented mix for a longer goal.',opts:['Order is intended (MAA chosen for diversification)','Swap MAA and AH + DYP','Replace with a target asset mix per cell'],as:'As in the sheet. The cells are marked with an amber arrow.',own:'Research',links:['pb-matrix']},
+ {id:'Q21',mod:'Product basket',sev:'med',t:'No row for under 1 year or above 10 years',found:'The matrix starts at "One Year" and ends at "Ten Years".',why:'The app cannot recommend anything for a 6-month goal or for retirement 20 years away.',opts:['Add both rows','Treat under 1 year as 1 year, and above 10 as 10'],as:'Both rows exist and are empty (hatched).',own:'Research',links:['pb-matrix','m-hz']},
+ {id:'Q22',mod:'Product basket',sev:'med',t:'No debt or gold anywhere in the matrix',found:'Short horizons use only arbitrage funds; long horizons use only equity. The app plans 5–10% gold for long goals.',why:'If the omission is deliberate (tax efficiency of arbitrage), the app\'s gold allocation must go.',opts:['Intended','Add liquid / short-duration and gold slots'],as:'As in the sheet.',own:'Research',links:['pb-matrix']},
+ {id:'Q23',mod:'Product basket',sev:'med',t:'How does a goal between two rows map?',found:'The sheet uses whole years. A goal 2 years 6 months away could use the 2-year or 3-year row.',why:'The rule must be fixed so every channel shows the same funds.',opts:['Completed years (round down)','Nearest year','Round up'],as:'Completed years. Test it on Horizon Bands.',own:'Research, Product',links:['m-hz']},
+ {id:'Q24',mod:'Product basket',sev:'med',t:'Are fixed baskets only for aggressive investors?',found:'Tab "Product Baskets" is headed "Risk Profile: Aggressive" (A1:A2). It includes Smart Parking and Golden Horizon. "Aggressive" is not one of the 6 profile names.',why:'It decides who sees which basket.',opts:['Baskets for aggressive only; others to come','Show each basket to the profiles its riskometer allows'],as:'Each basket is shown to the profiles its computed riskometer allows.',own:'Research',links:['pb-fixed']},
+ {id:'Q25',mod:'Product basket',sev:'med',t:'Basket contents are not defined',found:'The sheet gives names, 10 alternative names, the category and a suggested name. There are no funds, weights, minimum, horizon or rebalancing rules. Tax Smart is marked "Discarded" but is still in the app.',why:'A basket cannot go live without them.',opts:['Research fills in each basket'],as:'Placeholder funds taken from the category ranking. Tax Smart is retired.',own:'Research, Marketing (names)',links:['pb-fixed']},
+ {id:'Q26',mod:'Masters',sev:'med',t:'Ideal horizon and return given for 3 categories only',found:'Section 7 gives Multi Cap 7 yrs / 15%, Large Cap 7 / 14%, Mid Cap 8 / 17%. Every other category is blank. It is also unclear whether "Average category return" is historical or an assumption for projections.',why:'Goal projections and the basket horizon need a value for every category in use.',opts:['Research fills the rest; values are assumptions for projections','Use Accord historical returns'],as:'Blank values are flagged on Category Settings. Values are treated as assumed (forward) returns.',own:'Research',links:['m-cat']},
+ {id:'Q27',mod:'Governance',sev:'med',t:'Who approves changes?',found:'Not covered in the sheet.',why:'Ratings and the questionnaire change client advice and need a maker-checker trail.',opts:['Analyst edits, Head of Research approves','Compliance also approves questionnaire and profile text'],as:'Analyst edits, Head of Research approves. Compliance sign-off for questionnaire is noted but not modelled.',own:'Research, Compliance',links:['pa-drafts']},
+ {id:'Q28',mod:'Governance',sev:'low',t:'How are clients told when a rating changes?',found:'Not covered in the sheet.',why:'Too many notifications erode trust; none leaves clients holding funds we have downgraded.',opts:['Review card updates right away; monthly digest','Push notification for every change'],as:'Not modelled.',own:'Product',links:['pa-drafts']},
+ {id:'Q29',mod:'Governance',sev:'low',t:'Do clients retake the quiz when the questionnaire changes?',found:'Not covered in the sheet.',why:'Forcing everyone to retake is disruptive; never retaking leaves outdated profiles.',opts:['Only for material changes','At the next periodic retake prompt'],as:'Not modelled.',own:'Compliance',links:['rp-quiz']},
+ {id:'Q30',mod:'Data (Accord)',sev:'med',t:'Accord fields to confirm',found:'The design needs: one fund grouping all its plan and option codes; monthly look-through equity; rolling returns; manager history; and an events feed (new fund, merger, rename, category change).',why:'Ratings attach to the fund, so imported holdings in any plan must resolve to it.',opts:['Confirm with Accord'],as:'All assumed available; values here are sample data.',own:'Tech',links:['t-360']},
+ {id:'Q31',mod:'Governance',sev:'low',t:'Portfolio review PDF order',found:'Tab 4 asks for a client-wise review ("Mr. A, Mr. B, Child 1, Child 2"), finishing one member before the next.',why:'The PDF needs a fixed member order.',opts:['Self → spouse → children → others, family summary first'],as:'Not modelled (PDF is outside this prototype).',own:'Product',links:[]}
+];
+const QIDX=Object.fromEntries(QS.map(q=>[q.id,q]));
+const qb=id=>`<span class="qb" role="link" tabindex="0" onclick="goQ('${id}')" title="${esc(QIDX[id]?.t||'')}">${ic('help',12,2.4)}${id}</span>`;
+
+/* ---------- menu ---------- */
+const MENU=[
+ {k:'x-dashboard',t:'Dashboard',i:'home'},{k:'x-upload',t:'Upload',i:'upload',dd:1},{k:'x-sip',t:'SIP / STP / SWP',i:'card'},{k:'x-txn',t:'Transaction',i:'swap'},
+ {k:'x-tax',t:'Tax Saving Investments',i:'gift'},{k:'x-div',t:'Dividend',i:'bank'},{k:'x-port',t:'Portfolio',i:'trend'},{k:'x-data',t:'Data Management',i:'db',dd:1},
+ {k:'x-aum',t:'AUM Reconciliation',i:'scale',dd:1},{k:'x-ppnew',t:'Prodigy-Pro-New User',i:'userplus'},
+ {g:'rd',t:'Research Dashboard',i:'flask',isNew:1,kids:[
+  {k:'rd-home',t:'Overview'},
+  {g:'rp',t:'Risk Profiling',kids:[{k:'rp-types',t:'Risk Profile Types'},{k:'rp-quiz',t:'Risk Profile Questionnaire'}]},
+  {g:'sc',t:'Scheme Classification',kids:[{k:'sc-sat',t:'Satisfactory Performance'},{k:'sc-watch',t:'Under Watch'},{k:'sc-switch',t:'Switch Schemes'},{k:'sc-redeem',t:'Redemption'}]},
+  {g:'pb',t:'Product Basket',kids:[{k:'pb-matrix',t:'Risk / Horizon'},{k:'pb-fixed',t:'Fixed Basket'}]},
+  {g:'ms',t:'Masters',kids:[{k:'m-cat',t:'Category Settings'},{k:'m-hz',t:'Horizon Bands'}]},
+  {g:'tl',t:'Research Tools',kids:[{k:'t-360',t:'Scheme 360'},{k:'t-compare',t:'Compare Schemes'}]},
+  {g:'pa',t:'Publish & Audit',kids:[{k:'pa-drafts',t:'Drafts & Approvals'},{k:'pa-history',t:'Version History'}]},
+  {k:'rd-questions',t:'Open Questions',cnt:1}
+ ]},
+ {k:'x-clients',t:'Client List',i:'users'},{k:'x-emails',t:'Emails',i:'mail',dd:1},{k:'x-rm',t:'Create RM',i:'user'},{k:'x-rmrep',t:'RM Wise Report',i:'clip'},
+ {k:'x-notif',t:'Notification',i:'bell'},{k:'x-sipm',t:'Sip Mining',i:'layers'}
+];
+const PAGES={};(function walk(L,path){L.forEach(m=>{if(m.kids)walk(m.kids,[...path,m.t]);else PAGES[m.k]={t:m.t,path}})})(MENU,[]);
+function groupsOf(k){const out=[];(function w(L,p){L.forEach(m=>{if(m.kids){if(JSON.stringify(m.kids).includes('"'+k+'"'))out.push(m.g);w(m.kids)}})})(MENU);return out}
+function sideHtml(){const R=UI.route;const item=(m,lvl)=>{
+  if(m.kids){const o=UI.open[m.g];return `<button class="nv ${lvl===1?'':'l2'} ${o?'open':''}" onclick="tg('${m.g}')" aria-expanded="${!!o}">${lvl===1?ic(m.i,20):''}<span>${m.t}</span>${m.isNew?'<span class="new">NEW</span>':''}${ic('down',16,2.4).replace('class="ic"','class="ic chev"')}</button><div class="sub ${o?'on':''}">${m.kids.map(x=>item(x,lvl+1)).join('')}</div>`}
+  const cls=lvl===1?'':lvl===2?'l2 leaf':'l3';const open=QS.length;
+  return `<button class="nv ${cls} ${R===m.k?'on':''}" onclick="go('${m.k}')">${lvl===1?ic(m.i,20):''}<span>${m.t}</span>${m.cnt?`<span class="cnt">${open}</span>`:''}${m.dd?ic('down',16,2.4).replace('class="ic"','class="ic chev"'):''}</button>`};
+ return MENU.map(m=>item(m,1)).join('')}
+
+/* ---------- shell ---------- */
+function go(k){if(location.hash!=='#'+k)location.hash=k;else render();document.body.classList.remove('mopen')}
+function tg(g){UI.open[g]=!UI.open[g];$('#side').innerHTML=sideHtml()}
+function goQ(id){UI.focusQ=id;UI.qMod='all';UI.qSev='all';go('rd-questions');setTimeout(()=>{const el=document.getElementById('q-'+id);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})},30)}
+function toggleSide(){if(innerWidth<=760)document.body.classList.toggle('mopen');else document.body.classList.toggle('collapsed')}
+function toggleRole(e){e.stopPropagation();$('#rolemenu').classList.toggle('on')}
+function setRole(r,e){e.stopPropagation();UI.role=r;$('#rolemenu').classList.remove('on');$('#uname').textContent=r==='head'?'Head of Research':'Research Analyst';$('#uav').textContent=r==='head'?'H':'R';toast('Viewing as '+(r==='head'?'Head of Research':'Research Analyst'));render()}
+document.addEventListener('click',()=>{$('#rolemenu').classList.remove('on');$('#pres').classList.remove('on')});
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('#pq').focus()}if(e.key==='Escape')closeModal()});
+let PS=[];
+function pageSearch(q){const box=$('#pres');q=q.trim().toLowerCase();PS=Object.entries(PAGES).filter(([k,p])=>!q||(p.t+' '+p.path.join(' ')).toLowerCase().includes(q)).slice(0,12);
+ box.innerHTML=PS.length?PS.map(([k,p],i)=>`<a href="#${k}" class="${i===0?'hl':''}" onclick="$('#pq').value=''">${esc(p.t)}<small>${esc(p.path.join(' › ')||'WMS')}</small></a>`).join(''):'<div class="empty">No page matches</div>';box.classList.add('on')}
+function pageSearchKey(e){if(e.key==='Enter'&&PS[0]){go(PS[0][0]);e.target.value='';e.target.blur();$('#pres').classList.remove('on')}}
+document.querySelector('.psearch').addEventListener('click',e=>e.stopPropagation());
+
+function modal(title,body,foot){$('#md').innerHTML=`<div class="mh"><h3>${title}</h3><button class="ib" onclick="closeModal()" aria-label="Close">${ic('x',16)}</button></div><div class="mb">${body}</div><div class="mf">${foot}</div>`;$('#ov').classList.add('on')}
+function closeModal(){$('#ov').classList.remove('on')}
+let TT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(TT);TT=setTimeout(()=>t.classList.remove('on'),2600)}
+
+function ph(icon,title,sub='',act=''){const p=PAGES[UI.route];return `<div class="crumbs">WMS › ${(p?.path||[]).map(esc).join(' › ')} › <b>${esc(p?.t||title)}</b></div><div class="ph"><span class="ph-ic">${ic(icon,20)}</span><div><h1>${title}</h1>${sub?`<div class="sub2">${sub}</div>`:''}</div>${act?`<div class="act">${act}</div>`:''}</div>`}
+function draftBar(){const n=CH.length;const live=VER[0];
+ return `<div class="draftbar">${ic('edit',16)}<span><b>Draft v${VNUM}</b> · ${n} change${n===1?'':'s'} not yet published · ${WF==='review'?'<span class="chip a">With Head of Research for approval</span>':'<span class="chip">Being edited</span>'} · ${live?`Live: <b>${live.v}</b> since ${live.d}`:'Nothing published yet, so the app has no research data'}</span><a href="#pa-drafts">Review changes ›</a></div>`}
+
+function render(){
+ const k=(location.hash||'#rd-home').slice(1);UI.route=PAGES[k]?k:'rd-home';
+ groupsOf(UI.route).forEach(g=>UI.open[g]=1);
+ $('#side').innerHTML=sideHtml();
+ const P={'rd-home':pHome,'rp-types':pTypes,'rp-quiz':pQuiz,'sc-sat':pSat,'sc-watch':pWatch,'sc-switch':pSwitch,'sc-redeem':pRedeem,'pb-matrix':pMatrix,'pb-fixed':pFixed,'m-cat':pCat,'m-hz':pHz,'t-360':p360,'t-compare':pCompare,'pa-drafts':pDrafts,'pa-history':pHistory,'rd-questions':pQuestions}[UI.route];
+ $('#page').innerHTML=P?P():pExisting();
+ document.title=(PAGES[UI.route]?.t||'')+' · WMS Research Dashboard';
+}
+window.addEventListener('hashchange',()=>{render();scrollTo(0,0)});
+
+/* ---------- DataTables-like list ---------- */
+function dt(id,cols,rows,opt={}){UI.dtDefs[id]={cols,rows,opt};UI.dt[id]=UI.dt[id]||{q:'',p:0,n:opt.n||10,s:null,d:1};const s=UI.dt[id];
+ return `<div class="dt-top"><div class="show">Show entries <select onchange="dtN('${id}',this.value)">${[10,25,50,100].map(n=>`<option ${s.n==n?'selected':''}>${n}</option>`).join('')}</select></div><div class="row">${opt.tools||''}<input placeholder="Search" value="${esc(s.q)}" oninput="dtQ('${id}',this.value)" aria-label="Search this list"></div></div><div id="dt-${id}">${dtBody(id)}</div>`}
+function dtBody(id){const {cols,rows,opt}=UI.dtDefs[id],s=UI.dt[id];const txt=(c,r)=>String(c.v?c.v(r):(r[c.k]??''));
+ let R=rows.filter(r=>!s.q||cols.some(c=>txt(c,r).toLowerCase().includes(s.q.toLowerCase())));
+ if(s.s!=null){const c=cols[s.s];R=[...R].sort((a,b)=>{const x=c.v?c.v(a):a[c.k],y=c.v?c.v(b):b[c.k];return (typeof x==='number'&&typeof y==='number'?x-y:String(x??'').localeCompare(String(y??'')))*s.d})}
+ const tot=R.length,pages=Math.max(1,Math.ceil(tot/s.n));if(s.p>=pages)s.p=pages-1;const P=R.slice(s.p*s.n,s.p*s.n+s.n);
+ const th=cols.map((c,i)=>`<th class="${c.ns?'':'s'}" ${c.ns?'':`onclick="dtS('${id}',${i})"`}>${c.t}${c.ns?'':`<span class="so"><i class="${s.s===i&&s.d===1?'on':''}">▲</i><i class="${s.s===i&&s.d===-1?'on':''}">▼</i></span>`}</th>`).join('');
+ const body=P.length?P.map(r=>`<tr class="${opt.on&&opt.on(r)?'on':''} ${opt.click?'clk':''}" ${opt.click?`onclick="${opt.click(r)}"`:''}>${cols.map(c=>`<td class="${c.n?'n':''}">${c.h?c.h(r):esc(r[c.k])}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${cols.length}" class="empty">No matching records found</td></tr>`;
+ const pg=[];for(let i=0;i<pages;i++)if(pages<=7||i<2||i>pages-3||Math.abs(i-s.p)<2)pg.push(i);else if(pg[pg.length-1]!=='…')pg.push('…');
+ return `<div class="tw"><table class="dt"><thead><tr>${th}</tr></thead><tbody>${body}</tbody></table></div><div class="dt-foot"><span>Showing ${tot?s.p*s.n+1:0}${tot?' to '+Math.min(tot,(s.p+1)*s.n):''} of ${tot} entries</span><div class="pg"><button ${s.p===0?'disabled':''} onclick="dtP('${id}',${s.p-1})">Previous</button>${pg.map(i=>i==='…'?'<span class="mute">…</span>':`<button class="${i===s.p?'on':''}" onclick="dtP('${id}',${i})">${i+1}</button>`).join('')}<button ${s.p>=pages-1?'disabled':''} onclick="dtP('${id}',${s.p+1})">Next</button></div></div>`}
+const dtRe=id=>{const el=document.getElementById('dt-'+id);if(el)el.innerHTML=dtBody(id)};
+function dtQ(id,v){UI.dt[id].q=v;UI.dt[id].p=0;dtRe(id)}function dtN(id,v){UI.dt[id].n=+v;UI.dt[id].p=0;dtRe(id)}function dtP(id,p){UI.dt[id].p=p;dtRe(id)}
+function dtS(id,i){const s=UI.dt[id];if(s.s===i)s.d*=-1;else{s.s=i;s.d=1}dtRe(id)}
+
+/* =====================================================================
+   PAGES
+   ===================================================================== */
+
+function pExisting(){const p=PAGES[UI.route];return ph(MENU.find(m=>m.k===UI.route)?.i||'grid',p?.t||'Page')+`<div class="card"><h2>Existing WMS screen</h2><p class="lead">This prototype covers only the new Research Dashboard. "${esc(p?.t)}" already exists in WMS and is unchanged.</p><button class="btn" onclick="go('rd-home')">${ic('flask',16)} Open Research Dashboard</button></div>`}
+
+/* ---------- Overview ---------- */
+function pHome(){
+ const tot=FUNDS.reduce((a,f)=>a+f.cAum,0),cov=FUNDS.filter(f=>st(f.id)!=='nr').reduce((a,f)=>a+f.cAum,0),nr=tot-cov;
+ const rated=Object.keys(RATE).length,miss=FUNDS.filter(f=>st(f.id)==='redeem'&&amcHasSat(f.a)&&!target(f.id).id);
+ const fl=allFlags(),noReason=FUNDS.filter(f=>RATE[f.id]?.st==='watch'&&!RATE[f.id].reason).length,noHz=Object.values(CAT).filter(c=>c.hz==null).length;
+ const high=QS.filter(q=>q.sev==='high').length;
+ const hub=(r,icn,col,t,d)=>`<button class="hub" onclick="go('${r}')"><div class="top2"><span class="t" style="background:${col}1a;color:${col}">${ic(icn,22)}</span><span class="mute">${ic('right',18)}</span></div><h3>${t}</h3><p>${d}</p></button>`;
+ const alerts=[
+  [miss.length,'r','Switch targets missing',`${miss.length} funds rated Redeem have no switch target in their AMC, so clients holding them see Redeem.`,'sc-switch'],
+  [fl.suit,'r','Cells above the profile\'s max product risk',`${fl.suit} of ${HZ.length*PROF.length} matrix cells recommend categories riskier than the profile allows. See ${''}Q09.`,'pb-matrix'],
+  [fl.dip,'a','Less equity at a longer horizon',`${fl.dip} matrix cells hold less equity than the horizon before them.`,'pb-matrix'],
+  [fl.undef,'a','Matrix cells not defined',`${fl.undef} cells (under 1 year and above 10 years) have no recommendation.`,'pb-matrix'],
+  [noReason,'a','Under watch without a reason',`${noReason} funds are under watch with no reason or review date in the sheet.`,'sc-watch'],
+  [noHz,'a','Categories without ideal horizon',`${noHz} categories have no ideal horizon or assumed return from research.`,'m-cat'],
+  [FUNDS.filter(f=>st(f.id)==='nr').length,'','Funds not reviewed',`${FUNDS.filter(f=>st(f.id)==='nr').length} sample funds have no rating and their category is not closed.`,'sc-redeem']
+ ].filter(a=>a[0]>0);
+ return ph('flask','Research Dashboard','Where the research team defines risk profiles, fund ratings, recommendations and baskets for Prodigy Pro')+draftBar()+`
+ <div class="grid g4" style="margin-bottom:20px">
+  <div class="tile click" onclick="go('sc-redeem')"><span class="k">Client AUM with a verdict</span><span class="v">${pc(cov/tot*100)}</span><span class="s">${cr(nr)} in "Not reviewed" funds</span></div>
+  <div class="tile click" onclick="go('sc-sat')"><span class="k">Funds rated by research</span><span class="v">${rated}</span><span class="s">of ${FUNDS.length} sample funds (Accord has about 1,500)</span></div>
+  <div class="tile click" onclick="go('pb-matrix')"><span class="k">Matrix cells needing a look</span><span class="v">${fl.dip+fl.suit+fl.undef}</span><span class="s">${fl.suit} suitability · ${fl.dip} equity dips · ${fl.undef} empty</span></div>
+  <div class="tile click" onclick="go('rd-questions')"><span class="k">Open questions</span><span class="v">${QS.length}</span><span class="s">${high} high priority, for research and compliance</span></div>
+ </div>
+ <div class="row" style="margin:6px 0 14px;gap:10px">${ic('layers',20)}<h2 style="margin:0;font-size:18px;font-weight:600">Research areas</h2></div>
+ <div class="grid g4" style="margin-bottom:20px">
+  ${hub('rp-types','shield','#6366f1','Risk Profiling','Profile types, score bands, questionnaire, weights and cap rules, with a simulator.')}
+  ${hub('sc-sat','list','#16a34a','Scheme Classification','Satisfactory, Under watch, Switch targets and the Redemption list that drive the portfolio review.')}
+  ${hub('pb-matrix','bag','#d97706','Product Basket','Recommended funds by risk profile × horizon, and ready-made fixed baskets.')}
+  ${hub('t-360','search','#0ea5e9','Research Tools','Scheme 360 and Compare up to 5 funds, built on Accord data.')}
+ </div>
+ <div class="grid g-side">
+  <div class="card"><div class="row sb"><h2>Needs attention</h2><span class="mute small">Worked out from the current draft</span></div><p class="lead">Items to fix before the first publish.</p>
+   <table class="st">${alerts.map(a=>`<tr><td style="width:44px"><span class="chip ${a[1]}">${a[0]}</span></td><td><b>${a[2]}</b><div class="small ink2">${a[3]}</div></td><td style="text-align:right"><button class="btn o sm" onclick="go('${a[4]}')">Open</button></td></tr>`).join('')}</table></div>
+  <div class="card"><h2>What the app reads from here</h2><p class="lead">Nothing reaches clients until a version is published.</p>
+   <table class="st">
+    <tr><td>Investor profile after the quiz</td><td class="mute small">Risk Profiling</td></tr>
+    <tr><td>Keep / Under watch / Switch / Redeem in portfolio review and financial plan</td><td class="mute small">Scheme Classification</td></tr>
+    <tr><td>Recommended funds for a profile and time frame</td><td class="mute small">Risk / Horizon</td></tr>
+    <tr><td>Product baskets</td><td class="mute small">Fixed Basket</td></tr>
+   </table>
+   <div class="ban b mt16">${ic('info',16)}<span>Seeded from <b>Risk Profiling.xlsx</b>. Fund figures, client counts and AUM are sample data, not Accord or client data.</span></div>
+  </div>
+ </div>`}
+
+/* ---------- Risk profile types ---------- */
+function pTypes(){const bc=bandCheck(),p=PROF[UI.selP];
+ const cols=[
+  {t:'Code',k:'c',h:r=>`<b>${r.c}</b>`},{t:'Research name',k:'n'},
+  {t:'App name',k:'app',h:r=>r.app?esc(r.app):'<span class="chip a">Name needed</span> '+qb('Q01')},
+  {t:'Score band',v:r=>r.min,n:1,h:r=>r.min+' – '+r.max},
+  {t:'Max product risk',v:r=>r.mr,h:r=>`<span class="row" style="gap:6px"><i style="width:10px;height:10px;border-radius:50%;background:${RISKC[r.mr]}"></i>${RISKO[r.mr]}</span>`},
+  {t:'Weightage (sheet)',k:'w',n:1,h:r=>r.w+''},
+  {t:'Clients today',k:'cl',n:1,h:r=>fmt(r.cl)},
+  {t:'',ns:1,h:r=>`<button class="ib" onclick="event.stopPropagation();UI.selP=${PROF.indexOf(r)};render()" aria-label="Edit">${ic('edit',14)}</button>`}];
+ return ph('shield','Risk Profile Types','The buckets a client can fall into, and what each one allows',`<button class="btn o" onclick="toast('Export: Excel template with current values')">${ic('file',15)} Export</button>`)+draftBar()+`
+ <div class="grid g-side">
+  <div class="card">
+   ${bc.iss.length?`<div class="ban r">${ic('alert',16)}<span>${bc.iss.join(' · ')}. Questionnaire scores run from ${bc.mn} to ${bc.mx}.</span></div>`:`<div class="ban g">${ic('check',16)}<span>Score bands cover ${bc.mn}–${bc.mx} (the questionnaire's lowest to highest score) with no gaps or overlaps.</span></div>`}
+   ${dt('types',cols,PROF,{click:r=>`UI.selP=${PROF.indexOf(r)};render()`,on:r=>r===p})}
+   <div class="row mt16 small ink2">${qb('Q07')} What the "Weightage" column means &nbsp; ${qb('Q08')} High band is 20 points wide</div>
+  </div>
+  <div>
+   <div class="card">
+    <div class="row sb"><h2>Edit · ${p.c}</h2><span class="chip">${esc(p.n)}</span></div><p class="lead">Changes go into the draft.</p>
+    <div class="ff"><label class="lb" for="p-app">App name</label><input id="p-app" class="fc" value="${esc(p.app)}" placeholder="Shown to clients" onchange="setP('app',this.value)"></div>
+    <div class="grid g2" style="gap:12px"><div class="ff"><label class="lb" for="p-min">Score from</label><input id="p-min" type="number" class="fc" value="${p.min}" onchange="setP('min',+this.value)"></div><div class="ff"><label class="lb" for="p-max">Score to</label><input id="p-max" type="number" class="fc" value="${p.max}" onchange="setP('max',+this.value)"></div></div>
+    <div class="ff"><label class="lb" for="p-mr">Max product risk (riskometer) ${qb('Q09')}</label><select id="p-mr" class="fc" onchange="setP('mr',+this.value)">${RISKO.map((r,i)=>`<option value="${i}" ${p.mr===i?'selected':''}>${r}</option>`).join('')}</select></div>
+    <div class="ff"><label class="lb" for="p-d">Description in app</label><textarea id="p-d" class="fc" maxlength="240" onchange="setP('d',this.value)">${esc(p.d)}</textarea><div class="tiny mute">Max 240 characters</div></div>
+   </div>
+   <div class="card"><h2>Suitability check ${qb('Q09')}</h2><p class="lead">What happens when a recommendation or basket is riskier than the profile's max product risk.</p>
+    <label class="radio"><input type="radio" name="suit" ${SUIT==='warn'?'checked':''} onchange="setSuit('warn')">Warn, and ask the client to confirm</label><br>
+    <label class="radio mt8"><input type="radio" name="suit" ${SUIT==='strict'?'checked':''} onchange="setSuit('strict')">Strict: never recommend it</label>
+    <div class="ban a mt16">${ic('alert',16)}<span>With the current matrix, <b>${allFlags().suit} cells</b> recommend categories above the profile's max product risk.</span></div>
+   </div>
+  </div>
+ </div>`}
+function setP(k,v){const p=PROF[UI.selP];const old=p[k];p[k]=v;log('Risk profiling',`${p.c}: ${k==='mr'?'max product risk':k==='app'?'app name':k==='d'?'description':k==='min'?'score from':'score to'} ${k==='mr'?RISKO[old]+' → '+RISKO[v]:k==='d'?'updated':old+' → '+v}`);render()}
+function setSuit(v){SUIT=v;log('Risk profiling','Suitability check set to '+(v==='warn'?'warn and confirm':'strict'));render()}
+
+/* ---------- Questionnaire ---------- */
+function qPts(q,ans){const p=q.opts.map(o=>+o[1]);if(q.type==='multi'){const a=(ans||[]).map(i=>p[i]);if(!a.length)return null;return q.rule==='highest'?Math.max(...a):q.rule==='sum'?Math.min(a.reduce((x,y)=>x+y,0),Math.max(...p)):Math.min(...a)}return ans==null?null:p[ans]}
+const ageOpt=a=>a<40?0:a<50?1:a<60?2:3;
+function simulate(){let s=0,tol=0,tolM=0,cap=0,capM=0;const ans={};
+ QN.forEach(q=>{const a=q.type==='derived'?ageOpt(UI.simAge):UI.sim[q.id];ans[q.id]=a;const v=qPts(q,a)??0,mx=Math.max(...q.opts.map(o=>+o[1]));s+=v;if(q.dim==='tol'){tol+=v;tolM+=mx}else{cap+=v;capM+=mx}});
+ let bi=PROF.findIndex(p=>s>=p.min&&s<=p.max);const band=bi;const hits=[];
+ CAPS.forEach(c=>{const q=QN.find(x=>x.id===c.q);if(!q)return;const a=ans[c.q];const hit=Array.isArray(a)?a.includes(c.o):a===c.o;if(hit){hits.push(c);if(bi<0||c.max<bi)bi=c.max}});
+ return{s,band,final:bi,hits,tol:tolM?Math.round(tol/tolM*100):0,cap:capM?Math.round(cap/capM*100):0}}
+function pQuiz(){const[mn,mx]=qRange(),q=QN.find(x=>x.id===UI.selQ)||QN[0];const qmax=x=>Math.max(...x.opts.map(o=>+o[1]));const share=x=>Math.round(qmax(x)/mx*100);
+ const R=simulate();const dimL={cap:'Capacity',tol:'Tolerance'};
+ const list=QN.map((x,i)=>`<button class="${x.id===q.id?'on':''}" onclick="UI.selQ='${x.id}';render()"><span style="min-width:0"><b>${i+1}.</b> ${esc(x.lab)}${x.type==='derived'?' <span class="tiny mute">(derived)</span>':''}<div class="share"><i class="${share(x)>20?'w':''}" style="width:${share(x)}%"></i></div></span><span class="chip ${x.dim==='tol'?'v':''}" title="${dimL[x.dim]}">${x.dim==='tol'?'Tol':'Cap'} ${qmax(x)}</span></button>`).join('');
+ const simQ=QN.map(x=>{if(x.type==='derived')return `<div class="simq"><div class="t">${esc(x.lab)} <span class="mute">(from KYC)</span></div><input class="fc sm" type="number" min="18" max="100" value="${UI.simAge}" onchange="UI.simAge=+this.value;render()" aria-label="Age"><div class="tiny mute">→ ${esc(x.opts[ageOpt(UI.simAge)][0])}</div></div>`;
+  if(x.type==='multi')return `<div class="simq"><div class="t">${esc(x.lab)} <span class="mute">(pick any)</span></div>${x.opts.map((o,i)=>`<label class="chk small"><input type="checkbox" ${(UI.sim[x.id]||[]).includes(i)?'checked':''} onchange="simMulti('${x.id}',${i},this.checked)">${esc(o[0])}</label>`).join('')}</div>`;
+  return `<div class="simq"><div class="t">${esc(x.lab)}</div><select class="fc sm" onchange="UI.sim['${x.id}']=+this.value;render()">${x.opts.map((o,i)=>`<option value="${i}" ${UI.sim[x.id]===i?'selected':''}>${esc(o[0])}</option>`).join('')}</select></div>`}).join('');
+ return ph('list','Risk Profile Questionnaire','Questions, points and cap rules that place a client in a profile',`<span class="chip">Draft v${VNUM}</span><button class="btn o" onclick="toast('Compare needs a published version first')">Compare with live</button>`)+draftBar()+`
+ <div class="grid g-quiz">
+  <div class="card tight">
+   <div class="lb">Questions</div>
+   <div class="qlist">${list}</div>
+   <button class="btn o sm mt12" onclick="addQ()">${ic('plus',14)} Add question</button>
+   <hr class="sep"><div class="small ink2">Lowest possible score <b>${mn}</b> · highest <b>${mx}</b></div>
+   <div class="small mute mt8">Scoring: sum of points, then cap rules ${qb('Q03')}</div>
+  </div>
+  <div class="card tight">
+   ${share(q)>20?`<div class="ban a">${ic('alert',16)}<span>This question can decide up to <b>${share(q)}%</b> of the score. Suggested ceiling: 20%. ${qb('Q02')}</span></div>`:''}
+   <div class="ff"><label class="lb" for="q-txt">Question shown to the client</label><input id="q-txt" class="fc" value="${esc(q.txt)}" onchange="setQ('txt',this.value)"></div>
+   <div class="ff"><label class="lb" for="q-lab">Internal label (from the sheet)</label><input id="q-lab" class="fc" value="${esc(q.lab)}" onchange="setQ('lab',this.value)"></div>
+   ${q.help?`<div class="ban b">${ic('info',16)}<span>${esc(q.help)}</span></div>`:''}
+   <div class="grid g3" style="gap:12px">
+    <div class="ff"><label class="lb" for="q-type">Type</label><select id="q-type" class="fc" onchange="setQ('type',this.value)">${[['single','Single choice'],['multi','Multi choice'],['derived','Derived (not asked)']].map(o=>`<option value="${o[0]}" ${q.type===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></div>
+    <div class="ff"><label class="lb" for="q-rule">If several picked</label><select id="q-rule" class="fc" ${q.type!=='multi'?'disabled':''} onchange="setQ('rule',this.value)">${[['lowest','Lowest points count'],['highest','Highest points count'],['sum','Sum, up to the max']].map(o=>`<option value="${o[0]}" ${q.rule===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></div>
+    <div class="ff"><label class="lb" for="q-dim">Dimension</label><select id="q-dim" class="fc" onchange="setQ('dim',this.value)"><option value="cap" ${q.dim==='cap'?'selected':''}>Capacity</option><option value="tol" ${q.dim==='tol'?'selected':''}>Tolerance</option></select></div>
+   </div>
+   <table class="st"><thead><tr><th>Option</th><th style="width:110px">Points</th><th style="width:40px"></th></tr></thead><tbody>
+    ${q.opts.map((o,i)=>`<tr><td><input class="fc sm" value="${esc(o[0])}" onchange="setOpt(${i},0,this.value)" aria-label="Option text"></td><td><input class="fc sm" type="number" value="${o[1]}" onchange="setOpt(${i},1,+this.value)" aria-label="Points"></td><td><button class="ib" onclick="delOpt(${i})" aria-label="Remove option" ${q.opts.length<=2?'disabled':''}>${ic('trash',14)}</button></td></tr>`).join('')}
+   </tbody></table>
+   <button class="btn o sm mt12" onclick="addOpt()">${ic('plus',14)} Add option</button>
+   <div class="row mt16 small">${q.id==='q1'?qb('Q04'):''}${q.id==='q7'?qb('Q02')+qb('Q04'):''}${q.id==='q5'||q.id==='q6'?qb('Q05'):''}${q.id==='q2'?qb('Q06'):''}</div>
+  </div>
+  <div class="card tight simcol">
+   <div class="row sb"><div class="lb" style="margin:0">Simulator</div><select class="fc xs" onchange="preset(this.value);this.value=''" aria-label="Load an example"><option value="">Examples…</option><option value="a">62-year-old who would sell</option><option value="b">Middle answers, FD only</option><option value="c">Middle answers + stocks</option></select></div>
+   <div class="result mt12"><div class="tiny mute">Score</div><div class="big num">${R.s}</div><div class="small">Band: <b>${R.band>=0?PROF[R.band].n:'No band'}</b></div>
+    <hr class="sep" style="margin:10px 0"><div class="tiny mute">After cap rules</div><div style="font-size:18px;font-weight:600">${R.final>=0?PROF[R.final].n:'—'}</div>
+    <div class="tiny ink2">${R.hits.length?'Capped by: '+R.hits.map(c=>esc(QN.find(x=>x.id===c.q).lab)+' = '+esc(QN.find(x=>x.id===c.q).opts[c.o][0])).join('; '):'No cap rule applied'}</div>
+    <div class="row mt8 tiny"><span class="chip">Capacity ${R.cap}%</span><span class="chip v">Tolerance ${R.tol}%</span></div></div>
+   <div class="mt12">${simQ}</div>
+  </div>
+ </div>
+ <div class="card"><div class="row sb"><div><h2>Cap rules ${qb('Q03')}</h2><p class="lead" style="margin:0">If a client gives this answer, their profile can be at most the one shown, whatever the total score.</p></div><button class="btn o" onclick="addCap()">${ic('plus',14)} Add rule</button></div>
+  <table class="st mt12"><thead><tr><th>If question</th><th>Answer is</th><th>Profile at most</th><th>Status</th><th></th></tr></thead><tbody>
+  ${CAPS.map((c,i)=>{const cq=QN.find(x=>x.id===c.q)||QN[0];return `<tr><td><select class="fc sm" onchange="setCap(${i},'q',this.value)">${QN.map(x=>`<option value="${x.id}" ${x.id===c.q?'selected':''}>${esc(x.lab)}</option>`).join('')}</select></td><td><select class="fc sm" onchange="setCap(${i},'o',+this.value)">${cq.opts.map((o,j)=>`<option value="${j}" ${j===c.o?'selected':''}>${esc(o[0])}</option>`).join('')}</select></td><td><select class="fc sm" onchange="setCap(${i},'max',+this.value)">${PROF.map((p,j)=>`<option value="${j}" ${j===c.max?'selected':''}>${p.n}</option>`).join('')}</select></td><td><span class="chip a">Proposed</span></td><td><button class="ib" onclick="CAPS.splice(${i},1);log('Risk profiling','Removed a cap rule');render()" aria-label="Remove rule">${ic('trash',14)}</button></td></tr>`}).join('')||'<tr><td colspan="5" class="empty">No cap rules</td></tr>'}
+  </tbody></table></div>`}
+function simMulti(id,i,on){const a=new Set(UI.sim[id]||[]);on?a.add(i):a.delete(i);UI.sim[id]=[...a];render()}
+function preset(v){if(v==='a'){UI.sim={q1:[3],q2:0,q3:0,q4:0,q6:0,q7:3};UI.simAge=62}if(v==='b'){UI.sim={q1:[1],q2:2,q3:2,q4:1,q6:2,q7:0};UI.simAge=45}if(v==='c'){UI.sim={q1:[1],q2:2,q3:2,q4:1,q6:2,q7:3};UI.simAge=45}render()}
+function setQ(k,v){const q=QN.find(x=>x.id===UI.selQ);q[k]=v;if(k==='type'&&v==='multi'&&!q.rule)q.rule='lowest';if(k==='type'){UI.sim[q.id]=v==='multi'?[0]:0}log('Risk profiling',`"${q.lab}": ${k==='txt'?'question text':k==='lab'?'label':k==='dim'?'dimension':k==='rule'?'multi-select rule':'type'} updated`);render()}
+function setOpt(i,j,v){const q=QN.find(x=>x.id===UI.selQ);const old=q.opts[i][j];q.opts[i][j]=v;log('Risk profiling',`"${q.lab}" option "${q.opts[i][0]}": ${j===1?'points '+old+' → '+v:'text updated'}`);render()}
+function addOpt(){const q=QN.find(x=>x.id===UI.selQ);q.opts.push(['New option',0]);log('Risk profiling',`"${q.lab}": option added`);render()}
+function delOpt(i){const q=QN.find(x=>x.id===UI.selQ);q.opts.splice(i,1);CAPS=CAPS.filter(c=>!(c.q===q.id&&c.o>=q.opts.length));log('Risk profiling',`"${q.lab}": option removed`);render()}
+function addQ(){const id='q'+(QN.length+1)+'_'+Date.now()%1000;QN.push({id,lab:'New question',txt:'New question',help:'',dim:'cap',type:'single',rule:'',opts:[['Option A',0],['Option B',5]]});UI.sim[id]=0;UI.selQ=id;log('Risk profiling','Question added');render()}
+function addCap(){CAPS.push({q:'q1',o:3,max:2});log('Risk profiling','Cap rule added');render()}
+function setCap(i,k,v){CAPS[i][k]=v;if(k==='q')CAPS[i].o=0;log('Risk profiling','Cap rule changed');render()}
+
+/* ---------- Satisfactory ---------- */
+const catsUsed=()=>Object.keys(CAT).filter(c=>FUNDS.some(f=>f.c===c));
+function pSat(){const c=UI.satCat,C=CAT[c],L=satList(c);
+ const tabs=catsUsed().map(k=>`<button class="${k===c?'on':''}" onclick="UI.satCat='${k}';UI.addAmc=[];render()">${CAT[k].n}<span class="c">${satList(k).length}</span></button>`).join('');
+ const cands=FUNDS.filter(f=>f.c===c&&RATE[f.id]?.st!=='sat');
+ const rows=L.map((f,i)=>{const u=usedIn(f.id);return `<tr><td class="n"><div class="row" style="gap:4px;flex-wrap:nowrap"><button class="ib" ${i===0?'disabled':''} onclick="mvRank('${f.id}',-1)" aria-label="Move up">${ic('up',13)}</button><button class="ib" ${i===L.length-1?'disabled':''} onclick="mvRank('${f.id}',1)" aria-label="Move down">${ic('dn',13)}</button><b style="margin-left:6px">${i+1}</b></div></td>
+  <td><a href="#t-360" onclick="UI.f360='${f.id}'"><b>${esc(f.n)}</b></a><div class="tiny mute">${AMC[f.a]} · Accord ${f.code}</div></td>
+  <td class="small">Reg + Dir · G + IDCW</td>
+  <td><select class="fc xs" onchange="setTier('${f.id}',this.value)"><option value="core" ${RATE[f.id].tier==='core'?'selected':''}>Core</option><option value="satellite" ${RATE[f.id].tier==='satellite'?'selected':''}>Satellite</option></select></td>
+  <td class="n">${pc(f.r3)}</td><td class="n">${f.beat==null?'—':f.beat+'%'}</td>
+  <td class="small">${u.cells.length} cells${u.bks.length?' · '+u.bks.length+' basket':''}${u.tg.length?' · target for '+u.tg.length:''}</td>
+  <td class="small mute">${esc(RATE[f.id].since)}</td>
+  <td><div class="row" style="gap:6px;flex-wrap:nowrap"><button class="btn o sm" onclick="askWatch('${f.id}')">Under watch</button><button class="ib" onclick="unrate('${f.id}')" title="Remove rating" aria-label="Remove rating">${ic('x',14)}</button></div></td></tr>`}).join('');
+ const amcs=[...new Set(cands.map(f=>f.a))];
+ return ph('check','Satisfactory Performance','Funds research approves: they can be recommended, and holders should keep them',`<button class="btn o" onclick="toast('Import: upload the Excel template; a validation report is shown before anything changes')">${ic('upload',15)} Import from Excel</button>`)+draftBar()+`
+ <div class="card">
+  <div class="tabs">${tabs}</div>
+  <div class="row sb" style="margin-bottom:14px">
+   <div class="row"><label class="lb" style="margin:0" for="cdef">Funds not listed in ${C.n}</label><select id="cdef" class="fc xs" onchange="setCatDef('${c}',this.value)"><option value="redeem" ${C.def==='redeem'?'selected':''}>Redeem (category closed)</option><option value="nr" ${C.def==='nr'?'selected':''}>Not reviewed</option><option value="hold" ${C.def==='hold'?'selected':''}>Hold (neutral)</option></select>${qb('Q12')}</div>
+   <div class="small mute">Pick by ${C.pick==='amc'?'AMC (one fund per AMC in this category)':'scheme'} · Rank feeds Risk / Horizon and baskets ${qb('Q14')} ${qb('Q13')}</div>
+  </div>
+  <div>
+   <div class="tw"><table class="dt"><thead><tr><th>Rank</th><th style="min-width:240px">Fund</th><th>Plans covered ${qb('Q16')}</th><th>Tier ${qb('Q10')}</th><th>3Y CAGR</th><th>Beat benchmark (3Y rolling)</th><th>Used in</th><th>Since</th><th></th></tr></thead><tbody>${rows||`<tr><td colspan="9" class="empty">No Satisfactory funds in ${C.n} yet. ${C.def==='redeem'?'Every fund in this category shows Redeem.':''}</td></tr>`}</tbody></table></div>
+   <div class="card tight" style="margin:20px 0 0;background:#fafbfd">
+    <h3>Add funds · ${C.n}</h3>
+    <p class="lead small">${C.pick==='amc'?'Tick fund houses; each resolves to its one fund in this category, with all plans and options.':'Tick funds; this category can hold several funds per AMC.'}</p>
+    <div style="columns:2 300px;column-gap:28px">
+    ${C.pick==='amc'?amcs.map(a=>{const f=cands.find(x=>x.a===a);const s=st(f.id);return `<label class="chk small"><input type="checkbox" ${UI.addAmc.includes(f.id)?'checked':''} onchange="pickAdd('${f.id}',this.checked)">${AMC[a]} <span class="mute">→ ${esc(f.n)}</span></label>${RATE[f.id]&&UI.addAmc.includes(f.id)?`<div class="ban a" style="margin:4px 0 8px">${ic('alert',14)}<span>Currently <b>${STL[s][0]}</b>. Adding it here moves it out of that list.</span></div>`:''}`}).join(''):cands.map(f=>`<label class="chk small"><input type="checkbox" ${UI.addAmc.includes(f.id)?'checked':''} onchange="pickAdd('${f.id}',this.checked)">${esc(f.n)}</label>`).join('')}
+    </div>
+    ${cands.length?'':'<div class="empty">Every fund in this category already has this rating.</div>'}
+    <button class="btn mt12" ${UI.addAmc.length?'':'disabled'} onclick="addSat()">${ic('plus',14)} Add ${UI.addAmc.length||''} to rank ${L.length+1}</button>
+   </div>
+  </div>
+ </div>`}
+function pickAdd(id,on){UI.addAmc=on?[...UI.addAmc,id]:UI.addAmc.filter(x=>x!==id);render()}
+function addSat(){const c=UI.satCat;let r=satList(c).length;UI.addAmc.forEach(id=>{RATE[id]={st:'sat',rank:++r,tier:'core',since:'Draft v'+VNUM}});log('Scheme classification',`Added to Satisfactory (${CAT[c].n}): ${UI.addAmc.map(fname).join(', ')}`,[...UI.addAmc]);UI.addAmc=[];render()}
+function mvRank(id,d){const L=satList(F[id].c),i=L.findIndex(f=>f.id===id),j=i+d;if(j<0||j>=L.length)return;[RATE[L[i].id].rank,RATE[L[j].id].rank]=[RATE[L[j].id].rank,RATE[L[i].id].rank];log('Scheme classification',`${F[id].n}: rank ${i+1} → ${j+1}`,[id,L[j].id]);render()}
+function renum(c){satList(c).forEach((f,i)=>RATE[f.id].rank=i+1)}
+function unrate(id){const c=F[id].c;delete RATE[id];renum(c);log('Scheme classification',`${F[id].n}: rating removed (now follows the ${CAT[c].n} default)`,[id]);toast('Rating removed');render()}
+function setTier(id,v){RATE[id].tier=v;log('Scheme classification',`${F[id].n}: tier set to ${v}`,[id]);render()}
+function setCatDef(c,v){CAT[c].def=v;log('Scheme classification',`${CAT[c].n}: unlisted funds → ${v==='redeem'?'Redeem':v==='nr'?'Not reviewed':'Hold'}`,FUNDS.filter(f=>f.c===c&&!RATE[f.id]).map(f=>f.id));render()}
+
+/* ---------- Under watch ---------- */
+const REASONS=['Manager change','Underperformed for 2+ quarters','AUM falling','Style drift','Mandate change','Track record under 3 years','Credit event (debt)','Other'];
+function askWatch(id){const f=F[id],r=RATE[id]?.st==='watch'?RATE[id]:{};
+ modal(`Under watch · ${esc(f.n)}`,`<p class="ink2 small" style="margin-top:0">Under watch means: hold, no fresh money, never recommended. ${qb('Q10')}</p>
+  <div class="ff"><label class="lb" for="w-r">Reason</label><select id="w-r" class="fc"><option value="">Choose a reason</option>${REASONS.map(x=>`<option ${r.reason===x?'selected':''}>${x}</option>`).join('')}</select></div>
+  <div class="ff"><label class="lb" for="w-d">Review by</label><input id="w-d" type="month" class="fc" value="${r.reviewBy||'2027-03'}"></div>
+  <div class="ff"><label class="lb" for="w-s">Existing SIPs</label><select id="w-s" class="fc">${[['continue','Continue'],['pause','Pause'],['redirect','Redirect to rank 1 in category']].map(o=>`<option value="${o[0]}" ${r.sip===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></div>`,
+  `<button class="btn o" onclick="closeModal()">Cancel</button><button class="btn" onclick="saveWatch('${id}')">Save</button>`)}
+function saveWatch(id){const reason=$('#w-r').value,rb=$('#w-d').value,sip=$('#w-s').value;const was=st(id);RATE[id]={st:'watch',reason,reviewBy:rb,sip,since:'Draft v'+VNUM};renum(F[id].c);closeModal();
+ log('Scheme classification',`${F[id].n}: ${was==='watch'?'Under watch details updated':STL[was][0]+' → Under watch'}${reason?' ('+reason+')':''}`,[id]);render()}
+function rateAs(id,s){const was=st(id);if(s==='sat'){RATE[id]={st:'sat',rank:satList(F[id].c).length+1,tier:'core',since:'Draft v'+VNUM}}else if(s==='redeem'){RATE[id]={st:'redeem',since:'Draft v'+VNUM}}else if(s==='hold'){RATE[id]={st:'hold',since:'Draft v'+VNUM}}renum(F[id].c);
+ log('Scheme classification',`${F[id].n}: ${STL[was][0]} → ${STL[s][0]}`,[id]);render()}
+function pWatch(){const W=FUNDS.filter(f=>RATE[f.id]?.st==='watch'),H=FUNDS.filter(f=>RATE[f.id]?.st==='hold');
+ const cols=[{t:'Fund',k:'n',h:f=>`<a href="#t-360" onclick="UI.f360='${f.id}'"><b>${esc(f.n)}</b></a><div class="tiny mute">${AMC[f.a]}</div>`},{t:'Category',v:f=>CAT[f.c].n},
+  {t:'Reason',v:f=>RATE[f.id].reason,h:f=>RATE[f.id].reason?esc(RATE[f.id].reason):'<span class="chip a">Reason needed</span>'},
+  {t:'Review by',v:f=>RATE[f.id].reviewBy,h:f=>RATE[f.id].reviewBy||'<span class="mute">—</span>'},
+  {t:'Existing SIPs',v:f=>RATE[f.id].sip,h:f=>({continue:'Continue',pause:'Pause',redirect:'Redirect'})[RATE[f.id].sip]||'—'},
+  {t:'Fresh money',ns:1,h:()=>'<span class="chip r">Blocked</span>'},{t:'Clients',k:'cl',n:1,h:f=>fmt(f.cl)},
+  {t:'',ns:1,h:f=>`<div class="row" style="gap:6px;flex-wrap:nowrap"><button class="btn o sm" onclick="askWatch('${f.id}')">Edit</button><button class="btn o sm" onclick="rateAs('${f.id}','sat')">To Satisfactory</button><button class="btn r sm" onclick="rateAs('${f.id}','redeem')">To Redeem</button></div>`}];
+ return ph('eye','Under Watch','Funds to hold without adding fresh money, until research reviews them again',`<button class="btn" onclick="pickWatch()">${ic('plus',15)} Add fund</button>`)+draftBar()+`
+ <div class="ban a">${ic('alert',16)}<span>The sheet calls this list "Satellite Portfolio" and uses it for recommendations; the app tells holders to stop adding. The prototype follows the app. ${qb('Q10')}</span></div>
+ <div class="card"><h2>Under watch</h2><p class="lead">Each entry needs a reason and a review date. The sheet gives neither, so the seeded funds are flagged.</p>${dt('watch',cols,W)}</div>
+ <div class="card"><div class="row sb"><div><h2>Residual (hold) ${qb('Q11')}</h2><p class="lead" style="margin:0">Sheet Section 3. Shown to clients without a verdict and never recommended.</p></div><button class="btn o" onclick="pickWatch('hold')">${ic('plus',14)} Add fund</button></div>
+  <table class="st mt12"><thead><tr><th>Fund</th><th>Category</th><th>Note</th><th>Clients</th><th></th></tr></thead><tbody>${H.map(f=>`<tr><td><b>${esc(f.n)}</b><div class="tiny mute">${AMC[f.a]}</div></td><td>${CAT[f.c].n}</td><td class="small ink2">${esc(RATE[f.id].note||'')}</td><td class="n">${fmt(f.cl)}</td><td><button class="ib" onclick="unrate('${f.id}')" aria-label="Remove">${ic('x',14)}</button></td></tr>`).join('')||'<tr><td colspan="5" class="empty">None</td></tr>'}</tbody></table></div>`}
+function pickWatch(kind='watch'){const opts=FUNDS.filter(f=>RATE[f.id]?.st!==kind).map(f=>`<option value="${f.id}">${esc(f.n)} · ${STL[st(f.id)][0]}</option>`).join('');
+ modal(kind==='hold'?'Add to Residual (hold)':'Add to Under watch',`<div class="ff"><label class="lb" for="pw">Fund</label><select id="pw" class="fc">${opts}</select></div>`,`<button class="btn o" onclick="closeModal()">Cancel</button><button class="btn" onclick="const v=$('#pw').value;closeModal();${kind==='hold'?"rateAs(v,'hold')":'askWatch(v)'}">Continue</button>`)}
+
+/* ---------- Switch ---------- */
+function pSwitch(){const A=Object.keys(AMC).filter(amcHasSat).sort((a,b)=>AMC[a].localeCompare(AMC[b]));if(!A.includes(UI.swAmc))UI.swAmc=A[0];const a=UI.swAmc;
+ const src=a=>FUNDS.filter(f=>f.a===a&&st(f.id)==='redeem');
+ const left=A.map(x=>{const S=src(x),miss=S.filter(f=>!target(f.id).id).length;return `<button class="${x===a?'on':''}" onclick="UI.swAmc='${x}';render()"><span>${AMC[x]}</span>${miss?`<span class="chip a">${miss} need target</span>`:S.length?`<span class="chip g">${S.length} mapped</span>`:'<span class="chip">Nothing to map</span>'}</button>`}).join('');
+ const sats=FUNDS.filter(f=>f.a===a&&RATE[f.id]?.st==='sat');const by={override:['Override','b'],same:['Rule: same category','t'],default:['Rule: AMC default','']};
+ const rows=src(a).map(f=>{const t=target(f.id),T=t.id?F[t.id]:null,jump=T&&T.rk-f.rk>=2;
+  return `<tr class="${t.id?'':'on'}"><td><b>${esc(f.n)}</b><div class="tiny mute">${redeemReason(f.id)}</div></td><td>${CAT[f.c].n}<div class="tiny mute">${RISKO[f.rk]}</div></td>
+  <td>${T?`<b>${esc(T.n)}</b><div class="tiny mute">${CAT[T.c].n} · ${RISKO[T.rk]}</div>`:'<span class="chip a">Needs target</span>'}${jump?` <span class="chip r">Risk jump</span> ${qb('Q17')}`:''}${t.broken?'<div class="tiny" style="color:var(--amber)">Override pointed to a fund that is no longer Satisfactory; rule fallback in use</div>':''}</td>
+  <td>${T?`<span class="chip ${by[t.by][1]}">${by[t.by][0]}</span>`:''}</td><td class="n">${fmt(f.cl)}</td>
+  <td><select class="fc xs" onchange="setOvr('${f.id}',this.value)" aria-label="Set target"><option value="">${OVR[f.id]?'Clear override':'Override target…'}</option>${sats.map(s=>`<option value="${s.id}" ${OVR[f.id]===s.id?'selected':''}>${esc(s.n)}</option>`).join('')}</select></td></tr>`}).join('');
+ const nonEl=Object.keys(AMC).filter(x=>!amcHasSat(x)&&FUNDS.some(f=>f.a===x));
+ return ph('swap','Switch Schemes','Where clients move when a fund they hold is rated Redeem. Switches stay within one fund house.')+draftBar()+`
+ <div class="card"><p class="lead" style="margin-bottom:12px">Target order: <b>1.</b> research override → <b>2.</b> the AMC's Satisfactory fund in the same category → <b>3.</b> the AMC default target → otherwise the client sees <b>Redeem</b>. Targets must be Satisfactory ${qb('Q18')}. When a target loses its rating, only the rows that used it are flagged.</p>
+ <div class="grid" style="grid-template-columns:260px minmax(0,1fr)">
+  <div class="qlist">${left}<div class="tiny mute mt12">Not listed (no Satisfactory fund, so holders see Redeem): ${nonEl.map(x=>AMC[x]).join(', ')}</div></div>
+  <div>
+   <div class="row sb" style="margin-bottom:12px"><h2 style="margin:0">${AMC[a]} Mutual Fund</h2><div class="row"><label class="lb" style="margin:0" for="dft">AMC default target</label><select id="dft" class="fc xs" onchange="setDef('${a}',this.value)"><option value="">Not set</option>${sats.map(s=>`<option value="${s.id}" ${DEF[a]===s.id?'selected':''}>${esc(s.n)}</option>`).join('')}</select></div></div>
+   ${src(a).some(f=>!target(f.id).id)?`<div class="ban a">${ic('alert',16)}<span>Until a target is set, clients holding the highlighted funds see <b>Redeem</b> instead of Switch.</span></div>`:''}
+   <div class="tw"><table class="dt"><thead><tr><th>Source fund (Redeem)</th><th>Category</th><th>Target</th><th>Set by</th><th>Clients</th><th></th></tr></thead><tbody>${rows||'<tr><td colspan="6" class="empty">No fund of this AMC is rated Redeem.</td></tr>'}</tbody></table></div>
+  </div>
+ </div></div>`}
+function setDef(a,v){DEF[a]=v;log('Scheme classification',`${AMC[a]}: default switch target → ${v?fname(v):'not set'}`,FUNDS.filter(f=>f.a===a&&st(f.id)==='redeem').map(f=>f.id));render()}
+function setOvr(id,v){if(v)OVR[id]=v;else delete OVR[id];log('Scheme classification',`${F[id].n}: switch target ${v?'override → '+fname(v):'override cleared'}`,[id]);render()}
+
+/* ---------- Redemption ---------- */
+function pRedeem(){const R=FUNDS.filter(f=>st(f.id)==='redeem');const fil=UI.rdFilter;const reasons=['Rated Redeem','Closed category default','AMC has no Satisfactory fund'];
+ const rows=R.filter(f=>fil==='all'||redeemReason(f.id)===fil);const sw=R.filter(f=>target(f.id).id);const NR=FUNDS.filter(f=>st(f.id)==='nr');
+ const cols=[{t:'Fund',k:'n',h:f=>`<a href="#t-360" onclick="UI.f360='${f.id}'"><b>${esc(f.n)}</b></a><div class="tiny mute">${AMC[f.a]}</div>`},{t:'Category',v:f=>CAT[f.c].n},
+  {t:'Why it is here',v:f=>redeemReason(f.id)},{t:'Client action',v:f=>action(f.id)[0],h:f=>{const a=action(f.id);return `<span class="chip ${a[1]}">${esc(a[0])}</span>`}},
+  {t:'Clients',k:'cl',n:1,h:f=>fmt(f.cl)},{t:'Client AUM',k:'cAum',n:1,h:f=>cr(f.cAum)},
+  {t:'',ns:1,h:f=>RATE[f.id]?.st==='redeem'?`<button class="ib" onclick="unrate('${f.id}')" title="Remove Redeem rating" aria-label="Remove Redeem rating">${ic('x',14)}</button>`:`<button class="btn o sm" onclick="rateAs('${f.id}','hold')">Hold instead</button>`}];
+ return ph('trash','Redemption','Worked out from ratings, category defaults and the switch map',`<button class="btn" onclick="pickRedeem()">${ic('plus',15)} Mark fund Redeem</button>`)+draftBar()+`
+ <div class="ban a">${ic('alert',16)}<span>These verdicts come from the sheet's rule "every AMC not listed goes to redemption" applied to sample funds. They are not research opinions. ${qb('Q12')}</span></div>
+ <div class="grid g4" style="margin-bottom:20px">
+  <div class="tile"><span class="k">Funds on the list</span><span class="v">${R.length}</span></div>
+  <div class="tile"><span class="k">Clients holding one</span><span class="v">${fmt(R.reduce((a,f)=>a+f.cl,0))}</span></div>
+  <div class="tile"><span class="k">Client AUM</span><span class="v">${cr(R.reduce((a,f)=>a+f.cAum,0))}</span></div>
+  <div class="tile"><span class="k">Of which can switch</span><span class="v">${cr(sw.reduce((a,f)=>a+f.cAum,0))}</span></div>
+ </div>
+ <div class="card">
+  <div class="row" style="margin-bottom:14px">${['all',...reasons].map(r=>`<button class="chip ${fil===r?'b':''}" style="border:0;cursor:pointer" onclick="UI.rdFilter='${r}';UI.dt.redeem&&(UI.dt.redeem.p=0);render()">${r==='all'?'All':r} · ${r==='all'?R.length:R.filter(f=>redeemReason(f.id)===r).length}</button>`).join('')}</div>
+  ${dt('redeem',cols,rows)}
+ </div>
+ <div class="card"><h2>Not reviewed</h2><p class="lead">Not on the redemption list because their category is not closed. Clients see "Our research team hasn't reviewed this fund yet."</p>
+  <div class="row">${NR.map(f=>`<span class="chip">${esc(f.n)} · ${CAT[f.c].n}</span>`).join('')}</div></div>`}
+function pickRedeem(){modal('Mark fund Redeem',`<div class="ff"><label class="lb" for="pr">Fund</label><select id="pr" class="fc">${FUNDS.filter(f=>RATE[f.id]?.st!=='redeem').map(f=>`<option value="${f.id}">${esc(f.n)} · ${STL[st(f.id)][0]}</option>`).join('')}</select></div><p class="small ink2">Use this for a fund research wants clients to exit even though its category is not closed, for example after a credit event.</p>`,`<button class="btn o" onclick="closeModal()">Cancel</button><button class="btn r" onclick="const v=$('#pr').value;closeModal();rateAs(v,'redeem')">Mark Redeem</button>`)}
+
+/* ---------- Risk / horizon ---------- */
+function pMatrix(){const fl=allFlags();const[bk,pcode]=UI.cell;const cell=MX[bk]?.[pcode];const band=HZ.find(b=>b.k===bk),prof=PROF.find(p=>p.c===pcode);
+ const head=`<tr><th></th>${PROF.map(p=>`<th>${p.c}<small>${esc(p.app||p.n)}</small></th>`).join('')}</tr>`;
+ const body=HZ.map(b=>`<tr><th>${b.l}</th>${PROF.map(p=>{const c=MX[b.k][p.c],f=cellFlags(b.k,p.c),sel=UI.cell[0]===b.k&&UI.cell[1]===p.c,ms=UI.sel.has(b.k+'|'+p.c);
+  if(!c)return `<td class="undef ${sel?'sel':''} ${ms?'msel':''}" onclick="cellClick('${b.k}','${p.c}')">Not defined<br><span class="tiny">+ Define</span></td>`;
+  return `<td class="${sel?'sel':''} ${ms?'msel':''}" onclick="cellClick('${b.k}','${p.c}')" title="${esc(c.label)}"><div class="lbl">${esc(c.label)}</div><div class="meta"><span class="eq">eq ${cellEq(c)}%</span>${f.dip?`<span class="mk dip" title="Less equity than the horizon before (${f.dip}%)">↓</span>`:''}${f.suit?`<span class="mk suit" title="Riskier than the profile's max product risk">!</span>`:''}${f.short?`<span class="mk short" title="Not enough Satisfactory funds">#</span>`:''}${f.wt?'<span class="mk dip" title="Weights do not add to 100">%</span>':''}</div></td>`}).join('')}</tr>`).join('');
+ let ed='';
+ if(UI.msel){ed=`<div class="card"><h2>Select several cells</h2><p class="lead">Click cells to add them to the selection, then copy the setup of the outlined cell to all of them (the sheet's Section 6 idea of choosing several horizons and profiles at once).</p><div class="row"><span class="chip b">${UI.sel.size} selected</span><button class="btn" ${UI.sel.size&&cell?'':'disabled'} onclick="copyCell()">Copy ${cell?'"'+esc(cell.label)+'"':'outlined cell'} to selected</button><button class="btn o" onclick="UI.sel.clear();render()">Clear selection</button></div></div>`}
+ if(!cell){ed+=`<div class="card"><h2>${band.l} × ${prof.n}</h2><p class="lead">No recommendation in the sheet for this cell. ${qb('Q21')}</p><div class="row"><select id="newstrat" class="fc" style="width:auto">${Object.keys(STRAT).map(s=>`<option>${s}</option>`).join('')}</select><button class="btn" onclick="defineCell()">${ic('plus',14)} Define cell</button></div></div>`}
+ else{const R=resolveCell(cell),eq=cellEq(cell),f=cellFlags(bk,pcode),risk=cellRisk(cell);
+  ed+=`<div class="card"><div class="row sb"><div><h2>${band.l} × ${prof.n}</h2><div class="small mute">Profile ${prof.c} · max product risk ${RISKO[prof.mr]}</div></div><div class="row"><button class="btn o sm" onclick="clearCell()">${ic('trash',13)} Clear cell</button></div></div>
+  <div class="grid g-side mt16">
+   <div>
+    <div class="ff"><label class="lb" for="c-lab">Strategy label (as in the sheet)</label><input id="c-lab" class="fc" value="${esc(cell.label)}" onchange="setCell('label',this.value)"></div>
+    <label class="lb">Category slots ${qb('Q19')} ${qb('Q15')}</label>
+    <table class="st"><thead><tr><th>Category</th><th style="width:90px">Weight %</th><th style="width:90px">Funds</th><th>Source</th><th></th></tr></thead><tbody>
+    ${cell.slots.map((s,i)=>`<tr><td><select class="fc sm" onchange="setSlot(${i},'c',this.value)">${catsUsed().map(c=>`<option value="${c}" ${c===s.c?'selected':''}>${CAT[c].n}</option>`).join('')}</select></td><td><input class="fc sm" type="number" value="${s.w}" onchange="setSlot(${i},'w',+this.value)" aria-label="Weight"></td><td><input class="fc sm" type="number" min="1" max="6" value="${s.n}" ${s.pin?'disabled':''} onchange="setSlot(${i},'n',+this.value)" aria-label="Number of funds"></td><td><select class="fc sm" onchange="setSlot(${i},'pin',this.value)"><option value="">Top ${s.n} by rank</option>${satList(s.c).map(x=>`<option value="${x.id}" ${s.pin===x.id?'selected':''}>Pin: ${esc(x.n)}</option>`).join('')}</select></td><td><button class="ib" ${cell.slots.length<2?'disabled':''} onclick="delSlot(${i})" aria-label="Remove slot">${ic('trash',13)}</button></td></tr>`).join('')}
+    </tbody></table>
+    <button class="btn o sm mt12" onclick="addSlot()">${ic('plus',13)} Add slot</button>
+    ${f.wt?`<div class="ban r mt12">${ic('alert',16)}<span>Weights add up to ${cell.slots.reduce((a,s)=>a+ +s.w,0)}%, not 100%.</span></div>`:''}
+   </div>
+   <div>
+    <label class="lb">Look-through equity</label>
+    <div class="eqbar"><i style="width:${eq}%;background:var(--primary)"></i></div>
+    <div class="small ink2 mt8">Equity about <b>${eq}%</b> · other ${100-eq}% ${f.dip?`<span class="chip a">Was ${f.dip}% one horizon earlier</span> ${qb('Q20')}`:''}</div>
+    <div class="small ink2 mt8">Riskiest category: <b>${RISKO[risk]}</b> ${f.suit?`<span class="chip r">Above ${prof.c}'s limit (${RISKO[prof.mr]})</span> ${qb('Q09')}`:'<span class="chip g">Within profile</span>'}</div>
+    <hr class="sep">
+    <div class="row sb"><label class="lb" style="margin:0" for="amt">Resolves today, for</label><div class="row"><span class="small">₹</span><input id="amt" class="fc xs" type="number" step="500" value="${UI.amt}" onchange="UI.amt=+this.value;render()" style="width:100px"><span class="small mute">/ month</span></div></div>
+    <table class="st mt8"><tbody>${R.map(x=>`<tr><td><a href="#t-360" onclick="UI.f360='${x.f.id}'">${esc(x.f.n)}</a><div class="tiny mute">${CAT[x.f.c].n}${x.slot.pin?' · pinned':' · rank '+RATE[x.f.id].rank}</div></td><td class="n">${Math.round(x.w)}%</td><td class="n">${inr(Math.round(UI.amt*x.w/100/100)*100)}</td><td>${UI.amt*x.w/100<x.f.minSip?'<span class="chip r">Below min SIP</span>':''}</td></tr>`).join('')||'<tr><td class="empty">No Satisfactory funds in these categories</td></tr>'}</tbody></table>
+    <div class="tiny mute mt8">Below ${inr(TIER)} a month: 1 fund per slot. Change: <input class="fc xs" type="number" step="500" value="${TIER}" onchange="TIER=+this.value;log('Product basket','Amount tier set to ₹'+TIER);render()" style="width:90px" aria-label="Amount tier"></div>
+   </div>
+  </div></div>`}
+ return ph('grid','Risk / Horizon','Recommended funds for each risk profile and time frame (tab "Product Basket Spread")',`<label class="chk" style="margin-right:6px"><input type="checkbox" ${UI.msel?'checked':''} onchange="UI.msel=this.checked;UI.sel.clear();render()">Select several cells</label><button class="btn o" onclick="toast('Preview as client: opens the app screen for the outlined cell')">${ic('eye',15)} Preview as client</button>`)+draftBar()+`
+ <div class="card">
+  <div class="row sb" style="margin-bottom:10px"><div class="row small ink2" style="gap:14px"><span><span class="mk dip">↓</span> less equity than the horizon before (${fl.dip})</span><span><span class="mk suit">!</span> above profile's max product risk (${fl.suit})</span><span><span class="mk short">#</span> not enough Satisfactory funds (${fl.short})</span><span>Hatched: not defined (${fl.undef})</span></div><div class="row">${qb('Q20')}${qb('Q09')}${qb('Q21')}${qb('Q22')}</div></div>
+  <div class="mxw"><table class="mx">${head}${body}</table></div>
+ </div>${ed}`}
+function cellClick(b,p){if(UI.msel){const k=b+'|'+p;UI.sel.has(k)?UI.sel.delete(k):UI.sel.add(k)}else UI.cell=[b,p];render()}
+const curCell=()=>MX[UI.cell[0]][UI.cell[1]];
+const cellName=()=>`${HZ.find(b=>b.k===UI.cell[0]).l} × ${UI.cell[1]}`;
+function setCell(k,v){curCell()[k]=v;log('Product basket',`${cellName()}: label → "${v}"`);render()}
+function setSlot(i,k,v){const s=curCell().slots[i];s[k]=v;if(k==='c')s.pin='';log('Product basket',`${cellName()}: slot ${i+1} ${k==='c'?'category → '+CAT[v].n:k==='w'?'weight → '+v+'%':k==='n'?'funds → '+v:v?'pinned '+fname(v):'unpinned'}`);render()}
+function addSlot(){curCell().slots.push({c:'liq',w:0,n:1,pin:''});log('Product basket',`${cellName()}: slot added`);render()}
+function delSlot(i){curCell().slots.splice(i,1);log('Product basket',`${cellName()}: slot removed`);render()}
+function clearCell(){MX[UI.cell[0]][UI.cell[1]]=null;log('Product basket',`${cellName()}: cleared`);render()}
+function defineCell(){const s=$('#newstrat').value;MX[UI.cell[0]][UI.cell[1]]=mkCell(s);log('Product basket',`${cellName()}: defined as "${s}"`);render()}
+function copyCell(){const c=curCell();UI.sel.forEach(k=>{const[b,p]=k.split('|');MX[b][p]=JSON.parse(JSON.stringify(c))});log('Product basket',`Copied "${c.label}" to ${UI.sel.size} cells`);toast(`Copied to ${UI.sel.size} cells`);UI.sel.clear();render()}
+
+/* ---------- Fixed basket ---------- */
+function pFixed(){const b=BK.find(x=>x.id===UI.bk)||BK[0];const k=basketCalc(b);const stc={live:['Live','g'],draft:['Draft',''],retired:['Retired','r']};
+ const cols=[{t:'Basket',k:'n',h:x=>`<b>${esc(x.n)}</b>`},{t:'Theme (sheet)',k:'cat'},{t:'Suggested name (sheet)',k:'sugg'},{t:'Funds',v:x=>x.funds.length,n:1,h:x=>x.funds.length+''},
+  {t:'Riskometer',v:x=>basketCalc(x).risk,h:x=>RISKO[basketCalc(x).risk]},{t:'Status',k:'st',h:x=>`<span class="chip ${stc[x.st][1]}">${stc[x.st][0]}</span>`},
+  {t:'Checks',ns:1,h:x=>{const c=basketCalc(x);return c.bad.length?`<span class="chip r">${c.bad.length} not Satisfactory</span>`:c.tot!==100?'<span class="chip r">Weights ≠ 100</span>':'<span class="chip g">OK</span>'}}];
+ const allSat=FUNDS.filter(f=>RATE[f.id]?.st==='sat'&&!b.funds.some(x=>x[0]===f.id));
+ return ph('bag','Fixed Basket','Ready-made baskets clients can buy in one go (tab "Product Baskets")',`<button class="btn" onclick="newBasket()">${ic('plus',15)} New basket</button>`)+draftBar()+`
+ <div class="ban a">${ic('alert',16)}<span>The sheet lists these baskets under "Risk Profile: Aggressive" and gives no funds or weights. Funds below are placeholders from the category ranking. ${qb('Q24')} ${qb('Q25')}</span></div>
+ <div class="card">${dt('bk',cols,BK,{click:x=>`UI.bk='${x.id}';render()`,on:x=>x.id===b.id})}</div>
+ <div class="grid g-side">
+  <div class="card">
+   <div class="row sb"><h2>${esc(b.n)}</h2><select class="fc xs" onchange="setB('st',this.value)" aria-label="Status">${Object.entries(stc).map(([v,l])=>`<option value="${v}" ${b.st===v?'selected':''}>${l[0]}</option>`).join('')}</select></div>
+   <p class="lead">Theme from the sheet: ${esc(b.cat)}</p>
+   <div class="grid g2" style="gap:14px">
+    <div class="ff"><label class="lb" for="b-n">Name in app</label><input id="b-n" class="fc" value="${esc(b.n)}" onchange="setB('n',this.value)"></div>
+    <div class="ff"><label class="lb" for="b-s">Suggested name (sheet)</label><input id="b-s" class="fc" value="${esc(b.sugg)}" onchange="setB('sugg',this.value)"></div>
+   </div>
+   ${b.alts?`<div class="ff"><span class="lb">Alternative names (sheet)</span><div class="row" style="gap:6px">${b.alts.split(';').map(a=>`<button class="chip" style="border:0;cursor:pointer" onclick="setB('n','${esc(a.trim()).replace(/'/g,'&#39;')}')" title="Use this name">${esc(a.trim())}</button>`).join('')}</div></div>`:''}
+   <label class="lb">Funds and weights <span class="chip a">Placeholder</span></label>
+   <table class="st"><thead><tr><th>Fund</th><th>Rating</th><th style="width:100px">Weight %</th><th>Min SIP</th><th></th></tr></thead><tbody>
+    ${b.funds.map(([id,w],i)=>`<tr><td>${esc(F[id].n)}<div class="tiny mute">${CAT[F[id].c].n}</div></td><td>${stChip(id)}${RATE[id]?.st==='sat'?' <span class="tiny mute">#'+RATE[id].rank+'</span>':''}</td><td><input class="fc sm" type="number" value="${w}" onchange="setBW(${i},+this.value)" aria-label="Weight"></td><td class="n">${inr(F[id].minSip)}</td><td><button class="ib" onclick="delBF(${i})" aria-label="Remove">${ic('trash',13)}</button></td></tr>`).join('')}
+   </tbody></table>
+   <div class="row mt12"><select id="b-add" class="fc sm" style="width:auto;max-width:340px"><option value="">Add a Satisfactory fund…</option>${allSat.map(f=>`<option value="${f.id}">${esc(f.n)} · ${CAT[f.c].n}</option>`).join('')}</select><button class="btn o sm" onclick="addBF()">${ic('plus',13)} Add</button></div>
+   <div class="grid g3 mt16" style="gap:14px">
+    <div class="ff"><label class="lb" for="b-hz">Ideal horizon (years)</label><input id="b-hz" class="fc" type="number" value="${b.hz}" onchange="setB('hz',+this.value)"></div>
+    <div class="ff"><label class="lb" for="b-reb">Rebalance</label><select id="b-reb" class="fc" onchange="setB('reb',this.value)">${['Every quarter','Every 6 months','Rebalanced annually','Reviewed annually','No rebalancing'].map(o=>`<option ${b.reb===o?'selected':''}>${o}</option>`).join('')}</select></div>
+    <div class="ff"><label class="lb" for="b-show">Show to</label><select id="b-show" class="fc" onchange="setB('show',this.value)">${['App + web + RM','RM only','Hidden'].map(o=>`<option ${b.show===o?'selected':''}>${o}</option>`).join('')}</select></div>
+   </div>
+   <div class="ff"><label class="lb" for="b-why">Why this basket</label><textarea id="b-why" class="fc" onchange="setB('why',this.value)">${esc(b.why)}</textarea></div>
+   <div class="ff"><label class="lb" for="b-who">Who it's for</label><textarea id="b-who" class="fc" onchange="setB('who',this.value)">${esc(b.who)}</textarea></div>
+  </div>
+  <div>
+   <div class="card"><h2>Worked out by WMS</h2><p class="lead">Updates as funds, weights or ratings change.</p>
+    <div class="grid" style="gap:12px">
+     <div class="tile"><span class="k">Minimum per month</span><span class="v">${b.funds.length?inr(k.min):'—'}</span><span class="s">Each fund's share must meet its minimum SIP</span></div>
+     <div class="tile"><span class="k">Basket riskometer</span><span class="v" style="font-size:19px">${b.funds.length?RISKO[k.risk]:'—'}</span><span class="s">Highest of its funds</span></div>
+     <div class="tile"><span class="k">Shown to profiles</span><span class="v" style="font-size:19px">${k.prof.join(', ')||'None'}</span><span class="s">${SUIT==='warn'?'Others can buy with a confirmation':'Strict suitability'} ${qb('Q09')}</span></div>
+     <div class="tile"><span class="k">3Y return at these weights</span><span class="v">${k.r3==null?'—':pc(k.r3)}</span><span class="s">${k.r3==null?'A fund is younger than 3 years':'Sample backtest, rebalanced to weights'}</span></div>
+    </div>
+    ${k.tot!==100?`<div class="ban r mt16">${ic('alert',16)}<span>Weights add up to ${k.tot}%, not 100%.</span></div>`:''}
+    ${k.bad.length?`<div class="ban r mt16">${ic('alert',16)}<span>${k.bad.map(x=>esc(F[x[0]].n)).join(', ')} ${k.bad.length>1?'are':'is'} not Satisfactory. The basket is hidden from new investors until it is replaced.</span></div>`:''}
+   </div>
+  </div>
+ </div>`}
+function setB(k,v){const b=BK.find(x=>x.id===UI.bk);b[k]=v;log('Product basket',`${b.n}: ${k} updated`);render()}
+function setBW(i,v){const b=BK.find(x=>x.id===UI.bk);b.funds[i][1]=v;log('Product basket',`${b.n}: ${F[b.funds[i][0]].n} weight → ${v}%`);render()}
+function delBF(i){const b=BK.find(x=>x.id===UI.bk);const f=b.funds.splice(i,1)[0];log('Product basket',`${b.n}: removed ${F[f[0]].n}`);render()}
+function addBF(){const v=$('#b-add').value;if(!v)return;const b=BK.find(x=>x.id===UI.bk);b.funds.push([v,0]);log('Product basket',`${b.n}: added ${F[v].n}`);render()}
+function newBasket(){const id='b'+Date.now();BK.push({id,n:'New basket',alts:'',sugg:'',cat:'',st:'draft',funds:[],hz:5,reb:'Every 6 months',show:'App + web + RM',why:'',who:''});UI.bk=id;log('Product basket','New basket created');render()}
+
+/* ---------- Category settings ---------- */
+function pCat(){const rows=catsUsed().map(c=>{const C=CAT[c];const n=FUNDS.filter(f=>f.c===c).length;
+ return `<tr><td><b>${C.n}</b><div class="tiny mute">${n} sample funds · ${esc(C.bench)}</div></td><td>${C.cls}</td>
+ <td><input class="fc xs" style="width:70px" type="number" value="${C.hz??''}" placeholder="—" onchange="setCat('${c}','hz',this.value===''?null:+this.value)" aria-label="Ideal horizon"></td>
+ <td><input class="fc xs" style="width:70px" type="number" value="${C.ret??''}" placeholder="—" onchange="setCat('${c}','ret',this.value===''?null:+this.value)" aria-label="Assumed return"></td>
+ <td class="n small mute">${pc(C.r5)}</td>
+ <td><input class="fc xs" style="width:64px" type="number" value="${C.eq}" onchange="setCat('${c}','eq',+this.value)" aria-label="Look-through equity"></td>
+ <td><select class="fc xs" onchange="setCat('${c}','rk',+this.value)">${RISKO.map((r,i)=>`<option value="${i}" ${C.rk===i?'selected':''}>${r}</option>`).join('')}</select></td>
+ <td><select class="fc xs" onchange="setCatDef('${c}',this.value)"><option value="redeem" ${C.def==='redeem'?'selected':''}>Redeem</option><option value="nr" ${C.def==='nr'?'selected':''}>Not reviewed</option><option value="hold" ${C.def==='hold'?'selected':''}>Hold</option></select></td>
+ <td><select class="fc xs" onchange="setCat('${c}','pick',this.value)"><option value="amc" ${C.pick==='amc'?'selected':''}>AMC</option><option value="scheme" ${C.pick==='scheme'?'selected':''}>Scheme</option></select></td>
+ <td>${C.src==='sheet'?'<span class="chip g">Research sheet</span>':C.hz==null||C.ret==null?'<span class="chip a">Needs research input</span>':'<span class="chip b">Edited</span>'}</td></tr>`}).join('');
+ return ph('sliders','Category Settings','Settings per SEBI category that the other screens use (sheet tab 4, Section 7)')+draftBar()+`
+ <div class="card"><div class="row sb"><p class="lead" style="margin:0">Ideal horizon and assumed return were given only for Large, Mid and Multi Cap. ${qb('Q26')} Look-through equity and riskometer are prototype defaults; in the build they come from Accord each month.</p>${qb('Q12')}</div>
+ <div class="tw mt16"><table class="dt"><thead><tr><th>Category</th><th>Asset class</th><th>Ideal horizon (yrs)</th><th>Assumed return %</th><th>5Y category avg</th><th>Look-through equity %</th><th>Typical riskometer</th><th>Unlisted funds</th><th>Pick by</th><th>Source</th></tr></thead><tbody>${rows}</tbody></table></div></div>`}
+function setCat(c,k,v){CAT[c][k]=v;if(CAT[c].src==='sheet'&&(k==='hz'||k==='ret'))CAT[c].src='edited';log('Masters',`${CAT[c].n}: ${({hz:'ideal horizon',ret:'assumed return',eq:'look-through equity',rk:'riskometer',pick:'pick mode'})[k]} → ${k==='rk'?RISKO[v]:v??'blank'}`);render()}
+
+/* ---------- Horizon bands ---------- */
+function pHz(){const m=UI.hzTest,b=HZ.find(x=>m>=x.from&&(x.to==null||m<=x.to));
+ return ph('clock','Horizon Bands','Rows of the risk / horizon matrix, and how a goal\'s time frame maps to them')+draftBar()+`
+ <div class="grid g-side">
+  <div class="card"><h2>Bands</h2><p class="lead">The sheet uses whole years, 1 to 10. Under 1 year and above 10 years are added and empty. ${qb('Q21')}</p>
+   <table class="st"><thead><tr><th>Band</th><th>From (months)</th><th>To (months)</th><th>Cells defined</th></tr></thead><tbody>
+   ${HZ.map(x=>`<tr><td><b>${x.l}</b></td><td class="n">${x.from}</td><td class="n">${x.to??'no limit'}</td><td>${PROF.filter(p=>MX[x.k][p.c]).length?`<span class="chip g">${PROF.filter(p=>MX[x.k][p.c]).length} of 6</span>`:'<span class="chip a">None</span>'}</td></tr>`).join('')}
+   </tbody></table></div>
+  <div class="card"><h2>Try a goal ${qb('Q23')}</h2><p class="lead">Rule in use: completed years (round down).</p>
+   <label class="lb" for="hzt">Goal is this many months away</label><input id="hzt" class="fc" type="number" min="0" value="${m}" onchange="UI.hzTest=+this.value;render()">
+   <div class="result mt16"><div class="tiny mute">${Math.floor(m/12)} years ${m%12} months uses</div><div class="big" style="font-size:22px">${b?b.l:'—'}</div></div>
+   <p class="small ink2 mt12">Money not linked to a goal uses a default horizon set here (the app uses 7 years today).</p></div>
+ </div>`}
+
+/* ---------- Scheme 360 ---------- */
+function nav(f,n=37){const r=(f.r3??CAT[f.c].r3)/100,a=rnd(f.id+'p')*6,b=rnd(f.id+'q')*6,s=f.sd/100;return Array.from({length:n},(_,i)=>100*Math.pow(1+r,i/12)*(1+s*.55*Math.sin(Math.PI*i/(n-1))*(Math.sin(i/2.3+a)*.7+Math.sin(i/5.1+b)*.6)))}
+function chart(series,h=230){const W=760,H=h,pl=56,pr=14,pt=12,pb=28;const all=series.flatMap(s=>s.v);let mn=Math.min(...all),mx=Math.max(...all);const pad=(mx-mn)*.08||1;mn-=pad;mx+=pad;
+ const n=series[0].v.length,x=i=>pl+i*(W-pl-pr)/(n-1),y=v=>pt+(mx-v)*(H-pt-pb)/(mx-mn);const ticks=[0,1,2,3].map(i=>mn+(mx-mn)*i/3);
+ return `<svg class="chart" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Growth of ₹10,000">${ticks.map(t=>`<line x1="${pl}" x2="${W-pr}" y1="${y(t)}" y2="${y(t)}" stroke="#e5e9f1"/><text x="${pl-8}" y="${y(t)+4}" text-anchor="end">${inr(Math.round(t))}</text>`).join('')}
+ ${['Dec 2023','Dec 2024','Dec 2025','Dec 2026'].map((l,i)=>`<text x="${x(i*12)}" y="${H-8}" text-anchor="${i===0?'start':i===3?'end':'middle'}">${l}</text>`).join('')}
+ ${series.map(s=>`<polyline fill="none" stroke="${s.c}" stroke-width="2.2" stroke-linejoin="round" points="${s.v.map((v,i)=>x(i).toFixed(1)+','+y(v).toFixed(1)).join(' ')}"/><circle cx="${x(n-1)}" cy="${y(s.v[n-1])}" r="3.5" fill="${s.c}"/>`).join('')}</svg>`}
+const HOLD={lc:['HDFC Bank','ICICI Bank','Reliance Industries','Infosys','Bharti Airtel','Larsen & Toubro','ITC','TCS','Axis Bank','Kotak Mahindra Bank'],
+ mc:['Persistent Systems','Max Healthcare','Coforge','Dixon Technologies','Federal Bank','Indian Hotels','Cummins India','Lupin','Solar Industries','PB Fintech'],
+ sc:['Kaynes Technology','Karur Vysya Bank','Multi Commodity Exchange','Apar Industries','Brigade Enterprises','Navin Fluorine','Gabriel India','Radico Khaitan','Amber Enterprises','Cyient'],
+ hy:['HDFC Bank','ICICI Bank','Reliance Industries','Infosys','GOI 7.18% 2033','GOI 7.10% 2034','Bharti Airtel','NABARD bond 2028','Treasury bills','Cash & equivalents'],
+ arb:['Treasury bills','Reliance Industries (hedged)','HDFC Bank (hedged)','Money market funds','Axis Bank (hedged)','Commercial paper','Infosys (hedged)','Certificates of deposit','Cash & margin','ITC (hedged)'],
+ db:['Treasury bills 91 day','Commercial paper','Certificates of deposit','Treasury bills 182 day','Tri-party repo','Corporate bonds < 91 days','Cash','—','—','—']};
+const holdsOf=f=>HOLD[['lc','lm','mu','fx','fo','dyp','elss','idx','sec'].includes(f.c)?'lc':f.c==='mc'?'mc':f.c==='sc'?'sc':f.c==='arb'?'arb':['liq','gold'].includes(f.c)?'db':'hy'];
+const SECT=['Financials','IT','Consumer','Industrials','Healthcare','Energy','Materials','Others'];
+function p360(){const f=F[UI.f360]||FUNDS[0],C=CAT[f.c],t=UI.t360,u=usedIn(f.id),peers=FUNDS.filter(x=>x.c===f.c&&x.r3!=null).sort((a,b)=>b.r3-a.r3),rank=peers.findIndex(x=>x.id===f.id)+1,q=rank?Math.ceil(rank/peers.length*4):null;
+ const pick=`<select class="fc" style="width:auto;min-width:320px" onchange="UI.f360=this.value;render()" aria-label="Choose a fund">${catsUsed().map(c=>`<optgroup label="${CAT[c].n}">${FUNDS.filter(x=>x.c===c).map(x=>`<option value="${x.id}" ${x.id===f.id?'selected':''}>${esc(x.n)}</option>`).join('')}</optgroup>`).join('')}</select>`;
+ const tabs=[['ret','Returns'],['risk','Risk ratios'],['port','Portfolio'],['mgr','Manager & costs'],['ours','Our research']];
+ let body='';
+ if(t==='ret'){const bench=nav({id:f.id+'B',c:f.c,r3:C.r3-.6,sd:C.sd*.9});
+  body=`<div class="grid g-side"><div><div class="legend"><span><i style="background:#3b7ddd"></i>${esc(f.n)}</span><span><i style="background:#94a3b8"></i>${esc(C.bench)}</span></div>${chart([{v:bench.map(v=>v*100),c:'#94a3b8'},{v:nav(f).map(v=>v*100),c:'#3b7ddd'}])}</div>
+  <table class="st"><thead><tr><th>Period</th><th>Fund</th><th>Category avg</th><th>Quartile</th></tr></thead><tbody>
+  ${[['1 year',f.r1,C.r3*.7],['3 years',f.r3,C.r3],['5 years',f.r5,C.r5]].map(r=>`<tr><td>${r[0]}</td><td class="n"><b>${pc(r[1])}</b></td><td class="n">${pc(r[2])}</td><td>${r[1]==null?'—':`<span class="chip ${q<=2?'g':'a'}">Q${q}</span>`}</td></tr>`).join('')}
+  <tr><td>3Y rolling, % of periods beating benchmark</td><td class="n" colspan="3"><b>${f.beat==null?'—':f.beat+'%'}</b></td></tr></tbody></table></div>`}
+ if(t==='risk')body=`<div class="grid g4">${[['Standard deviation',pc(f.sd)],['Sharpe ratio',f.sharpe??'—'],['Beta',f.beta],['Alpha (vs category)',f.alpha==null?'—':f.alpha+'%'],['Max drawdown',pc(f.dd)],['Sortino ratio',f.sharpe==null?'—':(f.sharpe*1.4).toFixed(2)],['Upside capture',Math.round(90+rnd(f.id+'u')*25)+'%'],['Downside capture',Math.round(70+rnd(f.id+'v')*30)+'%']].map(x=>`<div class="tile"><span class="k">${x[0]}</span><span class="v">${x[1]}</span></div>`).join('')}</div>`;
+ if(t==='port'){const H=holdsOf(f);let w=9+rnd(f.id+'w')*3;
+  body=`<div class="grid g2"><div><h3>Top holdings <span class="chip a">Sample</span></h3><table class="st mt8">${H.filter(x=>x!=='—').map((h,i)=>{const v=Math.max(1.2,w-i*(.55+rnd(f.id+i)*.4));return `<tr><td>${esc(h)}</td><td class="n">${v.toFixed(1)}%</td></tr>`}).join('')}</table></div>
+  <div><h3>Sectors <span class="chip a">Sample</span></h3><div class="mt8">${SECT.map((s,i)=>{const v=Math.round((i===0?24:4)+rnd(f.id+s)*14);return `<div class="barrow"><span>${s}</span><span class="b"><i style="width:${Math.min(100,v*2.5)}%"></i></span><span class="num">${v}%</span></div>`}).join('')}</div>
+  <div class="grid g3 mt16">${[['Equity (look-through)',C.eq+'%'],['Stocks held',Math.round(30+rnd(f.id+'s')*60)],['Turnover',Math.round(15+rnd(f.id+'t')*80)+'%']].map(x=>`<div class="tile"><span class="k">${x[0]}</span><span class="v" style="font-size:19px">${x[1]}</span></div>`).join('')}</div></div></div>`}
+ if(t==='mgr')body=`<div class="grid g2"><table class="st"><tr><td class="mute">Fund manager</td><td><b>${f.mgr}</b> <span class="chip a">Sample</span></td></tr><tr><td class="mute">Tenure on this fund</td><td>${f.ten} years</td></tr><tr><td class="mute">Benchmark</td><td>${esc(C.bench)}</td></tr><tr><td class="mute">Launched</td><td>${f.y}</td></tr><tr><td class="mute">Accord code (Direct · Growth)</td><td>${f.code}</td></tr></table>
+  <table class="st"><tr><td class="mute">TER Direct</td><td class="n">${f.ter}%</td></tr><tr><td class="mute">TER Regular</td><td class="n">${f.terR}%</td></tr><tr><td class="mute">Exit load</td><td>${esc(f.exitLoad)}</td></tr><tr><td class="mute">Minimum SIP</td><td class="n">${inr(f.minSip)}</td></tr><tr><td class="mute">Minimum lumpsum</td><td class="n">${inr(f.minSip>=1000?5000:1000)}</td></tr></table></div>`;
+ if(t==='ours'){const a=action(f.id);body=`<div class="grid g3"><div class="card tight" style="margin:0"><h3>Rating</h3><div class="mt8">${stChip(f.id)} ${RATE[f.id]?.st==='sat'?`<span class="chip">Rank ${RATE[f.id].rank} in ${C.n}</span>`:''}</div><div class="small ink2 mt8">Client action: <span class="chip ${a[1]}">${esc(a[0])}</span></div><div class="small mute mt8">Since: ${esc(RATE[f.id]?.since||'Category default')}</div>
+   <div class="row mt12">${['sat','watch','hold','redeem'].filter(s=>s!==st(f.id)).map(s=>`<button class="btn o sm" onclick="${s==='watch'?`askWatch('${f.id}')`:`rateAs('${f.id}','${s}')`}">${STL[s][0]}</button>`).join('')}</div></div>
+   <div class="card tight" style="margin:0"><h3>Where we use it</h3><div class="small ink2 mt8"><b>${u.cells.length}</b> matrix cells${u.cells.length?': '+u.cells.slice(0,6).join(', ')+(u.cells.length>6?' …':''):''}</div><div class="small ink2 mt8">Baskets: ${u.bks.join(', ')||'none'}</div><div class="small ink2 mt8">Switch target for: ${u.tg.join(', ')||'none'}</div></div>
+   <div class="card tight" style="margin:0"><h3>Our clients <span class="chip a">Sample</span></h3><div class="small ink2 mt8"><b>${fmt(f.cl)}</b> clients · ${cr(f.cAum)}</div><div class="small ink2 mt8">${Math.round(f.cl*.3)} active SIPs</div><div class="small mute mt8">Analyst notes and AMC meeting log will sit here.</div></div></div>`}
+ return ph('search','Scheme 360','Everything about one fund, from Accord data and our own research',`<button class="btn o" onclick="if(!UI.cmp.includes('${f.id}')){UI.cmp=[...UI.cmp.slice(0,4),'${f.id}']}go('t-compare')">${ic('cols',15)} Add to compare</button>`)+`
+ <div class="card"><div class="row sb"><div class="row">${pick}</div><div class="row">${stChip(f.id)}<span class="chip">${C.n}</span><span class="chip" style="background:${RISKC[f.rk]}1f;color:${RISKC[f.rk]}">${RISKO[f.rk]}</span></div></div>
+  <h2 class="mt16" style="font-size:20px">${esc(f.n)}</h2><div class="small mute">${AMC[f.a]} Mutual Fund · Benchmark ${esc(C.bench)} · Since ${f.y}${f.age<3?` · <span class="chip a">Under 3 years old</span>`:''}</div>
+  <div class="grid mt16" style="grid-template-columns:repeat(6,minmax(0,1fr));gap:12px">${[['AUM',cr(f.aum)],['TER (Direct)',f.ter+'%'],['3Y CAGR',pc(f.r3)],['vs category',f.r3==null?'—':(f.r3-C.r3>=0?'+':'')+(f.r3-C.r3).toFixed(1)+'%'],['Sharpe',f.sharpe??'—'],['Max drawdown',pc(f.dd)]].map(x=>`<div class="tile"><span class="k">${x[0]}</span><span class="v" style="font-size:19px">${x[1]}</span></div>`).join('')}</div>
+ </div>
+ <div class="card"><div class="tabs">${tabs.map(x=>`<button class="${t===x[0]?'on':''}" onclick="UI.t360='${x[0]}';render()">${x[1]}</button>`).join('')}</div>${body}<div class="tiny mute mt16">All figures are generated sample data. In the build they come from Accord. ${qb('Q30')}</div></div>`}
+
+/* ---------- Compare ---------- */
+const CC=['#3b7ddd','#16a34a','#d97706','#9333ea','#e11d48'];
+function overlap(a,b){if(a===b)return null;const A=F[a],B=F[b];const eqA=CAT[A.c].eq,eqB=CAT[B.c].eq,r=rnd([a,b].sort().join());
+ if(!eqA||!eqB)return Math.round(r*4);if(A.c===B.c)return Math.round(30+r*22);if(CAT[A.c].cls==='Equity'&&CAT[B.c].cls==='Equity')return Math.round(12+r*20);return Math.round(6+r*14)}
+function pCompare(){const L=UI.cmp.filter(id=>F[id]);
+ const rows=[['Our rating',f=>stChip(f.id),null],['Category',f=>CAT[f.c].n,null],['1Y return',f=>pc(f.r1),f=>f.r1],['3Y CAGR',f=>pc(f.r3),f=>f.r3],['5Y CAGR',f=>pc(f.r5),f=>f.r5],['3Y rolling, beat benchmark',f=>f.beat==null?'—':f.beat+'%',f=>f.beat],
+  ['Sharpe',f=>f.sharpe??'—',f=>f.sharpe],['Std deviation',f=>pc(f.sd),f=>-f.sd],['Max drawdown',f=>pc(f.dd),f=>f.dd],['TER (Direct)',f=>f.ter+'%',f=>-f.ter],['AUM',f=>cr(f.aum),null],['Manager tenure',f=>f.ten+' y',f=>f.ten],['Min SIP',f=>inr(f.minSip),null],['Launched',f=>f.y,null]];
+ const best=(fn)=>{if(!fn)return null;const v=L.map(id=>fn(F[id])).filter(x=>x!=null);return v.length>1?Math.max(...v):null};
+ const sel=i=>`<select class="fc sm" onchange="setCmp(${i},this.value)" aria-label="Fund ${i+1}"><option value="">— Add fund —</option>${catsUsed().map(c=>`<optgroup label="${CAT[c].n}">${FUNDS.filter(x=>x.c===c).map(x=>`<option value="${x.id}" ${UI.cmp[i]===x.id?'selected':''}>${esc(x.n)}</option>`).join('')}</optgroup>`).join('')}</select>`;
+ return ph('cols','Compare Schemes','Up to 5 funds side by side',`<select class="fc" style="width:auto" onchange="loadCmp(this.value);this.value=''" aria-label="Load a set"><option value="">Load a set…</option>${catsUsed().map(c=>`<option value="${c}">${CAT[c].n}: Satisfactory + Under watch</option>`).join('')}${BK.map(b=>`<option value="bk:${b.id}">Basket: ${esc(b.n)}</option>`).join('')}</select>`)+`
+ <div class="card"><div class="grid" style="grid-template-columns:repeat(5,minmax(0,1fr));gap:10px">${[0,1,2,3,4].map(i=>`<div><div class="tiny" style="color:${CC[i]};font-weight:600;margin-bottom:4px">● Fund ${i+1}</div>${sel(i)}</div>`).join('')}</div></div>
+ ${L.length<2?'<div class="card"><p class="lead" style="margin:0">Pick at least two funds.</p></div>':`
+ <div class="card"><h2>Growth of ₹10,000 over 3 years</h2><div class="legend mt8">${UI.cmp.map((id,i)=>F[id]?`<span><i style="background:${CC[i]}"></i>${esc(F[id].n)}</span>`:'').join('')}</div>${chart(UI.cmp.map((id,i)=>F[id]?{v:nav(F[id]).map(v=>v*100),c:CC[i]}:null).filter(Boolean))}</div>
+ <div class="grid g-side">
+  <div class="card"><h2>Side by side</h2><p class="lead">Best value in each row is highlighted. Returns for funds younger than the period show "—".</p><div class="tw"><table class="dt"><thead><tr><th></th>${L.map(id=>`<th style="white-space:normal;min-width:120px;color:${CC[UI.cmp.indexOf(id)]}">${esc(F[id].n)}</th>`).join('')}</tr></thead><tbody>
+  ${rows.map(([l,h,fn])=>{const b=best(fn);return `<tr><td class="mute">${l}</td>${L.map(id=>{const v=fn?fn(F[id]):null;return `<td class="n" style="${b!=null&&v===b?'background:#ecfdf3;font-weight:600':''}">${h(F[id])}</td>`}).join('')}</tr>`}).join('')}</tbody></table></div></div>
+  <div class="card"><h2>Portfolio overlap</h2><p class="lead">Share of holdings in common (sample).</p><table class="st"><thead><tr><th></th>${L.map((id,i)=>`<th style="color:${CC[UI.cmp.indexOf(id)]}">${UI.cmp.indexOf(id)+1}</th>`).join('')}</tr></thead><tbody>${L.map(a=>`<tr><td style="color:${CC[UI.cmp.indexOf(a)]};font-weight:600">${UI.cmp.indexOf(a)+1}</td>${L.map(b=>{const o=overlap(a,b);return `<td class="n" style="${o!=null&&o>=40?'background:#fef3c7':''}">${o==null?'—':o+'%'}</td>`}).join('')}</tr>`).join('')}</tbody></table>
+  <div class="tiny mute mt12">Above 40% is highlighted: holding both adds little diversification.</div></div>
+ </div>`}`}
+function setCmp(i,v){UI.cmp[i]=v;UI.cmp=UI.cmp.slice(0,5);render()}
+function loadCmp(v){if(v.startsWith('bk:')){const b=BK.find(x=>x.id===v.slice(3));UI.cmp=b.funds.map(x=>x[0]).slice(0,5)}else{UI.cmp=[...satList(v),...FUNDS.filter(f=>f.c===v&&RATE[f.id]?.st==='watch')].map(f=>f.id).slice(0,5)}render()}
+
+/* ---------- Drafts & approvals ---------- */
+function pDrafts(){const ids=[...new Set(CH.flatMap(c=>c.f))].filter(id=>F[id]);const cl=ids.reduce((a,id)=>a+F[id].cl,0),aum=ids.reduce((a,id)=>a+F[id].cAum,0);
+ const R=FUNDS.filter(f=>st(f.id)==='redeem'),sw=R.filter(f=>target(f.id).id);const head=UI.role==='head';
+ const cols=[{t:'When',k:'t'},{t:'By',k:'by'},{t:'Area',k:'mod'},{t:'Change',k:'txt'},{t:'Funds',v:c=>c.f.length,n:1}];
+ const act=WF==='draft'?(head?`<span class="small mute">Switch to Research Analyst to send for approval</span>`:`<button class="btn" ${CH.length?'':'disabled'} onclick="sendApproval()">${ic('send',15)} Send for approval</button>`)
+  :(head?`<button class="btn o" onclick="sendBack()">Send back</button><button class="btn g" onclick="publish()">${ic('check',15)} Approve & publish v${VNUM}</button>`:`<span class="chip a">Waiting for Head of Research</span>`);
+ return ph('edit','Drafts & Approvals','Every change waits here until the Head of Research approves it',act)+`
+ <div class="ban b">${ic('info',16)}<span>You are viewing as <b>${head?'Head of Research (checker)':'Research Analyst (maker)'}</b>. Switch role from the blue button at the top right. ${qb('Q27')}</span></div>
+ <div class="grid g4" style="margin-bottom:20px">
+  <div class="tile"><span class="k">Changes in draft v${VNUM}</span><span class="v">${CH.length}</span><span class="s">${WF==='review'?'With Head of Research':'Being edited'}</span></div>
+  <div class="tile"><span class="k">Clients holding a changed fund</span><span class="v">${fmt(cl)}</span><span class="s">${ids.length} funds affected</span></div>
+  <div class="tile"><span class="k">Client AUM in Redeem after publish</span><span class="v">${cr(R.reduce((a,f)=>a+f.cAum,0))}</span><span class="s">${R.length} funds</span></div>
+  <div class="tile"><span class="k">Switch suggestions after publish</span><span class="v">${fmt(sw.reduce((a,f)=>a+f.cl,0))}</span><span class="s">${cr(sw.reduce((a,f)=>a+f.cAum,0))} · exit load and tax shown per client</span></div>
+ </div>
+ <div class="card"><h2>Changes in this draft</h2><p class="lead">Newest first. Every edit in the prototype adds a row.</p>${dt('chg',cols,CH,{n:10})}</div>`}
+function sendApproval(){WF='review';toast('Sent to Head of Research');render()}
+function sendBack(){WF='draft';toast('Sent back to the analyst');render()}
+function publish(){VER.unshift({v:'v'+VNUM,d:now(),by:'Head of Research',n:CH.length,ch:[...CH]});VNUM++;CH=[];WF='draft';toast(`Published ${VER[0].v}. The app now reads this version.`);render()}
+
+/* ---------- Version history ---------- */
+function pHistory(){return ph('clock','Version History','Published versions. Every recommendation shown to a client records the version it came from.')+`
+ <div class="card">${VER.length?`<table class="dt"><thead><tr><th>Version</th><th>Published</th><th>Approved by</th><th>Changes</th><th></th></tr></thead><tbody>${VER.map((v,i)=>`<tr><td><b>${v.v}</b> ${i===0?'<span class="chip g">Live</span>':''}</td><td>${v.d}</td><td>${v.by}</td><td class="small">${v.n} changes<div class="tiny mute">${esc(v.ch.slice(0,2).map(c=>c.txt).join(' · '))}${v.ch.length>2?' …':''}</div></td><td>${i===0?'':`<button class="btn o sm" onclick="toast('Rollback: creates a new draft with ${v.v} contents')">Roll back to ${v.v}</button>`}</td></tr>`).join('')}</tbody></table>`
+ :`<div class="empty" style="padding:30px 10px;text-align:center">${ic('clock',28)}<div class="mt8"><b>Nothing published yet.</b></div><div class="small mute">Draft v${VNUM} holds the data imported from the research sheet. Send it for approval from Drafts & Approvals, then approve it as Head of Research.</div><button class="btn mt16" onclick="go('pa-drafts')">Open Drafts & Approvals</button></div>`}</div>`}
+
+/* ---------- Open questions ---------- */
+function pQuestions(){const mods=[...new Set(QS.map(q=>q.mod))];const L=QS.filter(q=>(UI.qMod==='all'||q.mod===UI.qMod)&&(UI.qSev==='all'||q.sev===UI.qSev));
+ const sevL={high:['High','r'],med:['Medium','a'],low:['Low','']};const pg=k=>PAGES[k]?`<button class="btn o sm" onclick="go('${k}')">${PAGES[k].t}</button>`:'';
+ const cards=L.map(q=>`<article class="qcard ${UI.focusQ===q.id?'focus':''}" id="q-${q.id}"><div class="stripe ${q.sev}"></div><div>
+  <div class="row sb"><div class="row"><b class="mono">${q.id}</b><span class="chip ${sevL[q.sev][1]}">${sevL[q.sev][0]}</span><span class="chip">${q.mod}</span><span class="chip b">Open</span></div><span class="small mute">Owner: ${q.own}</span></div>
+  <h3>${esc(q.t)}</h3>
+  <dl><dt>What we found</dt><dd>${esc(q.found)}</dd><dt>Why it matters</dt><dd>${esc(q.why)}</dd>
+  <dt>Options</dt><dd><ul>${q.opts.map(o=>`<li>${esc(o)}</li>`).join('')}</ul></dd>
+  <dt>Prototype assumes now</dt><dd class="as">${esc(q.as)}</dd>
+  ${q.links.length?`<dt>See it on</dt><dd><div class="row">${q.links.map(pg).join('')}</div></dd>`:''}</dl></div></article>`).join('');
+ return ph('help','Open Questions','Logical doubts and gaps found in the research sheet. Each answer will be applied to the prototype.',`<a class="btn o" href="WMS_Research_Dashboard_plan.html">${ic('file',15)} Planning document</a>`)+`
+ <div class="grid g4" style="margin-bottom:20px">
+  <div class="tile"><span class="k">Open</span><span class="v">${QS.length}</span><span class="s">None answered yet</span></div>
+  <div class="tile"><span class="k">High priority</span><span class="v">${QS.filter(q=>q.sev==='high').length}</span><span class="s">Can lead to wrong or unsuitable advice</span></div>
+  <div class="tile"><span class="k">For research</span><span class="v">${QS.filter(q=>q.own.includes('Research')).length}</span><span class="s">${QS.filter(q=>q.own.includes('Compliance')).length} also need compliance</span></div>
+  <div class="tile"><span class="k">For product / tech</span><span class="v">${QS.filter(q=>/Product|Tech/.test(q.own)).length}</span><span class="s">Channels, plans, Accord fields</span></div>
+ </div>
+ <div class="card tight"><div class="row sb"><div class="row"><span class="lb" style="margin:0">Area</span>${['all',...mods].map(m=>`<button class="chip ${UI.qMod===m?'b':''}" style="border:0;cursor:pointer" onclick="UI.qMod='${m}';UI.focusQ=null;render()">${m==='all'?'All':m} · ${m==='all'?QS.length:QS.filter(q=>q.mod===m).length}</button>`).join('')}</div>
+  <div class="row"><span class="lb" style="margin:0">Priority</span>${['all','high','med','low'].map(s=>`<button class="chip ${UI.qSev===s?'b':''}" style="border:0;cursor:pointer" onclick="UI.qSev='${s}';UI.focusQ=null;render()">${s==='all'?'All':sevL[s][0]}</button>`).join('')}</div></div></div>
+ ${cards||'<div class="card"><p class="lead" style="margin:0">No questions match these filters.</p></div>'}`}
+
+render();
+</script>
+</body>
+</html>
