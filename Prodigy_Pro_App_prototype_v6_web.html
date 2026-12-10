@@ -971,6 +971,8 @@ button.card:hover,.goalc:hover,.basket:hover,.vid:hover,.gart:hover,.wl-t:hover,
 @media (min-width:1280px){.app[data-n="explore"] .dsc2{grid-template-columns:repeat(6,1fr)}}
 @media (min-width:1100px){.app[data-n="funds"] #flist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:40px}
  .app[data-n="funds"] #flist>.empty{grid-column:1/-1}}
+.kyc-due{background:var(--amber-soft);box-shadow:none}
+@media (min-width:900px){.kyc-due{margin-bottom:16px}.kyc-due .btn.block{width:auto;padding:0 28px}}
 .twin-btn{display:flex;width:100%;margin-top:12px;gap:8px}
 .twin-fab{display:none!important;position:fixed;top:16px;right:16px;z-index:5;display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 18px;border-radius:999px;background:var(--brand);color:#fff;font-weight:600;font-size:14px;box-shadow:var(--brand-glow)}
 .twin-fab:hover{background:var(--brand-d)}
@@ -1567,7 +1569,7 @@ SCR.splash=()=>({sbar:'white',cls:'splash',html:`<div class="body" style="displa
  <img class="lg" src="${LOGO_FULL}" alt="Prodigy Pro">
  <div class="trust"><div class="lbl">Registered with and connected to</div><div class="wm"><span>AMFI</span><span>BSE StAR MF</span><span>NSE NMF II</span></div>
  <div style="margin-top:22px;font-size:13px;color:#3A3D48;font-weight:500">BFC Capital Private Limited</div><div style="font-size:12px;color:#6C7080">SEBI RIA: INA000021669</div></div></div>`,
- after:()=>setTimeout(()=>{if(cur().n==='splash')go('walk',{},{replace:true,fade:true})},2600)});
+ after:()=>setTimeout(()=>{if(cur().n==='splash')go(S.client==='existing'?'login':'walk',{},{replace:true,fade:true})},2600)});
 
 /* ---------- Interactive USP walkthrough: AI first, then advice, then family ---------- */
 function countUp(el,to,f=v=>fmt(v),ms=900){if(!el)return;const from=+(el.dataset.v||0);el.dataset.v=to;const t0=performance.now();
@@ -1617,7 +1619,7 @@ SCR.otp=()=>({sbar:'surface',html:`${hdr('')}<div class="body pad" style="backgr
  <div class="mt24">${otpBoxes(4)}</div><p class="t-s mute mt16" style="text-align:center" id="rs">Resend code in 0:30</p>
  <button class="btn block mt16" id="vOtp" disabled>Verify OTP</button><p class="t-xs mute mt12" style="text-align:center">Prototype: any 4 digits work.</p></div>`,
  after:el=>{let s=30;const t=setInterval(()=>{if(!document.body.contains(el)){clearInterval(t);return}s--;$('#rs',el).innerHTML=s>0?`Resend code in 0:${String(s).padStart(2,'0')}`:`<a href="#" onclick="toast('New code sent');return false">Resend code</a>`;if(s<=0)clearInterval(t)},1000);
- wireOtp(el,v=>{$('#vOtp',el).disabled=v.length<4});$('#vOtp',el).onclick=async e=>{e.target.textContent='Verifying…';e.target.disabled=true;await sleep(800);S.consent?go('onboard',{},{reset:true}):consentSheet()}}});
+ wireOtp(el,v=>{$('#vOtp',el).disabled=v.length<4});$('#vOtp',el).onclick=async e=>{e.target.textContent='Verifying…';e.target.disabled=true;await sleep(800);S.client==='existing'?enterDash():S.consent?go('onboard',{},{reset:true}):consentSheet()}}});
 
 /* ============ chat engine ============ */
 let chatRun=0;
@@ -1769,8 +1771,8 @@ SCR.ekyc=p=>{const s=p.s||0;const steps=['Aadhaar','Selfie','Signature'];
  if(s===0){b=`<div class="t-l">Verify with Aadhaar</div><p class="mute mt8">We’ll fetch your Aadhaar from DigiLocker, the Government of India’s document wallet. You’ll log in with your Aadhaar OTP.</p><div class="card mt16 row"><div class="li" style="padding:0;border:0"><div class="ic">${ic('doc')}</div><div class="grow"><b>DigiLocker</b><div class="t-s mute" id="dlS">Aadhaar, name, photo and address</div></div></div></div>`;f=`<button class="btn block" id="ek">Continue with DigiLocker</button>`}
  if(s===1){b=`<div class="t-l" style="text-align:center">Take a quick selfie</div><p class="mute mt8" style="text-align:center">Keep your face inside the circle and blink once. We match it with your Aadhaar photo.</p><div class="cam">${ic('user')}</div><p class="t-s mute" style="text-align:center" id="lv">Camera preview appears here in the app</p>`;f=`<button class="btn block" id="ek">Capture selfie</button>`}
  if(s===2){b=`<div class="t-l">Sign on the screen</div><p class="mute mt8">Use your finger to sign, as you would on paper.</p><canvas class="sig mt12" id="sig"></canvas><button class="btn ghost sm mt8" onclick="const c=$('#sig');c.getContext('2d').clearRect(0,0,c.width,c.height)">Clear</button>`;f=`<button class="btn block" id="ek">Submit KYC</button>`}
- if(s===3){b=`<div style="text-align:center;padding-top:30px"><div class="check">${ic('check')}</div><div class="t-l mt20">KYC submitted</div><p class="mute mt8">We’ve sent your KYC to the KRA. Validation usually takes up to 2 working days. You can set up your account and place orders in the meantime.</p></div>`;f=`<button class="btn block" onclick="S.kyc=true;go('ucc',{step:0},{reset:true})">Set up investment account</button>`}
- return{sbar:'surface',html:`${bannerHTML()}${hdr('Complete KYC',{right:'<span class="t-xs mute" style="padding-right:6px">Secured by HyperVerge</span>'})}${s<3?bar:''}<div class="body pad" style="background:var(--surface)">${b}</div><div class="foot">${f}</div>`,
+ if(s===3){b=`<div style="text-align:center;padding-top:30px"><div class="check">${ic('check')}</div><div class="t-l mt20">KYC submitted</div><p class="mute mt8">We’ve sent your KYC to the KRA. Validation usually takes up to 2 working days. ${p.re?'Your investments and SIPs carry on as usual.':'You can set up your account and place orders in the meantime.'}</p></div>`;f=p.re?`<button class="btn block" onclick="reKycDone()">Back to Home</button>`:`<button class="btn block" onclick="S.kyc=true;go('ucc',{step:0},{reset:true})">Set up investment account</button>`}
+ return{sbar:'surface',html:`${p.re?'':bannerHTML()}${hdr('Complete KYC',{right:'<span class="t-xs mute" style="padding-right:6px">Secured by HyperVerge</span>'})}${s<3?bar:''}<div class="body pad" style="background:var(--surface)">${b}</div><div class="foot">${f}</div>`,
  after:el=>{updBanner();const k=$('#ek',el);
   if(s===2){const c=$('#sig',el),x=c.getContext('2d');c.width=c.offsetWidth;c.height=150;x.lineWidth=2.4;x.lineCap='round';x.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue('--ink');let dn=false;const pt=e=>{const r=c.getBoundingClientRect(),t=e.touches?e.touches[0]:e;return[t.clientX-r.left,t.clientY-r.top]};
    const st=e=>{dn=true;x.beginPath();x.moveTo(...pt(e))},mv=e=>{if(!dn)return;e.preventDefault();x.lineTo(...pt(e));x.stroke()},en=()=>dn=false;
@@ -1779,7 +1781,7 @@ SCR.ekyc=p=>{const s=p.s||0;const steps=['Aadhaar','Selfie','Signature'];
    if(s===0){k.textContent='Connecting to DigiLocker…';await sleep(1200);$('#dlS',el).innerHTML='<span class="up">Aadhaar XXXX XXXX 4821 verified. Address fetched.</span>';await sleep(800)}
    if(s===1){k.textContent='Checking liveness…';await sleep(1300);$('#lv',el).innerHTML='<span class="up">Liveness passed. Face matches Aadhaar photo (98%).</span>';await sleep(800)}
    if(s===2){k.textContent='Submitting…';await sleep(900)}
-   go('ekyc',{s:s+1},{replace:true})}}}};
+   go('ekyc',{...p,s:s+1},{replace:true})}}}};
 
 /* ============ UCC (investor account) ============ */
 const UST=['Personal details','Contact verification','FATCA & income','Address','Bank account','Nominee'];
@@ -1955,7 +1957,7 @@ SCR.actions=()=>{const on=ACTS.filter(x=>x.on),tx=actTax(on),sep=actTax(on.filte
   ${sep-tx.tax>=1?`<div class="t-xs up mt8">Booking the loss saves about ${inr(Math.round(sep-tx.tax))} of tax on the other sales.</div>`:''}
   <p class="t-xs mute mt8" style="margin-bottom:0">A switch counts as a sale for tax. Tax isn’t deducted from your money; you pay it when you file your return. <button class="br" onclick="taxInfo()">How MF tax works</button></p></div>
  <div class="card soft mt12 row sb"><span class="t-s ink2">Projected health score</span><b class="t-m num">${64+on.reduce((s,x)=>s+x.pts,0)}<span class="t-s mute"> / 100</span></b></div></div>
- <div class="foot"><button class="btn block" ${on.length?'':'disabled'} onclick="otpSheet('Confirm changes','Enter the 6-digit OTP sent to ${mobF()} to place ${on.length} orders on BSE StAR MF.','Confirm and place orders',()=>go('done',{t:'Changes submitted',d:'Switches and redemptions will be processed at today’s NAV if placed before 3 PM. Your new SIPs start next month. We’ll notify you as each order completes.',ids:${on.length}}))">Confirm ${on.length} changes</button></div>`}};
+ <div class="foot"><button class="btn block" ${on.length?'':'disabled'} onclick="if(kycHold()){kycBlock();return}otpSheet('Confirm changes','Enter the 6-digit OTP sent to ${mobF()} to place ${on.length} orders on BSE StAR MF.','Confirm and place orders',()=>go('done',{t:'Changes submitted',d:'Switches and redemptions will be processed at today’s NAV if placed before 3 PM. Your new SIPs start next month. We’ll notify you as each order completes.',ids:${on.length}}))">Confirm ${on.length} changes</button></div>`}};
 
 /* ============ home ============ */
 const GT={edu:['grad','Education'],house:['house','House'],car:['car','Car'],ret:['umbrella','Retirement'],trip:['plane','Travel'],wed:['ring','Wedding'],em:['shield','Emergency'],other:['target','Something else']};
@@ -2416,18 +2418,37 @@ async function reply(C,q){const T=totals();
  await C.bot('I can help you review your portfolio, check your investor profile, find funds, track or create goals, explore baskets, or start a SIP. Try one of the suggestions below.')}
 
 /* ============ prototype map ============ */
-const MAP=[['From v5',[['Portfolio health (simpler)','analysis',{j:'existing'}],['Portfolio (compact)','portfolio',{j:'existing'}],['Risk appetite','risk',{j:'existing'}],['Update profile (chat)','retake'],['Smart Withdraw in More','more',{j:'existing'}],['Calculators (14)','calc'],['Retirement goal → planner','calc1',{k:'ret',gid:'g2',j:'existing'}],['Goal → education planner','goal',{id:'g1',j:'existing'}],['Redeem → Smart Withdraw','holding',{id:'nsc',j:'existing'}],['Fund: returns calculator','fund',{id:'pfc'}],['Home: family switcher values','home',{j:'existing'}]]],
- ['From v4 (RIA feedback)',[['Investor profile: 7 factors','retake'],['Portfolio review: scheme review, tax','analysis',{j:'existing'}],['Plan asks the time frame','analysis',{j:'new'}],['Smart Withdraw','withdraw',{j:'existing'}],['Holding: tax if you redeem','holding',{id:'aelss',j:'existing'}],['Review changes, with tax','actions',{j:'existing'}],['Goal mix by tenure','goal',{id:'g3',j:'existing'}],['Recommended: asks time frame','recommended'],['Risk appetite','risk',{j:'existing'}]]],
- ['Onboarding',[['Splash','splash'],['Walkthrough','walk'],['Login','login'],['Verify OTP','otp'],['Prodigy AI onboarding','onboard'],['Account Aggregator consent','aa',{fi:'DEPOSIT',next:'analysing'}],['Analysing data','analysing'],['KYC check','kyc'],['eKYC (HyperVerge)','ekyc'],['Investment account form','ucc',{step:0}],['Authorise account','uccauth'],['Account ready','ready']]],
- ['Analysis',[['Plan or portfolio health','analysis',{first:1}],['Health: detailed analysis','healthx',{j:'existing'}],['Plan: how we built it','planx',{j:'new'}],['Act on recommendations','actions']]],
- ['Main app',[['Home','home'],['Explore','explore'],['All funds: category, filter, sort','funds'],['Fund details','fund',{id:'pfc'}],['Compare funds','compare'],['Invest (SIP / one-time)','invest'],['Portfolio','portfolio'],['Holding detail','holding',{id:'nlc'}],['Goals','goals'],['SIPs & top-up','sips'],['Risk appetite','risk'],['Product baskets','baskets'],['Basket detail','basket',{id:'aw'}],['Prodigy AI assistant','assistant']]],
- ['More',[['More','more'],['Profile and settings','profile'],['Data and consents','consents'],['Linked assets','assets'],['Emergency fund','emergency'],['Loan against MF','loan'],['NFOs','nfo'],['SIF','sif'],['Calculators','calc'],['Update investor profile','retake'],['Referral','refer'],['AIF & PMS','aif'],['AIF & PMS: callback requested','aif',{req:1}]]]];
-function jump(n,p){closeSheet();if(p&&p.j&&S.journey!==p.j){S.journey=p.j;S.linked={DEPOSIT:p.j==='new',MUTUAL_FUNDS:p.j==='existing'};seedGoals();buildMap()}if(n==='invest'&&!INV){startInvest([['pfc',5000],['nlc',3000]],'sip');return}if(['ucc','uccauth','profile'].includes(n))uccInit();if(['ucc','kyc','ekyc','uccauth'].includes(n)&&!aaT&&S.aaProg<100)startAA();
+const MAP=[['1 · New client sign-up',[['Splash','splash'],['Walkthrough','walk'],['Login','login'],['Verify OTP','otp'],['Prodigy AI onboarding','onboard'],['Account Aggregator consent','aa',{fi:'DEPOSIT',next:'analysing'}],['Analysing your data','analysing'],['KYC check','kyc'],['eKYC (HyperVerge)','ekyc'],['Investment account form','ucc',{step:0}],['Authorise account','uccauth'],['Account ready','ready']]],
+ ['2 · Existing client login',[['Login → straight to Home','login',{c:'existing'}]]],
+ ['3 · Plan and health',[['Plan or portfolio health','analysis',{first:1}],['Detailed analysis','healthx',{j:'existing'}],['How we built the plan','planx',{j:'new'}],['Review changes','actions',{j:'existing'}]]],
+ ['4 · Home',[['Home','home'],['Prodigy AI assistant','assistant']]],
+ ['5 · Explore and invest',[['Explore','explore'],['All funds','funds'],['Fund details','fund',{id:'pfc'}],['Compare funds','compare'],['Recommended funds','recommended'],['Product baskets','baskets'],['Basket detail','basket',{id:'aw'}],['Invest (SIP / one-time)','invest']]],
+ ['6 · Portfolio',[['Portfolio','portfolio'],['Holding detail','holding',{id:'nlc'}],['SIPs and top-ups','sips'],['Smart Withdraw','withdraw',{j:'existing'}],['Risk appetite','risk']]],
+ ['7 · Goals and calculators',[['Goals','goals'],['Goal detail','goal',{id:'g1'}],['Calculators','calc'],['Retirement planner','calc1',{k:'ret',gid:'g2',j:'existing'}]]],
+ ['8 · More',[['More','more'],['Profile and settings','profile'],['Data and consents','consents'],['Linked assets','assets'],['Update investor profile','retake'],['Emergency fund','emergency'],['Loan against MF','loan'],['NFOs','nfo'],['SIF','sif'],['AIF & PMS','aif'],['Referral','refer']]]];
+/* existing client whose KYC isn't valid: prompt on Home; re-KYC returns here, no account set-up */
+const KYCST={pending:['Your KYC is pending','The KRA hasn’t validated your KYC yet. Finish the missing steps to keep investing.'],
+ rejected:['Your KYC was rejected','The KRA couldn’t verify your documents. Redo your KYC with Aadhaar to keep investing.'],
+ reverify:['Your KYC needs re-verification','Your KYC is on hold until you re-verify your details with Aadhaar. It takes about 3 minutes.']};
+const kycCard=()=>{if(S.client!=='existing'||S.kyc)return '';const k=KYCST[S.kycSt]||KYCST.reverify;
+ return `<div class="card mt8 kyc-due" role="alert"><div class="row top gap12"><span class="pill-ic" style="background:var(--surface);color:var(--amber)">${ic('alert')}</span><div class="grow"><b>${k[0]}</b><p class="t-s ink2 mt4" style="margin:0">${k[1]}</p></div></div><button class="btn sm block mt12" onclick="go('ekyc',{s:0,re:1})">Complete KYC</button></div>`};
+/* while re-KYC is due, no new orders: cart, plan, fund page and Review changes all stop here */
+const kycHold=()=>S.client==='existing'&&!S.kyc;
+function kycBlock(){const k=KYCST[S.kycSt]||KYCST.reverify;closeSheet();sheet('Complete your KYC to invest',`<p class="t-s ink2" style="margin-top:0">${k[0]}. You can’t place new orders until it’s done. Your existing investments and SIPs aren’t affected.</p><button class="btn block mt12" onclick="closeSheet();go('ekyc',{s:0,re:1})">Complete KYC</button><button class="btn ghost block sm mt8" onclick="closeSheet()">Not now</button>`)}
+const _startInvestK=startInvest;startInvest=function(...a){if(kycHold()){kycBlock();return}return _startInvestK.apply(this,a)};
+const _placeOrderK=placeOrder;placeOrder=function(...a){if(kycHold()){kycBlock();return}return _placeOrderK.apply(this,a)};
+function reKycDone(){S.kyc=true;buildMap();go('home',{},{reset:true});toast('KYC submitted. We’ll let you know once the KRA validates it.')}
+/* existing client: already has an account, KYC and consent, so login lands on Home with their portfolio */
+function setClient(c){S.client=c;if(c==='existing'){S.journey='existing';S.linked={DEPOSIT:false,MUTUAL_FUNDS:true};seedGoals();S.consent=S.consent||{tc:'v1.0',mk:true,at:'12 Mar 2024'}}}
+function enterDash(){setClient('existing');go('home',{},{reset:true});toast('Welcome back, '+S.name)}
+function jump(n,p){closeSheet();if(p&&p.c){setClient(p.c);delete p.c;buildMap()}if(p&&p.j&&S.journey!==p.j){S.journey=p.j;S.linked={DEPOSIT:p.j==='new',MUTUAL_FUNDS:p.j==='existing'};seedGoals();buildMap()}if(n==='invest'&&!INV){startInvest([['pfc',5000],['nlc',3000]],'sip');return}if(['ucc','uccauth','profile'].includes(n))uccInit();if(['ucc','kyc','ekyc','uccauth'].includes(n)&&!aaT&&S.aaProg<100)startAA();
  const tabs=['home','explore','portfolio','more'];go(n,p||{},{reset:true})}
 function mapHTML(){return `<h3>Prodigy Pro prototype · v6 web</h3><div class="t-xs mute">All fund data is illustrative</div>
  <button class="btn sm soft twin-btn" onclick="openTwin()">${ic(TWIN.ic)}${TWIN.label}</button>
- <div class="grp">Scenario</div><div class="tg"><span class="t-s">Investor type</span><div class="seg" style="width:150px">${['new','existing'].map(j=>`<button class="${S.journey===j?'on':''}" style="height:28px;font-size:12px" onclick="S.journey='${j}';S.linked={DEPOSIT:${j==='new'},MUTUAL_FUNDS:${j==='existing'}};seedGoals();buildMap();render('',true)">${j==='new'?'New':'Existing'}</button>`).join('')}</div></div>
- <div class="tg"><span class="t-s">KYC compliant</span><div class="seg" style="width:150px">${[true,false].map(k=>`<button class="${S.kyc===k?'on':''}" style="height:28px;font-size:12px" onclick="S.kyc=${k};buildMap();if(['kyc'].includes(cur().n))render('',true)">${k?'Yes':'No'}</button>`).join('')}</div></div>
+ <div class="grp">Scenario</div><div class="tg"><span class="t-s">Client</span><div class="seg" style="width:150px">${['new','existing'].map(c=>`<button class="${(S.client||'new')===c?'on':''}" style="height:28px;font-size:12px" onclick="setClient('${c}');buildMap();render('',true)">${c==='new'?'New':'Existing'}</button>`).join('')}</div></div>
+ ${S.client==='existing'?'':`<div class="tg"><span class="t-s">Investor type</span><div class="seg" style="width:150px">${['new','existing'].map(j=>`<button class="${S.journey===j?'on':''}" style="height:28px;font-size:12px" onclick="S.journey='${j}';S.linked={DEPOSIT:${j==='new'},MUTUAL_FUNDS:${j==='existing'}};seedGoals();buildMap();render('',true)">${j==='new'?'New':'Existing'}</button>`).join('')}</div></div>`}
+ <div class="tg"><span class="t-s">KYC compliant</span><div class="seg" style="width:150px">${[true,false].map(k=>`<button class="${S.kyc===k?'on':''}" style="height:28px;font-size:12px" onclick="S.kyc=${k};buildMap();render('',true)">${k?'Yes':'No'}</button>`).join('')}</div></div>
+ ${S.client==='existing'&&!S.kyc?`<div class="tg"><span class="t-s">KYC status</span><select class="inp" style="width:150px;height:30px;font-size:12px;padding:0 8px" onchange="S.kycSt=this.value;render('',true)">${Object.keys(KYCST).map(k=>`<option value="${k}" ${(S.kycSt||'reverify')===k?'selected':''}>${{pending:'Pending',rejected:'Rejected',reverify:'Re-verify'}[k]}</option>`).join('')}</select></div>`:''}
  <div class="tg"><span class="t-s">Theme</span><div class="seg" style="width:150px">${['light','dark'].map(t=>`<button class="${S.theme===t?'on':''}" style="height:28px;font-size:12px" onclick="setTheme('${t}');buildMap();render('',true)">${t==='light'?'Light':'Dark'}</button>`).join('')}</div></div>
  ${MAP.map(g=>`<div class="grp">${g[0]}</div>${g[1].map(x=>`<button class="lk" data-n="${x[1]}" onclick='jump("${x[1]}",${JSON.stringify(x[2]||{})})'>${x[0]}</button>`).join('')}`).join('')}`}
 function buildMap(){$('#map').innerHTML=mapHTML();markMap()}
@@ -2667,7 +2688,7 @@ SCR.home=()=>{const T=totals(),isNew=T.n===0,al=ALERTS();
    <button class="grow" style="text-align:left;min-width:0" onclick="familySheet()"><div class="t-xs mute row" style="gap:2px">${esc(S.family)}<span style="display:inline-flex">${ic('chevd')}</span></div><div class="hello">Hi, ${esc(S.name)}</div></button>
    <button class="ib hh-b" onclick="go('assistant')" aria-label="Ask Prodigy AI"><img src="${LOGO_MARK}" alt="" style="width:22px;height:22px"></button><button class="ib hh-b bellb" onclick="S.unread=0;$('.bellb b')?.remove();notifSheet()" aria-label="Notifications">${ic('bell')}${S.unread?`<b>${S.unread}</b>`:''}</button></header><div class="body">
  <div class="pad" style="padding-bottom:0">
-  ${isNew?`<div class="mt8 heroCard"><div class="t-s mute">Your portfolio</div><div class="t-xl num mt4" style="font-size:40px">₹0</div><p class="ink2 t-s mt8" style="max-width:300px">₹15,000 a month could grow to <b style="color:#fff">${inrS(fv(10000,10,10.2).v+fv(5000,10,6.8,0,100000).v)}</b> in 10 years.</p>
+  ${kycCard()}${isNew?`<div class="mt8 heroCard"><div class="t-s mute">Your portfolio</div><div class="t-xl num mt4" style="font-size:40px">₹0</div><p class="ink2 t-s mt8" style="max-width:300px">₹15,000 a month could grow to <b style="color:#fff">${inrS(fv(10000,10,10.2).v+fv(5000,10,6.8,0,100000).v)}</b> in 10 years.</p>
    <div class="row mt16" style="gap:10px"><button class="btn sm" onclick="go('analysis')">See my plan</button><button class="btn sm soft" onclick="tab('explore')">Explore funds</button></div></div>`
   :`<div class="mt8 heroCard"><div class="row sb"><span class="t-s mute">Current value${S.pending.length?', incl. orders in progress':''}</span><button class="ib" style="width:34px;height:34px" onclick="S.hide=!S.hide;rerender()" aria-label="Hide values">${ic(S.hide?'eyeoff':'eye')}</button></div>
    <button class="hv" onclick="tab('portfolio')" aria-label="Open portfolio"><div class="t-xl num" style="font-size:40px"${cuA(T.cur)}>${money(T.cur)}</div>
@@ -3424,11 +3445,11 @@ const TWIN={href:'Prodigy_Pro_App_prototype_v6.html',label:'Open mobile version'
 IC.monitor='<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>';
 /* ============ mobile ⇄ web switch: opens the same screen, scenario and theme in the other design ============ */
 function twinURL(){const c=cur()||{n:'home',p:{}};let n=c.n,p=c.p||{};if(['review','done'].includes(n)){n='invest';p={}}
- const q=new URLSearchParams({s:n,p:JSON.stringify(p),j:S.journey,k:S.kyc?'1':'0',th:S.theme});return TWIN.href+'#'+q.toString()}
+ const q=new URLSearchParams({s:n,p:JSON.stringify(p),j:S.journey,c:S.client||'new',k:S.kyc?'1':'0',th:S.theme});return TWIN.href+'#'+q.toString()}
 function openTwin(){location.href=twinURL()}
 function bootFromHash(){const h=location.hash.slice(1);if(!h)return false;let q;try{q=new URLSearchParams(h)}catch(e){return false}
  const n=q.get('s');if(!n||!SCR[n])return false;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
- const th=q.get('th');if(th==='light'||th==='dark')setTheme(th);if(q.get('k'))S.kyc=q.get('k')==='1';
+ if(q.get('c')==='existing')setClient('existing');const th=q.get('th');if(th==='light'||th==='dark')setTheme(th);if(q.get('k'))S.kyc=q.get('k')==='1';
  const j=q.get('j');if(j&&j!==S.journey&&['new','existing'].includes(j)){S.journey=j;S.linked={DEPOSIT:j==='new',MUTUAL_FUNDS:j==='existing'};seedGoals()}
  let p={};try{p=JSON.parse(q.get('p')||'{}')}catch(e){}
  try{jump(n,p)}catch(e){console.warn('Could not open '+n+' here, showing home',e);ST=[];go('home',{},{reset:true})}
@@ -3445,7 +3466,7 @@ function bootFromHash(){const h=location.hash.slice(1);if(!h)return false;let q;
    ranked below its peers' top 10. These replace the earlier
    SCR.explore, SCR.funds, SCR.fund and SCR.compare and popFunds(), and
    adjust SCR.walk, SCR.login and SCR.otp. The screen map's
-   "As built (v6.2)" group opens each edge case.
+   edge cases open from a link, e.g. #s=fund&p={"id":"pfc","sim":"offline"}.
    Behaviour notes for each screen: docs/Revamp/README.md (change log).
    ===================================================================== */
 
@@ -3785,17 +3806,8 @@ SCR.otp=()=>({sbar:'surface',html:`${hdr('',{right:'<button class="btn ghost sm"
   const start=()=>{left=W[sent];draw();clearInterval(tm);tm=setInterval(()=>{if(!el.isConnected){clearInterval(tm);return}left--;draw();if(left<=0)clearInterval(tm)},1000)};start();
   wireOtp(el,v=>{code=v;$('#vOtp',el).disabled=v.length<4;$('#oerr',el).textContent=''});
   $('#vOtp',el).onclick=async e=>{const b=e.target;b.textContent='Verifying…';b.disabled=true;await sleep(800);
-   if(code==='0000'){b.textContent='Verify OTP';b.disabled=false;$('#oerr',el).textContent='Incorrect OTP. Please try again.';return}S.consent?go('onboard',{},{reset:true}):consentSheet()}}});
+   if(code==='0000'){b.textContent='Verify OTP';b.disabled=false;$('#oerr',el).textContent='Incorrect OTP. Please try again.';return}S.client==='existing'?enterDash():S.consent?go('onboard',{},{reset:true}):consentSheet()}}});
 
-/* ---------- screen map: the edge cases, as built ---------- */
-MAP.unshift(['As built (v6.2)',[
- ['Walkthrough (with AMFI ARN)','walk'],['Login: code couldn’t be sent','login',{fail:1}],['OTP: resend and refused code','otp'],
- ['Explore','explore'],['Search results','explore',{sq:'hdfc'}],['Search: no funds match','explore',{sq:'zzfund'}],['Search: couldn’t search','explore',{sq:'axis',sim:'sfail'}],
- ['All funds (equity by default)','funds'],['Discover preset: Debt funds','funds',{pre:'debt'}],['All funds: no funds match','funds',{h:['tata'],r:0}],['All funds: nothing to show','funds',{sim:'empty'}],['All funds: couldn’t load','funds',{sim:'offline'}],
- ['Fund details','fund',{id:'pfc'}],['Fund: failed to load (offline)','fund',{id:'pfc',sim:'offline'}],['Fund: failed to load (server)','fund',{id:'pfc',sim:'server'}],['Fund: under 2 years old','fund',{id:'kmu',sim:'young'}],['Fund: NAV chart failed','fund',{id:'pfc',sim:'navfail'}],['Fund: no NAV history yet','fund',{id:'pfc',sim:'navnone'}],
- ['Returns: ranked past the top 10','fund',{id:'alc',t:'ret'}],['Returns: not available','fund',{id:'pfc',t:'ret',sim:'ret-na'}],['Holdings: debt fund','fund',{id:'icb',t:'hold'}],['Holdings: short positions','fund',{id:'earb',t:'hold'}],['Holdings: couldn’t load','fund',{id:'pfc',t:'hold',sim:'hold-fail'}],['About tab','fund',{id:'nlc',t:'info'}],['About: not available','fund',{id:'nlc',t:'info',sim:'info-na'}],
- ['Compare: pick two funds','compare'],['Compare: from Peers (A picked)','compare',{a:'pfc'}],['Compare: two funds','compare',{a:'pfc',b:'hfc'}],['Compare: couldn’t compare','compare',{a:'pfc',b:'hfc',sim:'fail'}]]]);
-const _mapHTML62=mapHTML;mapHTML=function(){return _mapHTML62().replace('Prodigy Pro prototype · v6<','Prodigy Pro prototype · v6.2<')};
 
 /* =====================================================================
    v5 WEB layer. Screens, data, flows and logic above are the v5 mobile
