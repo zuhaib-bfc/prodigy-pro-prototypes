@@ -972,6 +972,30 @@ button.card:hover,.goalc:hover,.basket:hover,.vid:hover,.gart:hover,.wl-t:hover,
 @media (min-width:1100px){.app[data-n="funds"] #flist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:40px}
  .app[data-n="funds"] #flist>.empty{grid-column:1/-1}}
 .kyc-due{background:var(--amber-soft);box-shadow:none}
+.lks{text-align:center;padding:0 2px 4px}
+.lk-sheet{position:relative}
+.lk-sheet .sh{position:absolute;top:0;right:0;padding:12px 12px 0;z-index:1}
+.lk-sheet .sh h3{display:none}
+.lk-sheet .sbody{padding-top:18px}
+.lk-art{display:block;width:200px;height:132px;margin:0 auto;overflow:visible}
+.lk-scan{opacity:0}
+.lks.scan .lk-scan{opacity:.9;animation:lkscan 1.1s ease-in-out infinite alternate}
+@keyframes lkscan{from{transform:translateY(0)}to{transform:translateY(46px)}}
+.lks.scan .lk-g{animation:lkpulse 1s ease-in-out infinite}
+@keyframes lkpulse{50%{opacity:.45}}
+.lk-badge{transform-box:fill-box;transform-origin:center;transform:scale(.3);opacity:0;transition:transform .35s cubic-bezier(.2,.9,.25,1.4),opacity .2s}
+.lks.ok .lk-badge{transform:none;opacity:1}
+.lk-t{font-size:22px;font-weight:600;letter-spacing:-.02em;line-height:1.25;margin-top:14px}
+.lk-t .hl{color:var(--brand-fg);background:linear-gradient(transparent 62%,var(--brand-soft) 62%);padding:0 2px;white-space:nowrap}
+.lk-d{color:var(--ink-2);font-size:14.5px;margin:8px auto 0;max-width:300px}
+.lk-d b{color:var(--ink)}
+.lk-pts{display:grid;gap:8px;margin-top:16px;text-align:left}
+.lk-pts>div{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:14px;background:var(--surface-2);font-size:13.5px;color:var(--ink-2)}
+.lk-pts svg{width:18px;height:18px;flex:none;color:var(--brand-fg)}
+.lk-pts b{color:var(--ink)}
+.lk-st{margin:18px 0 6px;font-size:15px;font-weight:600;color:var(--ink);min-height:22px}
+.lk-st svg{width:16px;height:16px;display:inline-block;vertical-align:-3px}
+@media (prefers-reduced-motion:reduce){.lks.scan .lk-scan,.lks.scan .lk-g{animation:none}}
 @media (min-width:900px){.kyc-due{margin-bottom:16px}.kyc-due .btn.block{width:auto;padding:0 28px}}
 .twin-btn{display:flex;width:100%;margin-top:12px;gap:8px}
 .twin-fab{display:none!important;position:fixed;top:16px;right:16px;z-index:5;display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 18px;border-radius:999px;background:var(--brand);color:#fff;font-weight:600;font-size:14px;box-shadow:var(--brand-glow)}
@@ -1504,7 +1528,7 @@ const EXIST=[
 const S={name:'Aarav',full:'Aarav Mehta',mobile:'9876543210',pan:'ABCPM1234K',dob:'1994-06-14',journey:'new',kyc:true,
  riskAns:[],score:21,profile:'Growth seeker',family:'The Mehta Family',
  members:[{n:'Aarav Mehta',rel:'Self',t:'Individual',on:true},{n:'Priya Mehta',rel:'Spouse',t:'Individual'},{n:'Kabir Mehta',rel:'Son',t:'Minor · guardian Aarav'}],
- hide:false,remind:true,bio:true,notif:true,theme:'light',onboarded:true,aaProg:0,aaDone:false,
+ hide:false,remind:true,bio:false,notif:true,theme:'light',onboarded:true,aaProg:0,aaDone:false,
  cart:[],orders:[],sips:[],goals:[],pending:[],
  linked:{DEPOSIT:true,MUTUAL_FUNDS:false},email:'aarav.mehta@gmail.com',ucc:'PP26104829'};
 const PROFILES=[['Safety first',[20,70,10]],['Steady grower',[40,50,10]],['Balanced grower',[55,35,10]],['Growth seeker',[70,20,10]],['Bold grower',[80,10,10]]];
@@ -1569,7 +1593,7 @@ SCR.splash=()=>({sbar:'white',cls:'splash',html:`<div class="body" style="displa
  <img class="lg" src="${LOGO_FULL}" alt="Prodigy Pro">
  <div class="trust"><div class="lbl">Registered with and connected to</div><div class="wm"><span>AMFI</span><span>BSE StAR MF</span><span>NSE NMF II</span></div>
  <div style="margin-top:22px;font-size:13px;color:#3A3D48;font-weight:500">BFC Capital Private Limited</div><div style="font-size:12px;color:#6C7080">SEBI RIA: INA000021669</div></div></div>`,
- after:()=>setTimeout(()=>{if(cur().n==='splash')go(S.client==='existing'?'login':'walk',{},{replace:true,fade:true})},2600)});
+ after:()=>setTimeout(()=>{if(cur().n==='splash')go(S.client==='existing'?(S.bio?'unlock':'login'):'walk',{},{replace:true,fade:true})},2600)});
 
 /* ---------- Interactive USP walkthrough: AI first, then advice, then family ---------- */
 function countUp(el,to,f=v=>fmt(v),ms=900){if(!el)return;const from=+(el.dataset.v||0);el.dataset.v=to;const t0=performance.now();
@@ -1829,7 +1853,7 @@ SCR.uccauth=()=>({sbar:'surface',html:`${bannerHTML()}${hdr('Authorise')}<div cl
  <div class="card mt16"><div class="kv"><span>Investor</span><span>${esc(S.full)}</span></div><div class="kv"><span>Holding</span><span>Single, resident individual</span></div><div class="kv"><span>Bank</span><span>${S.u.bank?'SBI ••9012':'HDFC Bank ••4521'}</span></div><div class="kv"><span>Nominee</span><span>${S.u.nom==='add'?esc(S.u.nn)+', 100%':'Opted out'}</span></div></div>
  <div class="mt24">${otpBoxes(6)}</div><p class="t-xs mute mt12" style="text-align:center">Prototype: any 6 digits work.</p></div>
  <div class="foot"><button class="btn block" id="ua" disabled>Authorise and create account</button></div>`,
- after:el=>{updBanner();wireOtp(el,v=>$('#ua',el).disabled=v.length<6);$('#ua',el).onclick=async e=>{e.target.disabled=true;e.target.textContent='Creating your account…';await sleep(1500);S.onboarded=true;go('ready',{},{reset:true,fade:true})}}});
+ after:el=>{updBanner();wireOtp(el,v=>$('#ua',el).disabled=v.length<6);$('#ua',el).onclick=async e=>{e.target.disabled=true;e.target.textContent='Creating your account…';await sleep(1500);S.onboarded=true;go('ready',{},{reset:true,fade:true});if(!S.bio)setTimeout(()=>cur().n==='ready'&&lockSheet(()=>toast('App lock is on')),500)}}});
 SCR.ready=()=>({sbar:'surface',html:`<div class="body pad" style="background:var(--surface);display:flex;flex-direction:column;justify-content:center">
  <div class="check">${ic('check')}</div><div class="t-l mt20" style="text-align:center">You’re ready to invest, ${esc(S.name)}</div><p class="mute mt8" style="text-align:center">Your investment profile has been created.</p>
  <div class="card mt20">${[['Investment account (UCC)',S.ucc],['KYC',S.kyc?'Verified':'Submitted'],['Bank account','Verified'],['Nominee',S.u&&S.u.nom==='out'?'Opted out':'Added'],['SIP mandate','Set up with your first SIP']].map(r=>`<div class="kv"><span>${r[0]}</span><span>${r[1]}</span></div>`).join('')}</div>
@@ -2298,7 +2322,7 @@ SCR.profile=()=>{uccInit();const tg=(l,s,k)=>`<div class="li"><div class="grow">
  <h2 class="sec">Personal details <button onclick="toast('Changes to KYC details are verified with the KRA')">Edit</button></h2><div class="card">${[['PAN',S.pan.slice(0,5)+'••••'+S.pan[9]],['Date of birth',new Date(S.dob).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})],['KYC','Verified, CVL KRA'],['Investment account (UCC)',S.ucc],['Tax status','Resident individual'],['Address',S.u.city+', '+S.u.state],['Nominee',S.u.nom==='add'?esc(S.u.nn):'Opted out']].map(r=>`<div class="kv"><span>${r[0]}</span><span>${r[1]}</span></div>`).join('')}</div>
  <h2 class="sec">Bank accounts and mandates</h2><div class="card" style="padding:4px 16px"><div class="li"><div class="ic">${ic('bank')}</div><div class="grow"><b class="t-s">HDFC Bank ••4521</b><div class="t-xs mute">Primary. eNACH mandate, limit ₹1,00,000</div></div><span class="tag g">Active</span></div><div class="li"><div class="ic">${ic('bank')}</div><div class="grow"><b class="t-s">SBI ••9012</b><div class="t-xs mute">Verified. No mandate</div></div><button class="btn xs soft" onclick="toast('Opens mandate setup')">Add mandate</button></div><button class="li" onclick="toast('Add up to 5 bank accounts')"><div class="ic">${ic('plus')}</div><b class="t-s grow">Add bank account</b></button></div>
  <h2 class="sec">Reports and data</h2><div class="card" style="padding:4px 16px"><button class="li" onclick="reportsSheet()"><div class="ic">${ic('doc')}</div><div class="grow"><b class="t-s">Statements and tax reports</b><div class="t-xs mute">Capital gains, CAS, account statement</div></div><span class="chev">${ic('chev')}</span></button><button class="li" onclick="go('consents')"><div class="ic">${ic('lock')}</div><div class="grow"><b class="t-s">Data and consents</b><div class="t-xs mute">Account Aggregator consents you’ve given</div></div><span class="chev">${ic('chev')}</span></button></div>
- <h2 class="sec">App settings</h2><div class="card" style="padding:4px 16px">${tg('Hide portfolio values','Mask amounts across the app','hide')}${tg('SIP reminders','A day before each debit','remind')}${tg('Notifications','Order updates and insights','notif')}${tg('Biometric login','Fingerprint or face unlock','bio')}
+ <h2 class="sec">App settings</h2><div class="card" style="padding:4px 16px">${tg('Hide portfolio values','Mask amounts across the app','hide')}${tg('SIP reminders','A day before each debit','remind')}${tg('Notifications','Order updates and insights','notif')}<div class="li"><div class="grow"><b class="t-s">App lock</b><div class="t-xs mute">${lk().n}${S.dev==='old'?': PIN, pattern or password':''}</div></div><button class="tgl ${S.bio?'on':''}" onclick="lockToggle()" aria-label="App lock" aria-pressed="${!!S.bio}"></button></div>
   <div class="li" style="display:block"><b class="t-s">Theme</b><div class="seg mt8">${[['light','Light'],['dark','Dark'],['system','System']].map(t=>`<button class="${S.theme===t[0]?'on':''}" onclick="setTheme('${t[0]}');rerender()">${t[1]}</button>`).join('')}</div></div></div>
  <button class="btn line block mt20" onclick="go('login',{},{reset:true})">${ic('logout')}Log out</button><div style="height:12px"></div></div>`}};
 SCR.consents=()=>({sbar:'surface',html:`${hdr('Data and consents')}<div class="body pad">
@@ -2418,8 +2442,8 @@ async function reply(C,q){const T=totals();
  await C.bot('I can help you review your portfolio, check your investor profile, find funds, track or create goals, explore baskets, or start a SIP. Try one of the suggestions below.')}
 
 /* ============ prototype map ============ */
-const MAP=[['1 · New client sign-up',[['Splash','splash'],['Walkthrough','walk'],['Login','login'],['Verify OTP','otp'],['Prodigy AI onboarding','onboard'],['Account Aggregator consent','aa',{fi:'DEPOSIT',next:'analysing'}],['Analysing your data','analysing'],['KYC check','kyc'],['eKYC (HyperVerge)','ekyc'],['Investment account form','ucc',{step:0}],['Authorise account','uccauth'],['Account ready','ready']]],
- ['2 · Existing client login',[['Login → straight to Home','login',{c:'existing'}]]],
+const MAP=[['1 · New client sign-up',[['Splash','splash'],['Walkthrough','walk'],['Login','login'],['Verify OTP','otp'],['Prodigy AI onboarding','onboard'],['Account Aggregator consent','aa',{fi:'DEPOSIT',next:'analysing'}],['Analysing your data','analysing'],['KYC check','kyc'],['eKYC (HyperVerge)','ekyc'],['Investment account form','ucc',{step:0}],['Authorise account','uccauth'],['App lock (biometric)','ready',{lk:1}],['Account ready','ready']]],
+ ['2 · Existing client login',[['Login → straight to Home','login',{c:'existing'}],['App lock (biometric)','home',{c:'existing',lk:1}],['Reopen app: unlock','unlock',{c:'existing'}]]],
  ['3 · Plan and health',[['Plan or portfolio health','analysis',{first:1}],['Detailed analysis','healthx',{j:'existing'}],['How we built the plan','planx',{j:'new'}],['Review changes','actions',{j:'existing'}]]],
  ['4 · Home',[['Home','home'],['Prodigy AI assistant','assistant']]],
  ['5 · Explore and invest',[['Explore','explore'],['All funds','funds'],['Fund details','fund',{id:'pfc'}],['Compare funds','compare'],['Recommended funds','recommended'],['Product baskets','baskets'],['Basket detail','basket',{id:'aw'}],['Invest (SIP / one-time)','invest']]],
@@ -2443,17 +2467,50 @@ const _instantSheetK=instantSheet;instantSheet=function(...a){if(kycHold()){kycB
 const KYC_TX=['Confirm withdrawal','Confirm redemption','Confirm switch','Apply to NFO','Confirm your order','Confirm changes'];
 const _otpSheetK=otpSheet;otpSheet=function(t,...a){if(kycHold()&&KYC_TX.includes(t)){kycBlock();return}return _otpSheetK.call(this,t,...a)};
 function reKycDone(){S.kyc=true;buildMap();go('home',{},{reset:true});toast('KYC submitted. We’ll let you know once the KRA validates it.')}
+/* ============ app lock: Face ID (iOS), fingerprint (Android), or the phone's PIN / pattern / password on older devices ============ */
+S.dev=S.dev||(/iPhone|iPad|iPod/.test(navigator.userAgent)?'ios':'android');
+IC.faceid='<path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M9 9v1M15 9v1M12 9v4h-1M9 15.5c1.7 1.3 4.3 1.3 6 0"/>';
+IC.pin='<circle cx="6" cy="6" r="1.4"/><circle cx="12" cy="6" r="1.4"/><circle cx="18" cy="6" r="1.4"/><circle cx="6" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18" cy="12" r="1.4"/><circle cx="6" cy="18" r="1.4"/><circle cx="12" cy="18" r="1.4"/><circle cx="18" cy="18" r="1.4"/>';
+const LK={ios:{ic:'faceid',n:'Face ID',hl:'Face ID',d:'a glance',b:'Enable Face ID',p:'Look at your phone',pv:'Your face data never leaves your phone'},
+ android:{ic:'finger',n:'Fingerprint',hl:'fingerprint',d:'a touch',b:'Enable fingerprint',p:'Touch the fingerprint sensor',pv:'Your fingerprint never leaves your phone'},
+ old:{ic:'pin',n:'Screen lock',hl:'screen lock',d:'your phone’s PIN, pattern or password',b:'Use my screen lock',p:'Enter your phone’s PIN, pattern or password',pv:'We never see or store your PIN'}};
+const lk=()=>LK[S.dev]||LK.android;
+/* phone with the unlock method on screen and a shield badge */
+const lockArt=L=>`<svg class="lk-art" viewBox="0 0 200 132" aria-hidden="true"><circle cx="100" cy="66" r="62" fill="var(--brand-soft)"/><circle cx="34" cy="30" r="4" fill="var(--brand-fg)" opacity=".25"/><circle cx="170" cy="44" r="3" fill="var(--green)" opacity=".5"/><circle cx="160" cy="112" r="5" fill="var(--brand-fg)" opacity=".15"/>
+ <rect x="68" y="10" width="64" height="112" rx="14" fill="var(--surface)" stroke="var(--brand-fg)" stroke-width="2.5"/><rect x="90" y="17" width="20" height="5" rx="2.5" fill="var(--brand-fg)" opacity=".25"/>
+ <g class="lk-g" transform="translate(76 42) scale(2)" fill="none" stroke="var(--brand-fg)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${(c=>c[0]==='<'?c:`<path d="${c}"/>`)(IC[L.ic]||'')}</g><rect class="lk-scan" x="76" y="40" width="48" height="2" rx="1" fill="var(--green)"/>
+ <g class="lk-badge"><circle cx="134" cy="104" r="17" fill="var(--green)" stroke="var(--surface)" stroke-width="4"/><path d="M134 95l7 3v5c0 4-3 7-7 8-4-1-7-4-7-8v-5z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M131 103l2 2 4-4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g></svg>`;
+/* one bottom sheet: pitch, then the phone's own prompt runs inside it */
+function lockSheet(done){const L=lk();sheet('App lock',`<div class="lks">${lockArt(L)}
+  <div class="lk-t">Secure your app with <span class="hl">${L.hl}</span></div><p class="lk-d">Use ${L.d} to open the app. Orders are still confirmed with an OTP.</p>
+  <div class="lk-pts"><div>${ic('lock')}<span><b>Unlock the app</b> each time you reopen it</span></div><div>${ic('shield')}<span><b>Private</b>: ${L.pv.charAt(0).toLowerCase()+L.pv.slice(1)}</span></div></div>
+  <p class="lk-st" id="lkS" role="status" hidden></p>
+  <button class="btn block mt16" id="lkGo">${L.b}</button><button class="btn ghost block sm mt4" id="lkNo">Not now</button>
+  <p class="t-xs mute" style="text-align:center;margin:8px 0 0">Change it anytime in Profile → App settings</p></div>`,
+ {after:ov=>{$('.sheet',ov).classList.add('lk-sheet');const box=$('.lks',ov),st=$('#lkS',ov),go=$('#lkGo',ov);$('#lkNo',ov).onclick=()=>{S.bio=false;closeSheet()};
+  go.onclick=()=>{go.style.display='none';$('#lkNo',ov).style.display='none';box.classList.add('scan');st.hidden=false;st.textContent=L.p+'…';
+   setTimeout(()=>{if(!box.isConnected)return;box.classList.remove('scan');box.classList.add('ok');st.innerHTML=`<span class="up">${ic('check','up')} ${L.n} is on</span>`;
+    setTimeout(()=>{closeSheet();S.bio=true;done&&done()},800)},1400)}}})}
+function lockToggle(){if(S.bio){S.bio=false;rerender();toast('App lock is off');return}lockSheet(()=>{rerender();toast('App lock is on')})}
+/* app lock in use: unlock when the app is reopened. Orders still need OTP (SEBI two-factor rule) */
+const unlockRun=(box,st,L,done)=>{box.classList.remove('ok');box.classList.add('scan');st.textContent=L.p+'…';
+ setTimeout(()=>{if(!box.isConnected)return;box.classList.remove('scan');box.classList.add('ok');st.innerHTML=`<span class="up">${ic('check','up')} Verified</span>`;setTimeout(()=>box.isConnected&&done(),600)},1400)};
+SCR.unlock=()=>{const L=lk();return{sbar:'surface',html:`<div class="body pad" style="background:var(--surface);display:flex;flex-direction:column;justify-content:center">
+  <div class="lks">${lockArt(L)}<div class="lk-t">Welcome back, <span class="hl">${esc(S.name)}</span></div><p class="lk-d">Unlock Prodigy Pro with ${L.n==='Screen lock'?'your screen lock':L.n}</p><p class="lk-st" id="ulS" role="status"></p></div></div>
+ <div class="foot" style="flex-direction:column;gap:8px"><button class="btn block" id="ulGo">${L.n==='Screen lock'?'Unlock with screen lock':'Unlock with '+L.n}</button><button class="btn ghost block sm" onclick="go('login',{},{reset:true})">Log in with OTP instead</button></div>`,
+ after:el=>{const box=$('.lks',el),st=$('#ulS',el),b=$('#ulGo',el),run=()=>{b.disabled=true;unlockRun(box,st,L,()=>{go('home',{},{reset:true})})};b.onclick=run;setTimeout(run,500)}}};
 /* existing client: already has an account, KYC and consent, so login lands on Home with their portfolio */
 function setClient(c){S.client=c;if(c==='existing'){S.journey='existing';S.linked={DEPOSIT:false,MUTUAL_FUNDS:true};seedGoals();S.consent=S.consent||{tc:'v1.0',mk:true,at:'12 Mar 2024'}}}
-function enterDash(){setClient('existing');go('home',{},{reset:true});toast('Welcome back, '+S.name)}
+function enterDash(){setClient('existing');go('home',{},{reset:true});toast('Welcome back, '+S.name);if(!S.bio)setTimeout(()=>cur().n==='home'&&lockSheet(()=>toast('App lock is on')),500)}
 function jump(n,p){closeSheet();if(p&&p.c){setClient(p.c);delete p.c;buildMap()}if(p&&p.j&&S.journey!==p.j){S.journey=p.j;S.linked={DEPOSIT:p.j==='new',MUTUAL_FUNDS:p.j==='existing'};seedGoals();buildMap()}if(n==='invest'&&!INV){startInvest([['pfc',5000],['nlc',3000]],'sip');return}if(['ucc','uccauth','profile'].includes(n))uccInit();if(['ucc','kyc','ekyc','uccauth'].includes(n)&&!aaT&&S.aaProg<100)startAA();
- const tabs=['home','explore','portfolio','more'];go(n,p||{},{reset:true})}
+ const tabs=['home','explore','portfolio','more'];go(n,p||{},{reset:true});if(p&&p.lk)setTimeout(()=>lockSheet(),300)}
 function mapHTML(){return `<h3>Prodigy Pro prototype · v6 web</h3><div class="t-xs mute">All fund data is illustrative</div>
  <button class="btn sm soft twin-btn" onclick="openTwin()">${ic(TWIN.ic)}${TWIN.label}</button>
  <div class="grp">Scenario</div><div class="tg"><span class="t-s">Client</span><div class="seg" style="width:150px">${['new','existing'].map(c=>`<button class="${(S.client||'new')===c?'on':''}" style="height:28px;font-size:12px" onclick="setClient('${c}');buildMap();render('',true)">${c==='new'?'New':'Existing'}</button>`).join('')}</div></div>
  ${S.client==='existing'?'':`<div class="tg"><span class="t-s">Investor type</span><div class="seg" style="width:150px">${['new','existing'].map(j=>`<button class="${S.journey===j?'on':''}" style="height:28px;font-size:12px" onclick="S.journey='${j}';S.linked={DEPOSIT:${j==='new'},MUTUAL_FUNDS:${j==='existing'}};seedGoals();buildMap();render('',true)">${j==='new'?'New':'Existing'}</button>`).join('')}</div></div>`}
  <div class="tg"><span class="t-s">KYC compliant</span><div class="seg" style="width:150px">${[true,false].map(k=>`<button class="${S.kyc===k?'on':''}" style="height:28px;font-size:12px" onclick="S.kyc=${k};buildMap();render('',true)">${k?'Yes':'No'}</button>`).join('')}</div></div>
  ${S.client==='existing'&&!S.kyc?`<div class="tg"><span class="t-s">KYC status</span><select class="inp" style="width:150px;height:30px;font-size:12px;padding:0 8px" onchange="S.kycSt=this.value;render('',true)">${Object.keys(KYCST).map(k=>`<option value="${k}" ${(S.kycSt||'reverify')===k?'selected':''}>${{pending:'Pending',rejected:'Rejected',reverify:'Re-verify'}[k]}</option>`).join('')}</select></div>`:''}
+ <div class="tg"><span class="t-s">Device</span><select class="inp" style="width:150px;height:30px;font-size:12px;padding:0 8px" onchange="S.dev=this.value;render('',true)">${[['ios','iPhone · Face ID'],['android','Android · Fingerprint'],['old','Older phone · PIN']].map(d=>`<option value="${d[0]}" ${S.dev===d[0]?'selected':''}>${d[1]}</option>`).join('')}</select></div>
  <div class="tg"><span class="t-s">Theme</span><div class="seg" style="width:150px">${['light','dark'].map(t=>`<button class="${S.theme===t?'on':''}" style="height:28px;font-size:12px" onclick="setTheme('${t}');buildMap();render('',true)">${t==='light'?'Light':'Dark'}</button>`).join('')}</div></div>
  ${MAP.map(g=>`<div class="grp">${g[0]}</div>${g[1].map(x=>`<button class="lk" data-n="${x[1]}" onclick='jump("${x[1]}",${JSON.stringify(x[2]||{})})'>${x[0]}</button>`).join('')}`).join('')}`}
 function buildMap(){$('#map').innerHTML=mapHTML();markMap()}
@@ -3822,7 +3879,7 @@ SCR.otp=()=>({sbar:'surface',html:`${hdr('',{right:'<button class="btn ghost sm"
 IC.sun='<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>';
 const WEB={sec:'home',sc:{},wide:()=>innerWidth>=1100,
  /* onboarding screens: no sidebar, brand panel on the left */
- focus:['splash','walk','login','otp','onboard','aa','analysing','kyc','ekyc','ucc','uccauth','ready'],
+ focus:['splash','walk','login','otp','unlock','onboard','aa','analysing','kyc','ekyc','ucc','uccauth','ready'],
  /* content column width per screen (default: wide) */
  W:{chat:['onboard','assistant','retake'],
     narrow:['splash','walk','login','otp','aa','analysing','kyc','ekyc','ucc','uccauth','ready','invest','review','done','profile','consents','aif','order','loan'],
