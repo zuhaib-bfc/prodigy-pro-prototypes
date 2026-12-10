@@ -2215,11 +2215,16 @@ const KYCST={pending:['Your KYC is pending','The KRA hasn’t validated your KYC
  reverify:['Your KYC needs re-verification','Your KYC is on hold until you re-verify your details with Aadhaar. It takes about 3 minutes.']};
 const kycCard=()=>{if(S.client!=='existing'||S.kyc)return '';const k=KYCST[S.kycSt]||KYCST.reverify;
  return `<div class="card mt8 kyc-due" role="alert"><div class="row top gap12"><span class="pill-ic" style="background:var(--surface);color:var(--amber)">${ic('alert')}</span><div class="grow"><b>${k[0]}</b><p class="t-s ink2 mt4" style="margin:0">${k[1]}</p></div></div><button class="btn sm block mt12" onclick="go('ekyc',{s:0,re:1})">Complete KYC</button></div>`};
-/* while re-KYC is due, no new orders: cart, plan, fund page and Review changes all stop here */
+/* while re-KYC is due, no orders and no redemptions: buys, switches, withdrawals and redemptions all stop here */
 const kycHold=()=>S.client==='existing'&&!S.kyc;
-function kycBlock(){const k=KYCST[S.kycSt]||KYCST.reverify;closeSheet();sheet('Complete your KYC to invest',`<p class="t-s ink2" style="margin-top:0">${k[0]}. You can’t place new orders until it’s done. Your existing investments and SIPs aren’t affected.</p><button class="btn block mt12" onclick="closeSheet();go('ekyc',{s:0,re:1})">Complete KYC</button><button class="btn ghost block sm mt8" onclick="closeSheet()">Not now</button>`)}
+function kycBlock(){const k=KYCST[S.kycSt]||KYCST.reverify;closeSheet();sheet('Complete your KYC to continue',`<p class="t-s ink2" style="margin-top:0">${k[0]}. You can’t invest, switch or redeem until it’s done. Your existing SIPs carry on as usual.</p><button class="btn block mt12" onclick="closeSheet();go('ekyc',{s:0,re:1})">Complete KYC</button><button class="btn ghost block sm mt8" onclick="closeSheet()">Not now</button>`)}
 const _startInvestK=startInvest;startInvest=function(...a){if(kycHold()){kycBlock();return}return _startInvestK.apply(this,a)};
 const _placeOrderK=placeOrder;placeOrder=function(...a){if(kycHold()){kycBlock();return}return _placeOrderK.apply(this,a)};
+const _redeemSheetK=redeemSheet;redeemSheet=function(...a){if(kycHold()){kycBlock();return}return _redeemSheetK.apply(this,a)};
+const _instantSheetK=instantSheet;instantSheet=function(...a){if(kycHold()){kycBlock();return}return _instantSheetK.apply(this,a)};
+/* backstop: any transaction confirmation (Smart Withdraw, switch, NFO, invest) checks too */
+const KYC_TX=['Confirm withdrawal','Confirm redemption','Confirm switch','Apply to NFO','Confirm your order','Confirm changes'];
+const _otpSheetK=otpSheet;otpSheet=function(t,...a){if(kycHold()&&KYC_TX.includes(t)){kycBlock();return}return _otpSheetK.call(this,t,...a)};
 function reKycDone(){S.kyc=true;buildMap();go('home',{},{reset:true});toast('KYC submitted. We’ll let you know once the KRA validates it.')}
 /* existing client: already has an account, KYC and consent, so login lands on Home with their portfolio */
 function setClient(c){S.client=c;if(c==='existing'){S.journey='existing';S.linked={DEPOSIT:false,MUTUAL_FUNDS:true};seedGoals();S.consent=S.consent||{tc:'v1.0',mk:true,at:'12 Mar 2024'}}}
