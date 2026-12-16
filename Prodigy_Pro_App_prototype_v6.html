@@ -359,6 +359,10 @@ button.card:hover,.goalc:hover,.basket:hover,.vid:hover{transform:translateY(-2p
 .home-hdr .hh-b{width:42px;height:42px;border-radius:50%;background:var(--surface);box-shadow:var(--shadow);color:var(--ink-2)}
 .home-hdr .hh-b:hover{background:var(--brand-soft)}
 .home-hdr .bellb b{top:2px;right:2px}
+/* fund search in the home header: its own row under the greeting, opened by the search icon */
+.home-hdr{flex-wrap:wrap}
+.home-hdr .hh-s{display:none;flex:1 1 100%;order:10;min-width:0;padding-bottom:4px}
+.home-hdr .hh-s.open{display:block}
 .hello{font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .svc .soon{border-radius:999px;padding:1px 6px}
 .amc{border-radius:14px}
@@ -2531,6 +2535,7 @@ SCR.home=()=>{const T=totals(),isNew=T.n===0,al=ALERTS();
  const svc=[['start100','Start with ₹100',"go('funds',{pre:'sip100'})"],['recommended','Funds for you',"go('recommended')"],['emergency','Emergency fund',"go('emergency')"],['nfo','NFOs',"go('nfo')"],['loan','Loan against MF',"go('loan')"],['sif','SIF',"go('sif')"],['aif','AIF & PMS',"go('aif')"],['calc','Calculators',"go('calc')"]];
  return{sbar:'surface',nav:'home',html:`<header class="hdr home-hdr"><button class="amc" style="background:var(--brand);color:#fff;border-radius:50%;width:42px;height:42px" onclick="familySheet()" aria-label="Switch investor profile">${ini(S.full)}</button>
    <button class="grow" style="text-align:left;min-width:0" onclick="familySheet()"><div class="t-xs mute row" style="gap:2px">${esc(S.family)}<span style="display:inline-flex">${ic('chevd')}</span></div><div class="hello">Hi, ${esc(S.name)}</div></button>
+   <div class="hh-s${S.hs?' open':''}">${srchHTML()}</div><button class="ib hh-b hh-sb" onclick="hsToggle()" aria-label="${S.hs?'Close search':'Search funds'}">${ic(S.hs?'close':'search')}</button>
    <button class="ib hh-b" onclick="go('assistant')" aria-label="Ask Prodigy AI"><img src="${LOGO_MARK}" alt="" style="width:22px;height:22px"></button><button class="ib hh-b bellb" onclick="S.unread=0;$('.bellb b')?.remove();notifSheet()" aria-label="Notifications">${ic('bell')}${S.unread?`<b>${S.unread}</b>`:''}</button></header><div class="body">
  <div class="pad" style="padding-bottom:0">
   ${kycCard()}${isNew?`<div class="mt8 heroCard"><div class="t-s mute">Your portfolio</div><div class="t-xl num mt4" style="font-size:40px">₹0</div><p class="ink2 t-s mt8" style="max-width:300px">₹15,000 a month could grow to <b style="color:#fff">${inrS(fv(10000,10,10.2).v+fv(5000,10,6.8,0,100000).v)}</b> in 10 years.</p>
@@ -3378,6 +3383,10 @@ function srBind(root,o={}){const w=$('.srw',root);if(!w)return;const inp=$('.sr-
 /* a tap outside the field and its results closes them and drops focus; same for the period menu */
 document.addEventListener('pointerdown',e=>{const t=e.target;$$('.srw:not(.inl)').forEach(w=>{if(!w.contains(t)){const pn=$('.srp',w);if(pn)pn.hidden=true;const i=$('.sr-q',w);if(i&&document.activeElement===i)i.blur()}});
  if(!(t.closest&&t.closest('.ddm,#perdd')))$$('.ddm').forEach(m=>m.remove())});
+
+/* home header search: reuse the Explore fund search; on a phone the icon shows or hides the field */
+{const _home=SCR.home;SCR.home=(...a)=>{const r=_home(...a);r.after=el=>srBind(el);return r}}
+function hsToggle(){S.hs=!S.hs;const w=$('.hh-s'),b=$('.hh-sb');if(!w||!b)return;w.classList.toggle('open',S.hs);b.innerHTML=ic(S.hs?'close':'search');b.setAttribute('aria-label',S.hs?'Close search':'Search funds');if(S.hs)$('.sr-q',w).focus()}
 
 /* ---------- Explore ---------- */
 const DSC=[['bars','Equity funds','eq'],['bank','Debt funds','debt'],['balance','Hybrid funds','hyb'],['trend','Best returns','top'],['pct','Tax saver','tax'],['ingot','Gold & silver','gold']];
