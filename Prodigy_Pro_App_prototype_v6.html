@@ -363,6 +363,18 @@ button.card:hover,.goalc:hover,.basket:hover,.vid:hover{transform:translateY(-2p
 .home-hdr{flex-wrap:wrap}
 .home-hdr .hh-s{display:none;flex:1 1 100%;order:10;min-width:0;padding-bottom:4px}
 .home-hdr .hh-s.open{display:block}
+/* portfolio with nothing invested: invite the user to start */
+.pfx{display:grid;grid-template-columns:1fr;gap:6px;padding:24px 20px 28px;text-align:center;overflow:hidden;background:linear-gradient(135deg,var(--surface) 55%,var(--brand-soft))}
+.pfx-art{order:-1;display:grid;place-items:center}.pfx-art svg{width:100%;max-width:230px;height:auto}
+.pfx-body{display:flex;flex-direction:column;align-items:center}
+.pfx-badge{display:inline-block;padding:5px 12px;border-radius:999px;background:var(--brand-soft);color:var(--brand-fg);font-size:12px;font-weight:700;letter-spacing:.02em}
+.pfx-t{font-size:23px;line-height:1.2;font-weight:800;letter-spacing:-.02em;margin:12px 0 8px;color:var(--ink)}
+.pfx-s{max-width:460px;margin:0 0 20px;font-size:14px;line-height:1.6;color:var(--mute)}
+.pfx-cta{display:flex;flex-direction:column;gap:10px;width:100%}
+.pfx-pts{list-style:none;margin:18px 0 0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:8px 18px}
+.pfx-pts li{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:500;color:var(--ink-2)}
+.pfx-pts svg{width:16px;height:16px;flex:none}
+@media (min-width:901px){.pfx.web{grid-template-columns:1.1fr .9fr;align-items:center;gap:24px;padding:40px 44px;text-align:left}.pfx.web .pfx-art{order:0}.pfx.web .pfx-art svg{max-width:340px}.pfx.web .pfx-body{align-items:flex-start}.pfx.web .pfx-t{font-size:30px}.pfx.web .pfx-cta{flex-direction:row;width:auto}.pfx.web .pfx-pts{justify-content:flex-start;gap:8px 20px}}
 .hello{font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .svc .soon{border-radius:999px;padding:1px 6px}
 .amc{border-radius:14px}
@@ -3289,6 +3301,16 @@ const _port5=SCR.portfolio;SCR.portfolio=p=>{const r=_port5(p);
   const f=()=>{const q=S.pq.trim().toLowerCase();let k=0;rows.forEach(b=>{const on=!q||b.dataset.q.includes(q);b.hidden=!on;if(on)k++});
    $('#hcount',el).textContent=q?`${k} of ${n} funds`:`${n} funds`;$('#hnone',el).hidden=k>0;rows[0].closest('.card').hidden=!k};
   i.oninput=()=>{S.pq=i.value;f()};f()};return r};
+
+/* portfolio with nothing invested: show the "Your Wealth Journey Starts Here!" page instead of the value card and tabs */
+const PFX_ART='<svg viewBox="0 0 260 200" aria-hidden="true"><circle cx="130" cy="104" r="88" fill="var(--surface)" opacity=".75"/><ellipse cx="130" cy="176" rx="92" ry="9" fill="var(--brand)" opacity=".12"/><ellipse cx="130" cy="164" rx="44" ry="11" fill="var(--amber)" opacity=".85"/><rect x="86" y="150" width="88" height="14" fill="var(--amber)" opacity=".85"/><ellipse cx="130" cy="150" rx="44" ry="11" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="2.5"/><ellipse cx="130" cy="138" rx="36" ry="9" fill="var(--amber)" opacity=".85"/><rect x="94" y="126" width="72" height="12" fill="var(--amber)" opacity=".85"/><ellipse cx="130" cy="126" rx="36" ry="9" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="2.5"/><text x="130" y="130" text-anchor="middle" font-size="11" font-weight="700" fill="var(--amber)">₹</text><path d="M130 122C128 100 134 82 130 56" fill="none" stroke="var(--brand)" stroke-width="4" stroke-linecap="round"/><path d="M130 100C112 100 98 90 96 74 114 72 128 82 130 100Z" fill="var(--brand)" opacity=".55"/><path d="M131 82C148 82 162 72 166 56 148 54 134 64 131 82Z" fill="var(--brand)" opacity=".8"/><path d="M130 58C120 50 118 36 124 24 136 32 138 46 130 58Z" fill="var(--brand)"/><circle cx="62" cy="70" r="4" fill="var(--brand)" opacity=".3"/><circle cx="204" cy="112" r="5" fill="var(--amber)" opacity=".5"/><circle cx="192" cy="40" r="3" fill="var(--brand)" opacity=".35"/></svg>';
+const PFX_TICK='<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8" fill="var(--brand-soft)"/><path d="M4.6 8.2l2.3 2.3 4.5-4.7" fill="none" stroke="var(--brand)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+{const _pfx=SCR.portfolio;SCR.portfolio=p=>{if(totals().n!==0)return _pfx(p);
+ return{sbar:'surface',nav:'portfolio',html:`<header class="hdr"><h1 style="padding-left:6px">Portfolio</h1><button class="ib" onclick="reportsSheet()" aria-label="Reports">${ic('download')}</button></header>
+ <div class="body"><div class="pad" style="padding-top:6px"><div class="card pfx"><div class="pfx-body"><span class="pfx-badge">Get started</span><h2 class="pfx-t">Your Wealth Journey Starts Here!</h2><p class="pfx-s">You haven’t made your first investment yet. Start investing today and take a step towards your financial goals.</p>
+  <div class="pfx-cta"><button class="btn" onclick="tab('explore')">Explore Mutual Funds</button><button class="btn line" onclick="go('funds',{pre:'sip100'})">Start Your SIP</button></div>
+  <ul class="pfx-pts">${['Start from just ₹100','Pause or stop anytime','100% paperless'].map(x=>`<li>${PFX_TICK}${x}</li>`).join('')}</ul></div><div class="pfx-art">${PFX_ART}</div></div>
+  <p class="note mt16">Mutual fund investments are subject to market risks.</p></div></div>`}}}
 
 /* ============ link to the web design ============ */
 const TWIN={href:'Prodigy_Pro_App_prototype_v6_web.html',label:'Open web version',ic:'monitor'};
