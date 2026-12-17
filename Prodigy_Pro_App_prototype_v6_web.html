@@ -1143,6 +1143,8 @@ body{display:block;padding:0;gap:0;background:var(--bg);overflow:hidden}
 :where(.card,.heroCard,.aiCard,.grid2,.grid3,.hs,.w-top,.w-cols)+.wcg,.wcg+:where(.card,.wcg,.grid2){margin-top:16px}
 .wsc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px;align-items:start}
 .wsc>div{min-width:0}
+.wmc{display:block}
+@media (min-width:1101px){.wmc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 20px;align-items:start}}
 .wsc>div>div:first-child>h2.sec:first-child{margin-top:24px!important}
 
 /* ---------- sheets become centred dialogs, toast floats ---------- */
@@ -3980,6 +3982,11 @@ function wSecs(c,n,keep){const G=wGroups(c);const pre=G[0]&&!G[0].h?G.shift():nu
  const A=mk(''),B=mk(''),wrap=mk('wsc',[A,B]);G[0].h.before(wrap);
  wBalance(G.map(g=>mk('',g.els)),A,B,n+':s',keep);let ref=wrap;tail.forEach(x=>{ref.after(x);ref=x})}
 
+/* more: profile, family and wealth stay full width, then Tools, Services and Help side by side (same as the v2 app) */
+function wMore(c){const G=wGroups(c),t=G.findIndex(g=>secTitle(g)==='Tools');if(t<0||G.length<t+3)return;
+ const trio=G.slice(t,t+3),last=trio[2],tail=[];while(last.els.length>2&&last.els[last.els.length-1].matches('p.note'))tail.unshift(last.els.pop());
+ const wrap=mk('wmc');trio[0].h.before(wrap);trio.forEach(g=>wrap.appendChild(mk('',g.els)));let ref=wrap;tail.forEach(x=>{ref.after(x);ref=x})}
+
 /* home: value beside alerts on top, then content with popular funds in a right rail */
 function wHome(el){const B=$('.scr>.body',el),P=$$(':scope>.pad',B);if(P.length<2)return;const [p1,p2]=P;
  const hero=$(':scope>.heroCard',p1),al=$(':scope>.h-alerts',p1);if(!hero||!al)return;
@@ -4029,7 +4036,7 @@ function webLayout(n,el,keep){if(!el)return;
  if(!WEB.wide())return;const L=(n==='analysis'&&S.journey==='existing')||n==='healthx'?'health':WEB.lay[n];if(!L)return;
  if(L==='health'){wHealth(el,keep);return}
  if(L==='home')wHome(el);else if(L==='portfolio')wPort(el);else if(L==='fund')wFund(el);if(n==='goal')wGoal(el);
- else if(L==='secs'){const b=$('.scr>.body',el);const c=b&&(b.classList.contains('pad')?b:$(':scope>.pad',b));if(c)wSecs(c,n,keep)}
+ else if(L==='secs'){const b=$('.scr>.body',el);const c=b&&(b.classList.contains('pad')?b:$(':scope>.pad',b));if(c)(n==='more'?wMore:wSecs)(c,n,keep)}
  if(L!=='home'&&L!=='secs')wCardsAll(el,n,keep)}
 
 /* ---------- render: frame mode, then the screen, then the wide layout ---------- */
