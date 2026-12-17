@@ -4051,6 +4051,174 @@ const _mapHTMLw=mapHTML;mapHTML=()=>`<button class="ib map-x" onclick="toggleMap
 $('#mapFab').innerHTML=`${ic('layers')}Screens`;
 try{if(localStorage.getItem('pp6w-map'))toggleMap(true)}catch(e){}
 
+/* =====================================================================
+   v6.3 — AS BUILT (17 Dec 2026)
+   Portfolio and scheme details, brought in line with the Flutter app:
+   - Portfolio: XIRR (Active / Lifetime) chosen in a sheet; the holdings
+     list's sort and search buttons, the list-wide figures toggle, rows
+     with the folio and tags, the sort sheet, search hidden until tapped.
+     Everything else on the screen is unchanged.
+   - Scheme details: Overview, Returns, Holdings and About in one scroll
+     under sticky tabs that follow it; a section loads as it nears.
+   - Fund details · with holding (fundhold): the fund screen with "Your
+     investment" first in Overview and the holding's actions in the
+     footer. Holdings still open the holding screen (SCR.holding), which
+     the app gets later.
+   Overrides the layers above. Behaviour notes: docs/Revamp/README.md.
+   ===================================================================== */
+document.head.insertAdjacentHTML('beforeend',`<style id="v63">
+.pf-x{display:inline-flex;align-items:center;gap:4px;color:inherit;font:inherit}
+.pf-x svg{width:16px;height:16px}
+.hb{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:4px}
+.hb-l{display:flex;gap:8px;flex:none}
+.rb{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);display:grid;place-items:center;flex:none}
+.rb svg{width:18px;height:18px}
+.vt{display:inline-flex;align-items:center;gap:6px;min-width:0;padding:10px 0;font-size:12.5px;font-weight:500;color:var(--ink);text-align:right}
+.vt svg{width:18px;height:18px;color:var(--ink-2);flex:none}
+.vt span{text-decoration:underline dashed var(--mute);text-underline-offset:4px}
+.li.hold2{align-items:flex-start;gap:14px}
+.hn{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.hf{text-align:right;max-width:45%;flex:none;display:flex;flex-direction:column;gap:2px}
+.xo{align-items:flex-start}
+.xo .xd{display:block;font-size:13px;color:var(--mute);margin-top:4px;line-height:1.4}
+.srt63>div+div{border-top:1px solid var(--line);margin-left:34px}
+.srt63>div+div .ck{margin-left:-34px}
+.dir{display:flex;gap:12px;flex-wrap:wrap;margin:4px 0 12px 34px}
+.dir button{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:13px;color:var(--ink)}
+.dir button.on{border-color:var(--ink);background:var(--tint)}
+.dir svg{width:16px;height:16px}
+.fsec{padding-top:20px}
+.fsecs{padding-top:0}
+.hfoot{gap:8px}
+.hfoot .btn{padding:0 8px;font-size:14px;white-space:nowrap}
+.hfoot .hinv{flex:1.35}
+.hfoot .hmore{width:50px;padding:0;flex:none}
+.hfoot .hm-t{display:none}
+/* web: the footer moves into the side panel, which stacks bottom-up; Invest more first, More actions last and labelled */
+.w-acts .hinv{order:3}.w-acts .hsw{order:2}.w-acts .hrd{order:1}.w-acts .hmore{order:0;width:100%;gap:6px}
+
+.hm-r{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:14px 0}
+.hm-r+.hm-r{border-top:1px solid var(--line)}
+.inv-l{display:flex;align-items:center;justify-content:space-between;width:100%;padding-top:12px;color:var(--brand-fg);font-weight:500;font-size:14px}
+.inv-l svg{width:18px;height:18px}
+</style>`);
+
+IC.sortl='M5 7h14M8 12h8M11 17h2';
+IC.chev2='m9 7-5 5 5 5M15 7l5 5-5 5';
+IC.adown='M12 5v14M6 13l6 6 6-6';
+IC.aup='M12 19V5M6 11l6-6 6 6';
+IC.dots='<circle cx="5" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="19" cy="12" r="1.4" fill="currentColor"/>';
+
+/* ---------- Portfolio: XIRR, Active or Lifetime ---------- */
+S.xk=S.xk||'active';
+const XK={active:['Active','Only the funds you hold now. Past redemptions are left out.'],lifetime:['Lifetime','Everything you’ve invested and redeemed since you started.']};
+/* prototype data: lifetime is lower, as redeemed funds did worse */
+const xirrOf=k=>{const v=totals().xirr;return v?(k==='active'?v:+(v*0.86).toFixed(2)):null};
+const xTxt=v=>v==null?'—':v.toFixed(2)+'%';
+function xirrSheet(){sheet('Choose XIRR on portfolio',`<p class="t-s mute" style="margin:0 0 6px">XIRR is your yearly return, adjusted for when each instalment went in. It is the fairest way to compare returns across SIPs, lump sums and other investments.</p>
+ ${['lifetime','active'].map(k=>`<button class="ck xo ${S.xk===k?'on':''}" role="radio" aria-checked="${S.xk===k}" onclick="S.xk='${k}';closeSheet();rerender()"><i>${ic('check')}</i><span class="grow"><span class="row sb"><span>${XK[k][0]}</span><b class="num">${xTxt(xirrOf(k))}</b></span><span class="xd">${XK[k][1]}</span></span></button>`).join('')}`)}
+
+/* ---------- Portfolio: holdings list ---------- */
+S.hv=S.hv||0;S.hsrt=S.hsrt||{f:'value',d:true};S.hso=!!S.hso;
+const HV=[['ci','Current (Invested)'],['ret','Returns (%)'],['xirr','XIRR'],['day','Day change (%)']];
+const HSF=[['value','Current value'],['ret','Returns %'],['xirr','XIRR %'],['day','Day change %'],['name','Fund name']];
+/* per holding: returns, XIRR from the holding period, and a sample day change */
+function hMet(x){const f=fund(x.fid),g=x.cur-x.inv,gp=x.inv?g/x.inv*100:0,yrs=Math.max(x.days/365,.1),xr=x.inv&&x.days?(Math.pow(x.cur/x.inv,1/yrs)-1)*100:null,dp=+(Math.sin(f.nav)*0.6).toFixed(2);return{f,g,gp,xr,dp,dc:x.cur*dp/100}}
+const sAmt=(v,d=0)=>S.hide?'••••':(v>=0?'+':'−')+inr(Math.abs(v),d);
+const sPct=v=>'('+pct(v,2)+')';
+function hFig(x){const m=hMet(x),v=HV[S.hv][0];
+ if(v==='ci')return [[money(x.cur),''],['('+money(x.inv)+')','mute']];
+ if(v==='ret')return [[sAmt(m.g),''],[sPct(m.gp),cls(m.gp)]];
+ if(v==='xirr')return [[m.xr==null?'—':m.xr.toFixed(2)+'%',m.xr==null?'mute':cls(m.xr)]];
+ return [[sAmt(m.dc,2),''],[sPct(m.dp),cls(m.dp)]]}
+function hSort(H){const s=S.hsrt,k=x=>{const m=hMet(x);return s.f==='value'?x.cur:s.f==='ret'?m.gp:s.f==='xirr'?m.xr:s.f==='day'?m.dp:null},nm=(a,b)=>fund(a.fid).n.localeCompare(fund(b.fid).n);
+ return [...H].sort((a,b)=>{if(s.f==='name')return s.d?-nm(a,b):nm(a,b);const va=k(a),vb=k(b);if(va==null||vb==null)return va==vb?0:va==null?1:-1;return (s.d?vb-va:va-vb)||nm(a,b)})}
+function holdRow(x){const f=fund(x.fid),cn=HCAT[f.c]||'Other',fig=hFig(x);
+ const tags=`<span class="tag"><span class="dot" style="background:${CATC[f.c]||'var(--cn)'};width:7px;height:7px"></span>${cn}</span>${x.pend?'<span class="tag a">Processing</span>':S.journey==='existing'?`<span class="tag ${vq(x)[1]}">${vq(x)[0]}</span>`:''}`;
+ return `<button class="li hold hold2" data-q="${esc((f.n+' '+x.folio).toLowerCase())}" onclick="go('holding',{id:'${x.fid}'})">${amcB(f.a,1)}<div class="grow" style="min-width:0"><div class="t-s t-b hn">${f.n}</div><div class="t-xs mute mt4 num">Folio ${esc(x.folio)}</div><div class="row mt8" style="gap:6px;flex-wrap:wrap">${tags}</div></div><div class="hf"><div class="t-s t-b num ${fig[0][1]}">${fig[0][0]}</div>${fig[1]?`<div class="t-xs num ${fig[1][1]}">${fig[1][0]}</div>`:''}</div></button>`}
+function holdBody(H){const nx=HV[(S.hv+1)%HV.length][1];
+ return `<div class="hb"><div class="hb-l"><button class="rb" onclick="sortSheet63()" aria-label="Sort holdings">${ic('sortl')}</button><button class="rb" onclick="hsToggle63()" aria-label="${S.hso?'Close search':'Search holdings'}">${ic(S.hso?'close':'search')}</button></div><button class="vt" onclick="S.hv=(S.hv+1)%HV.length;rerender()" aria-label="Showing ${HV[S.hv][1]}. Tap to show ${nx}">${ic('chev2')}<span>${HV[S.hv][1]}</span></button></div>
+ ${S.hso?`<div class="row inp hsrch mt8" style="gap:8px;padding:0 12px">${ic('search','mute')}<input id="hq2" type="search" style="border:0;outline:0;background:none;flex:1;height:100%;font-size:15px;min-width:0" placeholder="Search by fund name or folio" value="${esc(S.pq||'')}" aria-label="Search holdings by fund name or folio" autocomplete="off"></div>`:''}
+ <div class="card mt12" style="padding:4px 16px">${hSort(H).map(holdRow).join('')}</div><div class="empty" id="hnone" hidden><div class="t-m">No holdings match</div><p class="mute t-s">Try a different fund name or folio number.</p></div>`}
+function hsToggle63(){S.hso=!S.hso;if(!S.hso)S.pq='';else S.hsoF=1;rerender()}
+function sortSheet63(){S._srt={...S.hsrt};sheet('Sort by',`<div id="srt63"></div><button class="btn block mt16" onclick="S.hsrt=S._srt;closeSheet();rerender()">Apply</button>`,{after:srt63Draw})}
+function srt63Draw(){const box=$('#srt63');if(!box)return;const s=S._srt;
+ box.innerHTML=`<div class="srt63">${HSF.map(([k,l])=>`<div><button class="ck ${s.f===k?'on':''}" role="radio" aria-checked="${s.f===k}" onclick="S._srt={f:'${k}',d:${k!=='name'}};srt63Draw()"><i>${ic('check')}</i><span>${l}</span></button>${s.f===k?`<div class="dir" role="radiogroup">${(k==='name'?[[false,'A to Z','adown'],[true,'Z to A','aup']]:[[true,'High to low','adown'],[false,'Low to high','aup']]).map(([d,t,i])=>`<button class="${s.d===d?'on':''}" role="radio" aria-checked="${s.d===d}" onclick="S._srt.d=${d};srt63Draw()">${ic(i)}${t}</button>`).join('')}</div>`:''}</div>`).join('')}</div>`}
+/* the search filters the rows on the device, by fund name or folio */
+function hold63After(el){const i=$('#hq2',el);if(!i)return;const rows=$$('.li.hold2',el),card=rows[0]&&rows[0].closest('.card');
+ const f=()=>{const q=(S.pq||'').trim().toLowerCase();let k=0;rows.forEach(b=>{const on=!q||b.dataset.q.includes(q);b.hidden=!on;if(on)k++});if(card)card.hidden=!k;$('#hnone',el).hidden=k>0};
+ i.oninput=()=>{S.pq=i.value;f()};f();if(S.hsoF){S.hsoF=0;i.focus()}}
+{const _port63=SCR.portfolio;SCR.portfolio=p=>{const r=_port63(p);if(totals().n===0||!r.html)return r;
+ const t=p.t||'hold',H=holdings(),k=S.xk,v=xirrOf(k);let html=r.html.replace(/<div><span class="k">XIRR<button class="kinfo"[\s\S]*?<\/b><\/div>/,
+  `<div><span class="k"><button class="pf-x" onclick="xirrSheet()" aria-label="XIRR, ${XK[k][0]}: ${xTxt(v)}. Choose which XIRR to show">XIRR (${XK[k][0]})${ic('chevd')}</button></span><b class="num ${v==null?'':cls(v)}">${xTxt(v)}</b></div>`);
+ if(t==='hold'&&H.length)html=html.replace(/(<div class="pad" style="padding-top:12px">)[\s\S]*?(<p class="note mt16">)/,(_,a,b)=>a+holdBody(H)+b);
+ return{...r,html,after:el=>{r.after&&r.after(el);hold63After(el)}}}}
+
+/* ---------- Scheme details: one scroll ---------- */
+const FSEC=[['ov','Overview'],['ret','Returns'],['hold','Holdings'],['info','About']];
+const FT63={ret:'Couldn\'t load returns',hold:'Couldn\'t load holdings',info:'Couldn\'t load fund details'},NA63={ret:'Returns aren\'t available for this fund yet.',hold:'Holdings aren\'t available for this fund yet.',info:'Details aren\'t available for this fund yet.'};
+const FST={};
+const fStarted=id=>FST[id]||(FST[id]=new Set());
+function fStart(id,k){const s=fStarted(id);if(s.has(k))return false;s.add(k);return true}
+/* a section's content: Overview comes with the details; the others load once, when first near the screen */
+function fSec(f,p,k,first){if(k==='ov')return (first||'')+ovTab(f);const sim=p.sim||'',kt='f:'+p.id+':'+k,sk3=skCards(k==='info'?4:3);
+ if(sim===k+'-fail')return failV(FT63[k],'offline','fRetry()');if(sim===k+'-na')return naV(NA63[k]);
+ if(!fStarted(p.id).has(k))return `<div aria-busy="true">${sk3}</div>`;
+ if(loading(kt))return `<div data-ld="${kt}" aria-busy="true">${sk3}</div>`;
+ return k==='ret'?retTab(f):k==='hold'?holdTab(f):aboutTab(f)}
+const _fund62=SCR.fund;
+/* Retry and the NAV period stay on the screen they're on (fund or fundhold) */
+fRetry=function(){const c=cur(),p={...c.p};delete p.sim;LD.delete('f:'+p.id);FSEC.forEach(([k])=>LD.delete('f:'+p.id+':'+k));go(c.n,p,{replace:true})};
+function fundScroll(p,first){const r=_fund62({...p,t:'ov'});if(!r.html||!r.html.includes('role="tablist"'))return r;
+ const f=fx(p),on=S.fsec&&S.fsec.id===p.id?S.fsec.k:'ov';
+ const tabs=`<div class="tabs" role="tablist" id="ftabs" style="position:sticky;top:0;z-index:2">${FSEC.map(([k,l])=>`<button role="tab" data-k="${k}" aria-selected="${k===on}" class="${k===on?'on':''}" onclick="fJump('${k}')">${l}</button>`).join('')}</div>`;
+ const secs=FSEC.map(([k])=>`<section class="fsec" data-k="${k}">${fSec(f,p,k,k==='ov'?first:'')}</section>`).join('');
+ const html=r.html.replace(/<div class="tabs" role="tablist"[\s\S]*<\/div><\/div>(\s*<div class="foot">)/,(_,foot)=>`${tabs}<div class="pad fsecs">${secs}</div></div>${foot}`).split("go('fund',{...cur().p").join("go(cur().n,{...cur().p");
+ return{...r,html,after:el=>{r.after&&r.after(el);fBind(el,p)}}}
+function fMark(el,p,k){S.fsec={id:p.id,k};$$('#ftabs button',el).forEach(b=>{const on=b.dataset.k===k;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)})}
+function fScrollTo(el,k,smooth){const B=$('.scr>.body',el),tabs=$('#ftabs',el),s=$(`.fsec[data-k="${k}"]`,el);if(!B||!tabs||!s)return;
+ const y=B.scrollTop+s.getBoundingClientRect().top-B.getBoundingClientRect().top-tabs.offsetHeight;
+ S.fJumping=1;B.scrollTo({top:Math.max(0,y),behavior:smooth&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'smooth':'auto'});setTimeout(()=>{S.fJumping=0},smooth?650:60)}
+/* a tab tap starts its section and every one above it (the scroll passes them), then scrolls there; it stays pinned while they load */
+function fJump(k){const el=$('#view .scr'),p=cur().p;let ch=false;for(const [x] of FSEC){if(x!=='ov'&&fStart(p.id,x))ch=true;if(x===k)break}
+ fMark(el,p,k);S.fpin={k,until:Date.now()+1600};if(ch){rerender();return}fScrollTo(el,k,true)}
+function fBind(el,p){const B=$('.scr>.body',el),tabs=$('#ftabs',el);if(!B||!tabs)return;const secs=$$('.fsec',el);
+ const last=secs[secs.length-1];if(last)last.style.minHeight=Math.max(0,B.clientHeight-tabs.offsetHeight)+'px';
+ const near=()=>{const vh=B.clientHeight,top=B.getBoundingClientRect().top;let ch=false;
+  secs.forEach(s=>{const r=s.getBoundingClientRect();if(s.dataset.k!=='ov'&&r.top-top<2*vh&&r.bottom-top>-vh&&fStart(p.id,s.dataset.k))ch=true});if(ch)rerender()};
+ const spy=()=>{if(S.fJumping)return;const tb=tabs.getBoundingClientRect().bottom;let k='ov';secs.forEach(s=>{if(s.getBoundingClientRect().top<=tb+1)k=s.dataset.k});fMark(el,p,k)};
+ B.addEventListener('scroll',()=>{spy();near()},{passive:true});
+ requestAnimationFrame(near)}
+SCR.fund=p=>fundScroll(p,'');
+/* A re-render (a section loading, the watchlist) rebuilds the page. Keep the section under the tabs where it was, since the
+   returns calculator fills in after render restores the scroll, and sections above may have grown. A tab tap's target wins. */
+function fAnchor(){const c=cur(),el=$('#view .scr'),B=el&&$('.scr>.body',el),tabs=el&&$('#ftabs',el);if(!c||!B||!tabs||!['fund','fundhold'].includes(c.n))return null;
+ const tb=tabs.getBoundingClientRect().bottom;let k='ov';$$('.fsec',el).forEach(s=>{if(s.getBoundingClientRect().top<=tb+1)k=s.dataset.k});
+ return{id:c.p.id,k,off:$(`.fsec[data-k="${k}"]`,el).getBoundingClientRect().top-B.getBoundingClientRect().top}}
+function fRestore(a){const c=cur(),el=$('#view .scr');if(!c||!el||!['fund','fundhold'].includes(c.n))return;
+ if(S.fpin&&Date.now()<S.fpin.until){fScrollTo(el,S.fpin.k,false);return}S.fpin=null;
+ const B=$('.scr>.body',el),s=a&&c.p.id===a.id&&$(`.fsec[data-k="${a.k}"]`,el);if(!B||!s)return;
+ B.scrollTop+=s.getBoundingClientRect().top-B.getBoundingClientRect().top-a.off}
+{const _render63=render;render=function(anim='',keep=false){const a=keep?fAnchor():null,out=_render63.apply(this,arguments);if(keep)fRestore(a);return out}}
+
+/* ---------- Fund details · with holding ---------- */
+function invCard(x){const g=x.cur-x.inv,gp=x.inv?g/x.inv*100:0,yrs=Math.max(x.days/365,.1),xr=x.inv&&x.days?(Math.pow(x.cur/x.inv,1/yrs)-1)*100:null;
+ /* the card's eye starts from the saved setting and changes this card only */
+ const hid=S.invHide&&S.invHide.id===x.fid?S.invHide.v:S.hide,m=v=>hid?'••••':inr(v);
+ const st=[['Current value',m(x.cur)],['Invested',m(x.inv)],['Returns',(hid?'••••':(g>=0?'+':'−')+inr(Math.abs(g)))+' '+sPct(gp)],['XIRR',xr==null?MISS:xr.toFixed(2)+'%'],['Units',x.units?x.units.toFixed(3):MISS],['Avg. NAV',x.units?inr(x.inv/x.units,2):MISS],['Folio',x.folio||MISS],['Avg. holding',x.days?x.days+' days':MISS]];
+ return `<div class="card"><div class="row sb"><b>Your investment</b><button class="ib" onclick="S.invHide={id:'${x.fid}',v:${!hid}};rerender()" aria-label="${hid?'Show values':'Hide values'}">${ic(hid?'eyeoff':'eye')}</button></div>
+ <div class="grid2 mt8">${st.map(s=>`<div class="stat"><span class="k">${s[0]}</span><span class="v t-s num">${s[1]}</span></div>`).join('')}</div>
+ <div class="hr"></div><button class="inv-l" onclick="toast('Coming in the next build')">View transaction history${ic('chev')}</button></div>`}
+function holdMore63(){sheet('More actions',[['Systematic Transfer Plan (STP)','Move money to another fund in instalments'],['Systematic Withdrawal Plan (SWP)','Withdraw a fixed amount at regular intervals']].map(([t,d])=>`<button class="hm-r" onclick="closeSheet();toast('Coming in the next build')"><span class="grow"><b class="t-s" style="display:block">${t}</b><span class="t-xs mute">${d}</span></span>${ic('chev','mute')}</button>`).join(''))}
+SCR.fundhold=p=>{const x=hx(p.id)||{fid:p.id,inv:150000,cur:192400,units:1322.4,folio:'477433027633',days:860},f=fx(p);
+ const r=fundScroll(p,invCard(x));if(!r.html||!r.html.includes('<div class="foot">'))return r;
+ const foot=`<div class="foot hfoot"><button class="btn line grow hrd" onclick="redeemSheet('${p.id}')">Redeem</button><button class="btn line grow hsw" onclick="switchSheet('${p.id}')">Switch</button><button class="btn grow hinv" onclick="startInvest([['${p.id}',${Math.max(f.sip,1000)}]],'sip')">Invest more</button><button class="btn line hmore" onclick="holdMore63()" aria-label="More actions">${ic('dots')}<span class="hm-t">More actions</span></button></div>`;
+ return{...r,html:r.html.replace(/<div class="foot">[\s\S]*$/,foot)}};
+
+/* ---------- screen map ---------- */
+{const g=MAP.find(g=>g[0].startsWith('6 · Portfolio'));if(g){const i=g[1].findIndex(x=>x[1]==='holding');g[1].splice(i+1,0,['Fund details · with holding','fundhold',{id:'nlc'}])}}
+if(typeof WEB!=='undefined'){WEB.lay.fundhold='fund';WEB.par.fundhold='portfolio'}
+
 /* ============ init ============ */
 buildMap();if(!bootFromHash())go('splash');
 </script>
