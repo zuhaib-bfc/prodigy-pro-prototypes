@@ -1492,7 +1492,7 @@ const F=[
 Object.assign(AMC,{invesco:['Invesco Mutual Fund','#1B3A6B','IN'],sundaram:['Sundaram Mutual Fund','#0E5AA7','SU']});
 BENCH['Multi Cap']=['Nifty 500 Multicap 50:25:25 TRI',[4.2,18.9,24.6],[3.8,17.8,23.4]];
 F.forEach(f=>{f.navDate='17 Oct 2026';f.sub=f.s;});
-const fund=id=>F.find(f=>f.id===id);
+const NFOS=[],fund=id=>F.find(f=>f.id===id)||NFOS.find(f=>f.id===id);
 const PEERS={'Large Cap':[['SBI Large Cap Fund',14.1,17.9],['Canara Rob Large Cap Fund',14.6,18.7],['Kotak Large Cap Fund',14.9,19.2]],'Flexi Cap':[['Kotak Flexicap Fund',15.4,18.1],['UTI Flexi Cap Fund',11.2,16.4],['DSP Flexi Cap Fund',16.8,20.9]],'Mid Cap':[['Kotak Midcap Fund',21.9,28.6],['Edelweiss Mid Cap Fund',24.4,30.2]],'Small Cap':[['SBI Small Cap Fund',14.9,25.8],['Axis Small Cap Fund',17.1,27.2]],'ELSS':[['Mirae ELSS Tax Saver',15.6,21.0],['DSP ELSS Tax Saver',19.2,23.4]],'Large & Mid Cap':[['Kotak Large & Midcap',17.3,22.8],['ICICI Pru Large & Mid Cap',20.4,25.1]],'Liquid':[['SBI Liquid Fund',6.9,5.6],['ICICI Pru Liquid Fund',7.0,5.7]],'Corporate Bond':[['HDFC Corporate Bond',7.5,6.8],['Aditya Birla SL Corp Bond',7.6,6.9]],'Gold':[['HDFC Gold ETF FoF',25.9,16.1],['ICICI Pru Regular Gold Savings',26.0,16.2]],'Dynamic Asset Allocation':[['ICICI Pru Balanced Advantage',13.2,15.6],['Kotak Balanced Advantage',11.8,13.9]],'Arbitrage':[['Kotak Arbitrage Fund',7.1,5.8],['ICICI Pru Equity Arbitrage',7.0,5.7]],'Sectoral - Technology':[['ICICI Pru Technology Fund',12.4,23.1],['SBI Technology Opportunities',13.0,22.6]]};
 const HOLD={
  large:[['HDFC Bank',9.4,'Financials'],['ICICI Bank',8.1,'Financials'],['Reliance Industries',7.2,'Energy'],['Infosys',5.6,'IT'],['Bharti Airtel',4.9,'Telecom'],['Larsen & Toubro',4.3,'Industrials'],['ITC',3.8,'FMCG'],['Tata Consultancy Services',3.5,'IT'],['Axis Bank',3.2,'Financials'],['Mahindra & Mahindra',2.9,'Auto']],
@@ -4475,6 +4475,87 @@ function emCard(){const e=emNow();return e.cur?`<button class="card row w-full e
  const _twin64=twinURL;twinURL=function(){return _twin64()+'&e='+S.emL+'&x='+src()};
  const _boot64=bootFromHash;bootFromHash=function(){const q=new URLSearchParams(location.hash.slice(1)),ok=_boot64(),e=q.get('e');if(ok&&EM_SEED[e]){setEm(e,q.get('x'));buildMap();rerender()}return ok}}
 if(typeof WEB!=='undefined'){WEB.W.mid.push('emplan');WEB.W.narrow.push('emdone');WEB.par.emplan='more';WEB.par.emdone='more'}
+
+/* =====================================================================
+   v6.5 — NEW FUND OFFERS (24 Dec 2026)
+   - NFOs: compact rows like All funds, soonest to close first, each with
+     the time left to close. A row opens the details; documents and Invest
+     moved there.
+   - NFO details: the fund details screen, with the offer's dates where a
+     running fund has its NAV chart.
+   Data: live-nfo has the dates, NAV, minimums and exit load; scheme-details
+   the risk, benchmark and lock-in; scheme-about the managers, fund house,
+   documents and tax. The investment objective is not in any API yet.
+   Funds, dates and people below are sample data.
+   Overrides the layers above.
+   ===================================================================== */
+document.head.insertAdjacentHTML('beforeend',`<style id="v65">
+.nfo-am{color:var(--amber)}
+.nfo-tl{position:relative;display:grid;grid-template-columns:repeat(3,1fr);margin-top:24px}
+.nfo-tl::before,.nfo-tl::after{content:"";position:absolute;top:5px;left:6px;height:2px;border-radius:2px;background:var(--line);width:calc(100% - 12px)}
+.nfo-tl::after{background:var(--brand-fg);width:calc((100% - 12px)*var(--f))}
+.nfo-tl>div:nth-child(2){text-align:center}.nfo-tl>div:nth-child(3){text-align:right}
+.nfo-tl>div:nth-child(2) i{margin:0 auto}.nfo-tl>div:nth-child(3) i{margin-left:auto}
+.nfo-tl i{display:block;position:relative;z-index:1;width:12px;height:12px;border-radius:50%;border:2px solid var(--line);background:var(--surface)}
+.nfo-tl .on i{border-color:var(--brand-fg);background:var(--brand-fg)}
+</style>`);
+
+const nfo0={nav:10,r:[null,null,null],navDate:'19 Oct 2026',lk:'None'};
+NFOS.push(...[
+ {id:'n_kot',n:'Kotak Nifty Midcap 150 Equal Weight Index Fund',a:'kotak',c:'Equity',s:'Index fund',rk:5,sip:100,lump:100,ln:'06 Oct 2026',close:'19 Oct 2026',tm:'3:00 pm',allot:'26 Oct 2026',el:'Nil',bm:'Nifty Midcap 150 Equal Weight TRI',aum:41200,mg:['Devender S.'],obj:'To match the returns of the Nifty Midcap 150 Equal Weight Index before expenses, by holding its stocks in equal amounts. There is no assurance that the objective will be achieved.'},
+ {id:'n_axi',n:'Axis Consumption Opportunities Fund',a:'axis',c:'Equity',s:'Thematic',rk:5,sip:500,lump:5000,ln:'08 Oct 2026',close:'21 Oct 2026',allot:'28 Oct 2026',el:'1% if redeemed within 12 months',bm:'Nifty India Consumption TRI',aum:27800,mg:['Hitesh D.','Krishnaa N.'],obj:'To grow capital over the long term by investing mainly in companies that benefit from rising consumption in India. There is no assurance that the objective will be achieved.'},
+ {id:'n_dsp',n:'DSP Nifty Smallcap 250 Quality 50 Index Fund',a:'dsp',c:'Equity',s:'Index fund',rk:5,sip:100,lump:100,ln:'14 Oct 2026',close:'28 Oct 2026',allot:'04 Nov 2026',el:'Nil',bm:'Nifty Smallcap 250 Quality 50 TRI',aum:17600,mg:['Anil G.','Diipesh S.'],obj:'To match the returns of the Nifty Smallcap 250 Quality 50 Index before expenses, by holding the 50 higher-quality small companies in it. There is no assurance that the objective will be achieved.'},
+ {id:'n_tat',n:'Tata Multi Asset Allocation Fund',a:'tata',c:'Hybrid',s:'Multi Asset',rk:3,sip:500,lump:5000,ln:'16 Oct 2026',close:'30 Oct 2026',allot:'06 Nov 2026',el:'1% if redeemed within 30 days',bm:'65% Nifty 500 TRI + 20% CRISIL Composite Bond + 15% Gold',aum:18900,mg:['Rahul S.','Murthy N.'],obj:'To grow capital over the long term by spreading money across shares, bonds and commodities. There is no assurance that the objective will be achieved.'},
+ {id:'n_ici',n:'ICICI Pru Equity Minimum Variance Fund',a:'icici',c:'Equity',s:'Thematic',rk:5,sip:null,lump:5000,ln:'19 Oct 2026',close:'02 Nov 2026',allot:'09 Nov 2026',el:'1% if redeemed within 12 months',bm:'Nifty 50 TRI',aum:76500,mg:['Vaibhav D.'],obj:'To grow capital over the long term with a portfolio of large companies chosen to keep ups and downs low. There is no assurance that the objective will be achieved.'}
+].map(f=>({...nfo0,...f})));
+NFOS.forEach(f=>LT[f.id]=f.c==='Hybrid'?[65,20,15]:[97,3,0]);
+const isNfo=id=>NFOS.some(f=>f.id===id),nfoD=s=>s.replace(/^0/,'').slice(0,-5);
+const NFO_TODAY=pDate('19 Oct 2026'),nfoLeft=f=>Math.round((pDate(f.close)-NFO_TODAY)/864e5);
+/* time left to close: red on the last day, amber in the last three */
+const nfoCls=f=>nfoLeft(f)<1?'dn':nfoLeft(f)<=3?'nfo-am':'';
+const nfoWhen=f=>{const d=nfoLeft(f);return d<1?'Today':d===1?'1 day':d+' days'};
+const nfoMin=f=>Math.min(f.sip||f.lump,f.lump);
+
+/* ---------- list ---------- */
+const nfoRow=f=>`<button class="li" style="align-items:flex-start" onclick="go('nfod',{id:'${f.id}'})">${amcB(f.a,1)}<div class="grow" style="min-width:0"><div class="t-s t-b hn">${f.n}</div><div class="t-xs mute mt4">${f.s} · Min. ${inr(nfoMin(f))}</div><div class="row sb mt8" style="flex-wrap:wrap;gap:2px 10px"><span class="t-xs mute">Launched ${nfoD(f.ln)}</span><span class="t-xs t-b num nfo-left ${nfoCls(f)}">${nfoLeft(f)<1?'Closes today'+(f.tm?', '+f.tm:''):nfoWhen(f)+' to close'}</span></div></div></button>`;
+SCR.nfo=(p={})=>{const L=[...NFOS].sort((a,b)=>pDate(a.close)-pDate(b.close)),wrap=x=>`<div class="card" style="padding:4px 16px">${x}</div>`;
+ const b=p.sim==='server'||p.sim==='offline'?failV('Couldn’t load NFOs',p.sim,"LD.delete('nfo');go('nfo',{},{replace:true})")
+  :p.sim==='empty'?stv('emptyList','No NFOs open right now','New fund offers will show here when they open.')
+  :loading('nfo')?`<div data-ld="nfo" aria-busy="true">${wrap(skRows(5))}</div>`
+  :`<p class="t-s ink2" style="margin-top:0">New funds you can buy at ₹10 a unit until the offer closes.</p>${wrap(L.map(nfoRow).join(''))}<p class="note mt16">New funds have no past returns to judge them by. Mutual fund investments are subject to market risks.</p>`;
+ return{sbar:'surface',html:`${hdr('New fund offers')}<div class="body pad">${b}</div>`}};
+
+/* ---------- details ---------- */
+function nfoDates(f){const a=pDate(f.ln),c=pDate(f.close),fr=Math.min(1,Math.max(0,(NFO_TODAY-a)/(c-a)))/2;
+ return `<div class="nfo-tl" style="--f:${fr.toFixed(3)}">${[['Launched',f.ln,1],[nfoLeft(f)<1?'Closes today':'Closes',f.close,nfoLeft(f)<1],['Allotment',f.allot,0]].map(x=>`<div class="${x[2]?'on':''}"><i></i><div class="t-xs mute mt4">${x[0]}</div><div class="t-s t-b num">${nfoD(x[1])}</div></div>`).join('')}</div>`}
+SCR.nfod=p=>{const f=NFOS.find(x=>x.id===p.id);if(!f)return SCR.nfo();const k='nfo:'+f.id,top=hdr('',{right:`<button class="ib" onclick="toast('Share link copied')" aria-label="Share">${ic('share')}</button>`});
+ if(p.sim==='server'||p.sim==='offline')return{sbar:'surface',html:`${top}<div class="body" style="display:grid;place-items:center">${failV('Couldn’t load this NFO',p.sim,`LD.delete('${k}');go('nfod',{id:'${f.id}'},{replace:true})`)}</div>`};
+ if(loading(k))return{sbar:'surface',html:`${top}<div class="body" data-ld="${k}" aria-busy="true"><div class="pad">${skCards(4)}</div></div>`};
+ const st=x=>`<div class="stat"><span class="k">${x[0]}</span><span class="v t-s">${x[1]}</span></div>`;
+ return{sbar:'surface',html:`${top.replace('<header class="hdr ','<header style="background:var(--surface)" class="hdr ')}<div class="body">
+ <div class="pad fsum"><div class="row top" style="gap:10px">${amcB(f.a)}<div class="grow" style="min-width:0"><div class="t-m" role="heading" aria-level="1">${f.n}</div><div class="row mt4" style="gap:6px;flex-wrap:wrap"><span class="tag">${f.c}</span><span class="tag">${f.s}</span><span class="tag" style="background:${RC[f.rk]}22;color:${RC[f.rk]}">${RISK[f.rk]}</span></div></div></div>
+  <div class="row sb mt16" style="align-items:flex-end;gap:10px"><div><div class="t-xs mute">NAV during the offer</div><div class="t-l num">${inr(f.nav,2)}</div></div><div style="text-align:right"><div class="t-xs mute">${nfoLeft(f)<1?'Closes at '+(f.tm||''):'Closes in'}</div><div class="t-m num ${nfoCls(f)}">${nfoWhen(f)}</div></div></div>${nfoDates(f)}</div>
+ <div class="pad"><div class="card"><b>Investment objective</b><p class="t-s ink2 mt8" style="margin-bottom:0">${f.obj}</p></div>
+ <div class="card"><div class="grid2">${[['Min. SIP',f.sip?inr(f.sip):'Not available'],['Min. lump sum',inr(f.lump)],['Plan','Regular · Growth'],['Lock-in',f.lk]].map(st).join('')}</div><div class="hr"></div>${st(['Benchmark',f.bm])}<div class="hr"></div>${st(['Exit load',f.el])}</div>
+ <div class="card"><b>Riskometer</b>${riskometer(f.rk)}<p class="t-xs mute" style="text-align:center;margin:8px 0 0">As per the scheme’s offer document</p></div>
+ ${aboutTab(f).replace(/<button class="li"[^>]*aria-label="Monthly factsheet[\s\S]*?<\/button>/,'')}
+ <p class="note mt16">New funds have no past returns to judge them by. Mutual fund investments are subject to market risks.</p></div></div>
+ <div class="foot"><button class="btn block" onclick="startInvest([['${f.id}',${f.sip?Math.max(f.sip,1000):f.lump}]],'${f.sip?'sip':'lump'}')">Invest now</button></div>`}};
+/* an NFO opened from an order or a holding still being allotted shows its details */
+['fund','holding','fundhold'].forEach(n=>{const o=SCR[n];SCR[n]=p=>isNfo(p.id)?SCR.nfod(p):o(p)});
+
+/* ---------- investing: units come on the allotment date, and some NFOs take one-time money only ---------- */
+{const _inv65=SCR.invest;SCR.invest=()=>{const lump=INV&&INV.items.some(x=>isNfo(x.fid)&&!fund(x.fid).sip);if(lump&&INV.mode==='sip'){INV.mode='lump';INV.pay='upi'}const r=_inv65();if(lump)r.html=r.html.replace(/<div class="seg">[\s\S]*?One-time<\/button><\/div>/,'<p class="t-s ink2" style="margin:0">This NFO accepts one-time investments only.</p>');return r};
+ const _rev65=SCR.review;SCR.review=()=>{const r=_rev65(),N=INV.items.filter(x=>isNfo(x.fid)).map(x=>fund(x.fid));if(N.length)r.html=r.html.replace(/(<p class="note">)(Units are allotted at[^.]*\.)/,(_,a,u)=>a+N.map(f=>`Units of ${f.n} are allotted on ${nfoD(f.allot)}.`).join(' ')+(N.length===INV.items.length?'':' For other funds: '+u));return r};
+ const _pl65=placeOrder;placeOrder=function(...a){const N=INV.items.filter(x=>isNfo(x.fid)).map(x=>fund(x.fid)),all=N.length===INV.items.length,sip=INV.mode==='sip',paid=!sip||INV.now;_pl65.apply(this,a);
+  if(N.length&&paid&&cur().n==='done'){const w=[...new Set(N.map(f=>nfoD(f.allot)))].join(' and ');cur().p.d=all?`${sip?'Your first instalment':'Your payment'} was received. Units will be allotted on ${w}.`:cur().p.d+` NFO units will be allotted on ${w}.`;rerender()}}}
+
+/* ---------- screen map and web ---------- */
+{const g=MAP.find(g=>g[1].some(x=>x[1]==='nfo')),i=g[1].findIndex(x=>x[1]==='nfo');g[1].splice(i+1,0,['NFO details','nfod',{id:'n_dsp'}],['NFO details · closes today','nfod',{id:'n_kot'}],['NFO details · one-time only','nfod',{id:'n_ici'}],['No NFOs open','nfo',{sim:'empty'}],['NFOs couldn’t load','nfo',{sim:'server'}])}
+if(typeof WEB!=='undefined'){WEB.lay.nfod='fund';WEB.par.nfod='explore';
+ /* the invest panel beside the details: the offer's figures, and nothing to compare yet */
+ const _wf65=wFund;wFund=function(el){_wf65(el);const f=NFOS.find(x=>x.id===cur().p.id),P=f&&$('.w-panel',el);if(!P)return;
+  $('.grid2',P).innerHTML=[['Closes in',nfoWhen(f)],['Allotment',nfoD(f.allot)],['Min. SIP',f.sip?inr(f.sip):'Not available'],['Min. one-time',inr(f.lump)]].map(x=>`<div class="stat"><span class="k">${x[0]}</span><span class="v t-s">${x[1]}</span></div>`).join('');const c=$('.btn.ghost',P);if(c)c.remove()}}
 
 /* ============ init ============ */
 buildMap();if(!bootFromHash())go('splash');
