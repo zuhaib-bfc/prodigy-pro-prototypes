@@ -4656,6 +4656,66 @@ if(typeof WEB!=='undefined'){const _wf66=wFund;wFund=function(el){_wf66(el);cons
  $('.grid2 .stat:last-child',P).outerHTML=sifSt([l,pct(v)]);
  const c=$('.btn.ghost',P);if(c)c.remove();$('.note',P.parentNode).textContent=SIF_NOTE}}
 
+/* =====================================================================
+   v6.7 — LOAN AGAINST MUTUAL FUNDS (24 Dec 2026)
+   The lending partner gives the loan, not Prodigy Pro. Same flow as the
+   app: an intro the first time, Check eligibility, location access, then
+   the partner's own page (lamf/get-url) in the in-app browser. The amount,
+   rate, pledge and approval happen there, so none of them show here.
+   Overrides the layers above.
+   ===================================================================== */
+const LAMF_HOST='kotilabs-dsa.dpiwealth.com';
+document.head.insertAdjacentHTML('beforeend',`<style id="v67">
+.ln-hero .il{position:absolute;right:4px;bottom:0;width:132px;z-index:0}
+.ln-st{position:relative;display:flex;gap:14px;padding-bottom:22px}.ln-st:last-child{padding-bottom:0}
+.ln-st:not(:last-child)::before{content:"";position:absolute;left:16px;top:40px;bottom:6px;width:2px;border-radius:2px;background:var(--line)}
+.ln-cmp td:nth-child(2){color:var(--ink);font-weight:600;background:var(--brand-soft)}.ln-cmp th:nth-child(2){color:var(--brand-fg);font-weight:600;background:var(--brand-soft);border-radius:12px 12px 0 0}
+.ln-cmp tr:last-child td:nth-child(2){border-radius:0 0 12px 12px}.ln-cmp th,.ln-cmp td{padding-left:10px;padding-right:10px;width:33%}.ln-cmp th:first-child,.ln-cmp td:first-child{padding-left:0}.ln-cmp th:not(:first-child),.ln-cmp td:not(:first-child){text-align:center}
+</style>`);
+IC.locate='<path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>';
+/* a money tree: take a coin, the tree stays */
+const lnCoin=(x,y,r=12)=>`<circle class="y" cx="${x}" cy="${y}" r="${r}"/><text x="${x}" y="${y+r*.38}" text-anchor="middle" class="tx" style="font-size:${r*1.05}px">₹</text>`;
+const lnTree=trunk=>`<path ${trunk} d="M126 224c5-30 4-54 1-82h18c-3 28-3 52 3 82z"/>
+ <circle class="g" cx="100" cy="100" r="36"/><circle class="g" cx="174" cy="98" r="38"/><circle class="g" cx="136" cy="72" r="44"/><circle class="g" cx="138" cy="112" r="36"/>
+ ${lnCoin(104,92)}${lnCoin(140,60)}${lnCoin(176,88)}${lnCoin(138,112)}${lnCoin(92,214,11)}${lnCoin(112,214,11)}${lnCoin(102,197,11)}`;
+ONB.loan=()=>il(`<circle class="b0" cx="150" cy="110" r="96"/><circle class="b1" cx="262" cy="52" r="20"/>
+ <ellipse class="sh" cx="160" cy="226" rx="120" ry="6"/>${lnTree('class="n"')}
+ ${fig({x:236,y:224,skin:1,hair:'short',top:'u',pants:'n3',arms:[[[-26,-78],[-36,-94]],[[18,-62],[22,-46]]]})}${lnCoin(199,124,10)}
+ ${spk(62,46,6)}${spk(288,118,5,'u')}`,'A person taking a coin from a tree that keeps growing');
+
+SCR.loan=(p={})=>{const intro=p.intro!=null?p.intro:!S.loanSeen;
+ /* first time: laid out like the walkthrough */
+ if(intro)return{sbar:'surface',html:`${hdr('Loan against mutual funds')}<div class="body pad" style="display:flex;flex-direction:column;justify-content:center"><div><div class="wk-art">${onb('loan')}</div>
+ <div class="t-l" style="font-size:26px">Your investments stay. <span style="white-space:nowrap">Cash comes in.</span></div><p class="ink2 mt8" style="line-height:1.5">Need money without selling your mutual funds? Take a loan against them and stay invested.</p>
+ <div class="col gap12 mt12">${[['trend','Your funds stay invested'],['shield','No exit load or tax from selling'],['coins','Check how much you can borrow']].map(x=>`<div class="row t-s" style="gap:12px"><span class="pill-ic" style="background:var(--brand-soft);color:var(--brand-fg)">${ic(x[0])}</span><span class="ink2">${x[1]}</span></div>`).join('')}</div></div></div>
+ <div class="foot"><button class="btn block" onclick="S.loanSeen=1;go('loan',{...cur().p,intro:0},{replace:true})">Get started</button></div>`};
+ return{sbar:'surface',html:`${hdr('Loan against mutual funds')}<div class="body pad">
+ <div class="heroCard ln-hero"><div style="padding-right:118px;min-height:128px;display:flex;flex-direction:column;justify-content:center"><div class="t-l">Get cash without selling</div><p class="t-s ink2" style="margin:8px 0 0">Borrow against your mutual funds. They stay invested in your name.</p></div>${il(lnTree('style="fill:rgba(255,255,255,.55)"'),'','viewBox="56 22 164 204" aria-hidden="true"')}</div>
+ <h2 class="sec">How it works</h2><div class="card">${[['shield','Check your eligibility','Give your consent on our lending partner’s page.'],['coins','See how much you can borrow','The partner shows the loan amount, interest and fees.'],['bank','Get the money','Accept the offer and complete the loan with the partner.']].map(x=>`<div class="ln-st"><span class="nd-ic">${ic(x[0])}</span><div style="min-width:0"><b class="t-s">${x[1]}</b><div class="t-s mute">${x[2]}</div></div></div>`).join('')}</div>
+ <h2 class="sec">Borrow or sell?</h2><div class="card"><table class="t ln-cmp"><tr><th><span style="position:absolute;clip-path:inset(50%)">What changes</span></th><th>Loan</th><th>Sell</th></tr>${[['Your funds','Stay invested','Redeemed'],['Exit load','None','May apply'],['Tax on gains','None','May apply'],['Interest','You pay','None'],['Repayment','Needed','Not needed']].map(r=>`<tr><td class="mute">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</table></div>
+ <h2 class="sec">Before you borrow</h2><div class="card"><div class="col t-s ink2" style="gap:14px">${[['info','brand-fg','The loan comes from our lending partner, not Prodigy Pro. They decide the amount, rate and fees.'],['alert','amber','If markets fall, the lender can ask you to repay part of the loan early.'],['check','green','Borrow only what you can comfortably repay.']].map(x=>`<div class="row top" style="gap:12px"><span style="color:var(--${x[1]});flex:none">${ic(x[0])}</span><span>${x[2]}</span></div>`).join('')}</div></div></div>
+ <div class="foot" style="flex-direction:column;align-items:stretch;gap:8px"><button class="btn block" id="lnGo" onclick="loanGo()">Check eligibility</button><div class="t-xs mute" style="text-align:center">You’ll continue on ${LAMF_HOST}</div></div>`}};
+const lnAsk=t=>`<div class="row top" style="gap:14px"><span class="pill-ic" style="background:var(--brand-soft);color:var(--brand-fg);flex:none">${ic('locate')}</span><p class="t-s ink2" style="margin:0">${t}</p></div>`;
+/* the partner needs the location with the request; the phone asks once, after that only settings can turn it on */
+function loanGo(){if(S.loc)return loanOpen();if(S.loc===0)return loanLoc();
+ sheet('Allow location access?',`${lnAsk('We share your location with our lending partner to check your eligibility.')}<button class="btn block mt16" onclick="S.loc=1;closeSheet();loanOpen()">Allow</button><button class="btn ghost block mt8" onclick="S.loc=0;closeSheet();loanLoc()">Don’t allow</button>`)}
+function loanLoc(){const w=typeof WEB!=='undefined'?'browser':'phone';sheet('Turn on location access',`${lnAsk(`We need your location to check your eligibility. You can turn it on in your ${w} settings.`)}<button class="btn block mt16" onclick="S.loc=1;closeSheet();toast('Opens your ${w} settings')">Open settings</button><button class="btn ghost block mt8" onclick="closeSheet()">Cancel</button>`)}
+async function loanOpen(){const c=cur(),b=$('#lnGo');if(!b||b.disabled)return;b.disabled=true;b.textContent='Checking…';await sleep(900);if(cur()!==c)return;
+ if(c.p.sim==='server'){b.disabled=false;b.textContent='Check eligibility';toast('Couldn’t open the partner’s page. Please try again.');return}
+ b.disabled=false;b.textContent='Check eligibility';go('loanweb')}
+/* the partner's page is theirs to design, so only its place in the flow is shown */
+SCR.loanweb=()=>({sbar:'white',cls:'aa',html:`<header class="hdr" style="background:#fff;color:#1b1b22;border-color:#ececf3"><button class="ib" onclick="back()" aria-label="Close">${ic('close')}</button><div class="grow" style="min-width:0"><div class="t-b t-s ell">${LAMF_HOST}</div><div class="t-xs" style="color:#6c6c80">Lending partner’s page</div></div><span class="row t-xs" style="color:#067A45;gap:4px">${ic('lock')}Secure</span></header>
+ <div class="body pad" style="background:#F6F5FB;color:#1b1b22;display:grid;place-items:center;text-align:center"><div><span class="pill-ic" style="margin:0 auto 16px;width:56px;height:56px;background:#E9EBFF;color:#2B3FD6">${ic('link')}</span><div class="t-m">The partner’s page opens here</div><p class="t-s" style="color:#6c6c80;max-width:280px;margin:8px auto 0">Consent, eligibility, loan amount and repayment all happen on their page. Closing it returns to Prodigy Pro.</p></div></div>`});
+
+/* not an emergency: only the partner knows the amount and rate, so offer the check instead of a figure */
+emNot=function(fid=''){const has=lamfLim()>0;
+ sheet('Let’s keep this safe',`${has?`<p class="t-s ink2" style="margin-top:0">Your other investments can help instead.</p><div class="card blue"><div class="t-m">Loan against mutual funds</div><p class="t-s ink2" style="margin:8px 0 0">Get cash without selling. Our lending partner checks if you’re eligible and how much you can borrow.</p></div><p class="t-xs mute mt12">Borrow only what you can repay. If markets fall, the lender can ask for part of it early.</p><button class="btn block mt16" onclick="go('loan')">See loan options</button>`
+  :'<p class="t-s ink2" style="margin-top:0">Save for it as a goal instead, and your emergency fund stays whole.</p><button class="btn block mt16" onclick="newGoal(\'other\')">Create a goal</button>'}
+ <button class="btn ghost block mt8" onclick="emAmt(EM_NOT,'${fid}')">Redeem anyway</button>`)};
+
+{const g=MAP.find(g=>g[1].some(x=>x[1]==='loan')),i=g[1].findIndex(x=>x[1]==='loan');g[1].splice(i,1,['Loan against MF · first time','loan',{intro:1}],['Loan against MF','loan',{intro:0}],['Loan · couldn’t open partner’s page','loan',{intro:0,sim:'server'}],['Loan · partner’s page','loanweb'])}
+if(typeof WEB!=='undefined'){WEB.W.narrow.push('loanweb');WEB.par.loanweb=WEB.par.loan}
+
 /* ============ init ============ */
 buildMap();if(!bootFromHash())go('splash');
 </script>
