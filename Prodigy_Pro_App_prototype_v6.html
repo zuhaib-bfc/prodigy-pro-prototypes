@@ -3875,6 +3875,233 @@ SCR.fundhold=p=>{const x=hx(p.id)||{fid:p.id,inv:150000,cur:192400,units:1322.4,
 {const g=MAP.find(g=>g[0].startsWith('6 · Portfolio'));if(g){const i=g[1].findIndex(x=>x[1]==='holding');g[1].splice(i+1,0,['Fund details · with holding','fundhold',{id:'nlc'}])}}
 if(typeof WEB!=='undefined'){WEB.lay.fundhold='fund';WEB.par.fundhold='portfolio'}
 
+/* =====================================================================
+   v6.4 — EMERGENCY FUND (24 Dec 2026)
+   One screen, four situations: no fund yet, not enough, enough, and a
+   fund whose target isn't known yet. The target comes from bank data
+   (Account Aggregator) or from the Expense calculator, saved to the
+   investor's profile.
+   - Only liquid and overnight funds with instant redemption integrated
+     count (EMF). They are kept apart from the portfolio, its health
+     score and Smart Withdraw.
+   - Redeeming starts with "Are you in an emergency?" and its reason. If
+     it isn't one, we offer a loan against mutual funds to investors who
+     are eligible. Redeeming is never blocked: it is their money.
+   Overrides the layers above.
+   Spec: docs/superpowers/specs/2026-12-24-emergency-fund-design.md
+   ===================================================================== */
+document.head.insertAdjacentHTML('beforeend',`<style id="v64">
+.emb{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;margin-top:16px}
+.emb i{height:10px;border-radius:5px;background:var(--tint);overflow:hidden;position:relative}
+.emb i::after{content:"";position:absolute;inset:0;width:calc(var(--f)*100%);border-radius:5px;background:var(--brand)}
+.emb.ok i::after{background:var(--green)}
+.em-g>.fld{min-width:0}
+.em-art{display:block;margin:0 auto;max-width:350px;border-radius:22px}
+.heroCard .emb i{background:rgba(255,255,255,.16)}
+.heroCard .emb i::after{background:#fff}
+.heroCard .emb.ok i::after{background:#9BF2C6}
+.em-foot .btn{padding:0 10px;font-size:14.5px}
+.em-why[hidden]{display:none}
+</style>`);
+
+/* ---------- funds with instant redemption (the API returns only these; others join as fund houses go live) ---------- */
+AMC.bajaj=['Bajaj Finserv MF','#0B5CAD','BF'];
+BENCH.Overnight=['CRISIL Liquid Overnight Index',[6.4,6.5,5.2],[6.2,6.3,5.0]];
+F.push({id:'bliq',n:'Bajaj Finserv Liquid Fund',a:'bajaj',c:'Debt',s:'Liquid',nav:1184.2,r:[7.0,6.9,null],aum:4850,er:0.28,el:'Graded, up to 0.007% within 7 days',sip:100,lump:100,ln:'05 Jul 2023',rk:1,mg:['Siddharth C.'],navDate:'17 Oct 2026',sub:'Liquid'},
+ {id:'bovn',n:'Bajaj Finserv Overnight Fund',a:'bajaj',c:'Debt',s:'Overnight',nav:1142.6,r:[6.3,6.5,null],aum:620,er:0.13,el:'Nil',sip:100,lump:100,ln:'05 Jul 2023',rk:0,mg:['Siddharth C.'],navDate:'17 Oct 2026',sub:'Overnight'});
+Object.assign(LT,{bliq:[0,100,0],bovn:[0,100,0]});
+const EMF=['bliq','bovn'],isEm=fid=>EMF.includes(fid),EM_CAP=50000,EM_G='Emergency fund',EM_R=.00567;
+{const _f64=SCR.fund;SCR.fund=p=>{const r=_f64(p);if(r.html&&fund(p.id)&&fund(p.id).s==='Overnight')r.html=r.html.replace(/2\.9 yrs|3\.6 yrs/g,'1 day').replace(/7\.21%/g,'6.42%');return r}}
+
+/* ---------- state: how much is held, and where the target comes from ---------- */
+const EM_SEED={none:[],
+ short:[{fid:'bliq',folio:'6020117734',inv:75000,cur:78900},{fid:'bovn',folio:'6020117734',inv:40000,cur:41100}],
+ ok:[{fid:'bliq',folio:'6020117734',inv:198000,cur:214600},{fid:'bovn',folio:'6020117734',inv:90000,cur:95400}]};
+const EM_PLAN={inc:68000,cat:[16000,8900,6500,5100,4200,3300,3500],mo:6,at:'12 Sep 2026'},EM_IDLE=124000;
+S.emL=null;
+/* x: where monthly expenses come from. bank | me (entered) | over (entered, spending above income) | none */
+function setEm(e,x){if(e)S.emL=e;S.emH=EM_SEED[S.emL].map(h=>({...h,units:+(h.cur/fund(h.fid).nav).toFixed(3),used:0}));S.emLog=[];S.emIn=null;S.emMoved=0;
+ if(x){S.linked.DEPOSIT=x==='bank';S.emPlan=x==='me'?{...EM_PLAN}:x==='over'?{...EM_PLAN,inc:45000}:null}}
+/* the scenario's own defaults: a new investor shared bank data and holds nothing; an existing one used the Expense calculator and is part way */
+{const _seed64=seedGoals;seedGoals=function(){_seed64();const ex=S.journey==='existing';S.emL=ex?'short':'none';setEm();S.emPlan=ex?{...EM_PLAN}:null}}
+seedGoals();
+/* emergency money never mixes with the portfolio */
+const _hold64=holdings;holdings=function(){return _hold64().filter(h=>!isEm(h.fid))};
+function emHold(){const L=S.emH.map(h=>({...h,pend:0}));S.pending.filter(p=>isEm(p.fid)).forEach(p=>{const h=L.find(x=>x.fid===p.fid);
+  if(h){h.inv+=p.amt;h.cur+=p.amt;h.pend+=p.amt}else L.push({fid:p.fid,folio:'New folio',inv:p.amt,cur:p.amt,units:0,used:0,pend:p.amt})});return L}
+/* instant limit: ₹50,000 or 90% of the value for each folio, whichever is lower, less what was redeemed today */
+const emLim=h=>{const v=h.cur-(h.pend||0)+h.used;return Math.max(0,Math.min(h.cur-(h.pend||0),Math.min(EM_CAP,Math.floor(v*.9))-h.used))};
+const emLimAll=()=>emHold().reduce((a,h)=>a+emLim(h),0);
+function emNeed(){const P=S.emPlan,b=S.linked.DEPOSIT,left=v=>Math.max(0,v-S.emMoved);
+ if(P){const exp=emSum(P.cat);return{src:'me',inc:P.inc,exp,mo:P.mo,need:exp*P.mo,sur:P.inc-exp,idle:b?left(EM_IDLE):0,at:P.at}}
+ if(b)return{src:'bank',inc:BANK.inc,exp:BANK.exp,mo:6,need:BANK.exp*6,sur:BANK.inc-BANK.exp,idle:left(EM_IDLE),at:'19 Oct 2026'};return null}
+function emNow(){const H=emHold(),cur=H.reduce((a,h)=>a+h.cur,0),inv=H.reduce((a,h)=>a+h.inv,0),pend=H.reduce((a,h)=>a+h.pend,0),n=emNeed();
+ return{H,cur,inv,pend,n,mo:n?cur/n.exp:0,gap:n?Math.max(0,n.need-cur):0,st:!cur?'none':!n?'ask':cur>=n.need?'ok':'short'}}
+const moF=m=>{const v=Math.floor(m*10+1e-6)/10;return v%1?v.toFixed(1):String(v)},moW=m=>moF(m)+(moF(m)==='1'?' month':' months');
+const emSips=()=>S.sips.filter(s=>s.st==='active'&&isEm(s.fid)).reduce((a,s)=>a+s.amt,0);
+/* months until the target is reached; null when it never is within 20 years */
+function emWhen(start,mo,need){let v=start,n=0;while(v<need){if(++n>240||(!mo&&n>1))return null;v=v*(1+EM_R)+mo}return n}
+const emDate=n=>new Date(2026,9+n,1).toLocaleDateString('en-US',{month:'short',year:'numeric'});
+/* suggested amounts: most of the idle money not moved yet, and about a quarter of the surplus each month unless a SIP is running */
+function emDef(e){if(S.emIn)return S.emIn;const id=e.n.idle,lump=Math.min(e.gap,id,Math.round(id*.8/25000)*25000||id),mo=emSips()?0:Math.max(500,Math.round(e.n.sur*.25/500)*500);return S.emIn={lump,mo:lump>=e.gap?0:mo,f:[...EMF]}}
+/* split an amount across the chosen funds in ₹100s; the first takes the remainder */
+function emSplit(t){const f=S.emIn.f,each=Math.floor(t/f.length/100)*100;return f.map((id,i)=>[id,i?each:t-each*(f.length-1)]).filter(x=>x[1]>0)}
+const emBuy=(mode,t)=>startInvest(t<200?[[S.emIn.f[0],t]]:emSplit(t),mode,{goal:EM_G});
+
+/* ---------- the screen: built from the same parts as Portfolio, Goals, SIPs and the calculators ---------- */
+const emBar=(mo,of,ok)=>`<div class="emb ${ok?'ok':''}" role="img" aria-label="${moF(mo)} of ${of} months covered">${Array.from({length:of},(_,i)=>`<i style="--f:${Math.max(0,Math.min(1,mo-i)).toFixed(2)}"></i>`).join('')}</div>`;
+const emStats=a=>a.map(s=>`<div class="stat"><span class="k">${s[0]}</span><span class="v t-s num ${s[2]||''}">${s[1]}</span></div>`).join('');
+const emFld=(id,l,v,x='')=>`<div class="fld"><label for="${id}">${l}</label><div class="row inp cin" style="gap:6px;padding:0 14px"><span class="mute">₹</span><input id="${id}" class="num" inputmode="numeric" placeholder="0" value="${v?fmt(v):''}" ${x}></div></div>`;
+const emGo=(i,t,d,on)=>`<button class="card row" style="width:100%;text-align:left" onclick="${on}"><span class="pill-ic" style="background:var(--brand-soft);color:var(--brand-fg)">${ic(i)}</span><div class="grow"><b class="t-s">${t}</b><div class="t-xs mute">${d}</div></div><span class="chev">${ic('chev')}</span></button>`;
+const emShort=()=>S.emIn.f.map(id=>fund(id).s).join(' and ')+(S.emIn.f.length>1?' funds':' fund');
+function emHero(e){const n=e.n;
+ if(!e.cur)return `<div class="heroCard"><div class="t-s mute">Keep aside for emergencies</div><div class="t-xl num mt4" style="font-size:36px">${inr(n.need)}</div><p class="t-s ink2" style="margin:8px 0 0">${n.sur<0?'You’re spending a little more than you earn, so start small.':`Covers you for <b style="color:#fff">${n.mo} months</b> if your income stops.`}</p>
+  <div class="grid3 mt16">${emStats([['You earn',inr(n.inc)],['You spend',inr(n.exp)],[n.sur<0?'Short by':'Left over',inr(Math.abs(n.sur)),n.sur<0?'dn':'up']])}</div></div>`;
+ const lim=emLimAll(),used=e.H.some(h=>h.used),g=Math.round(e.cur-e.inv);
+ return `<div class="heroCard"><div class="row sb"><span class="t-s mute">Current value</span><span class="t-xs mute">As on 18 Oct 2026</span></div><div class="t-xl num mt4" style="font-size:36px">${money(e.cur)}</div>
+  ${n?`${emBar(e.mo,n.mo,e.st==='ok')}<p class="t-s ink2 mt8" style="margin-bottom:0">${e.st==='ok'?`You’re safe for <b style="color:#fff">${moW(e.mo)}</b>`:`You’re covered for <b style="color:#fff">${moF(e.mo)} of ${n.mo} months</b>`}</p>`:''}
+  <div class="grid3 mt16">${emStats([['Invested',money(e.inv)],['Returns',S.hide?money(g):(g<0?'−':'+')+inr(Math.abs(g)),g<0?'dn':'up'],n?['Target',inr(n.need)]:['Instant limit',inr(lim)]])}</div>
+  ${e.pend?`<p class="t-xs mute" style="margin:12px 0 0">${inr(e.pend)} is still being processed.</p>`:''}
+  ${lim||used?`<button class="btn block mt16" onclick="emAsk()">${lim?ic('zap')+'Redeem instantly':'Redeem'}</button><p class="t-xs mute" style="margin:10px 0 0;text-align:center">${lim?`Up to ${inr(lim)}, in about 30 minutes`:'Today’s instant limit is used. This will reach you by the next working day.'}</p>`:''}</div>`}
+/* where the target comes from; the full working opens in a sheet */
+const emBasis=n=>emGo('calc',`${n.mo} months of expenses`,`${n.src==='bank'?'From your bank data':'What you entered'} · ${n.at}`,'emWhy()');
+const emFundRows=()=>EMF.map(id=>{const f=fund(id);return `<div class="li">${amcB(f.a,1)}<button class="grow" style="text-align:left;min-width:0" onclick="go('fund',{id:'${id}'})"><div class="t-s t-b">${f.n}</div><div class="t-xs mute">${f.s} · ${f.r[0].toFixed(1)}% last year</div></button><input type="checkbox" data-ef="${id}" ${S.emIn.f.includes(id)?'checked':''} style="width:20px;height:20px;accent-color:var(--brand);flex:none" aria-label="Use ${f.n}"></div>`}).join('');
+const emFundBind=el=>$$('[data-ef]',el).forEach(c=>c.onchange=()=>{const f=EMF.filter(id=>$(`[data-ef="${id}"]`,el).checked);if(!f.length){c.checked=true;toast('Keep at least one fund');return}S.emIn.f=f;const o=$('#emF');if(o)o.textContent=emShort()});
+const emFundPick=()=>sheet('Invest in',`${emFundRows()}<p class="t-xs mute mt12">With both, you can redeem more in a day.</p><button class="btn block mt12" onclick="closeSheet()">Done</button>`,{after:emFundBind});
+function emBuild(e){const I=emDef(e),sip=emSips();
+ return `<h2 class="sec">${e.cur?'Complete your fund':'Start building it'}</h2><div class="card">${e.cur?`<div class="row" style="gap:8px;margin-bottom:16px"><span class="tag a">${inr(e.gap)} to go</span></div>`:''}${emFld('em_lump',e.cur?'Add now':'Start with',I.lump)}${emFld('em_mo',sip?'Add every month':'Then every month',I.mo)}
+ ${e.cur?`<div class="fld"><label>Invest in</label><button class="row inp cin" style="gap:6px;padding:0 14px;width:100%;justify-content:space-between;text-align:left" onclick="emFundPick()"><span id="emF">${emShort()}</span><span class="chev">${ic('chevd')}</span></button></div>`:''}<div class="t-s" id="emOut" aria-live="polite"></div></div>
+ ${e.cur?'':`<h2 class="sec">Invest in</h2><div class="card" style="padding:4px 16px">${emFundRows()}</div>`}`}
+/* the live line under the amounts, and the one button. The monthly SIP is offered once the first amount is in */
+function emLive(el,e){const I=S.emIn,n=e.n,o=$('#emOut',el);if(!o)return;const mo=I.mo+emSips(),w=emWhen(e.cur+I.lump,mo,n.need),low=(I.lump&&I.lump<100)||(I.mo&&I.mo<100),t=(m,c='ink2')=>`<span class="${c}">${m}</span>`;
+ o.innerHTML=low?t('The minimum is ₹100.','dn'):I.lump>e.gap?t(`You only need ${inr(e.gap)} more.`):n.sur>0&&I.mo>n.sur?t(`That’s more than the ${inr(n.sur)} you have left each month.`):!I.lump&&!mo?t('Enter an amount to begin.'):w==null?t(mo?'This takes over 20 years. Raise it when you can.':'Add a monthly amount to get all the way there.'):`<div class="row sb"><span class="mute">Fully covered</span><b class="up">${w?'by '+emDate(w):'right away'}</b></div>`;
+ $('#emFoot',el).innerHTML=I.lump||!I.mo?`<button class="btn block" ${low||!I.lump?'disabled':''} onclick="emBuy('lump',S.emIn.lump)">${I.lump?`Invest ${inr(I.lump)}`:'Invest'}</button>`:`<button class="btn block" ${low?'disabled':''} onclick="emBuy('sip',S.emIn.mo)">Start ${inr(I.mo)} a month</button>`}
+const emFail=`<div class="card soft row w-full" style="padding:12px 14px"><span class="br">${ic('info')}</span><span class="t-s ink2">We couldn’t read your bank data just now.</span></div>`;
+function emNext(e){const n=e.n,sip=emSips();return `<h2 class="sec">What’s next</h2><div class="card"><div class="row" style="gap:8px"><span class="tag g">Fully covered</span><b class="t-s">Now grow your money</b></div><p class="t-s ink2 mt8" style="margin-bottom:0">${n.sur>0?`You have about ${inr(n.sur)} left each month. Put it to work on your goals.`:'You can invest for your goals with peace of mind.'}</p><button class="btn sm soft block mt12" onclick="go('recommended')">See funds picked for you</button></div>${sip?emGo('trend',`Move your ${inr(sip)} SIP to a goal`,'Your emergency fund no longer needs it',"go('sips')"):''}`}
+const emList=(t,h)=>`<h2 class="sec">${t}</h2><div class="card" style="padding:4px 16px">${h}</div>`;
+const emMine=e=>emList('Your funds',e.H.map(h=>{const f=fund(h.fid);return `<button class="li" onclick="emFundSheet('${h.fid}')">${amcB(f.a,1)}<div class="grow" style="min-width:0"><div class="t-s t-b">${f.n}</div><div class="t-xs mute">${/^\d/.test(h.folio)?'Folio '+h.folio:h.folio}</div></div><div style="text-align:right"><div class="t-s t-b num">${money(h.cur)}</div><div class="t-xs mute num">(${money(h.inv)})</div></div></button>`}).join(''));
+SCR.emergency=(p={})=>{const h=hdr('Emergency fund',{right:`<button class="ib" onclick="emInfo()" aria-label="Good to know">${ic('info')}</button>`}),page=(b,f='')=>({sbar:'surface',html:`${h}<div class="body"><div class="pad">${b}</div></div>${f?`<div class="foot em-foot" id="emFoot">${f}</div>`:''}`});
+ if(p.sim==='fail')return page(failV('Couldn’t load your emergency fund','server',"go('emergency',{},{replace:true})"));
+ if(p.sim==='load'||p.ld&&loading(p.ld,2200)){const r=page(`<div class="card soft row w-full" style="padding:12px 14px"><span class="br">${ic('bank')}</span><span class="t-s ink2">Reading your bank data. This takes a few seconds.</span></div>${skCards(3)}`);if(p.ld)r.html=r.html.replace('<div class="body">',`<div class="body" data-ld="${p.ld}" aria-busy="true">`);return r}
+ const e=emNow(),fail=p.sim==='bankfail';if(fail){e.n=null;e.st=e.cur?'ask':'none'}const st=e.st,build=e.n&&(st==='none'||st==='short'),bank=fail?'Try again':'Use my bank data',ask=()=>{if(p.ask){const a=p.ask;delete p.ask;setTimeout(()=>a===2?emNot():emAsk(),60)}};
+ if(!e.n&&!e.cur)return{...page(`<div class="empty" style="padding:12px 0 24px">${art('ins',132).replace('class="art"','class="art em-art"')}<div class="t-m mt20">What if your income stopped tomorrow?</div><p class="mute t-s">Let’s find out how much would keep you safe.</p></div>
+  ${fail?emFail:''}<div class="card"><b>We’ll help you find out</b><div class="col gap8 mt12">${['How much to keep aside','How much you can save each month','Which funds pay you back in minutes'].map(t=>`<div class="row t-s">${ic('check','up')}<span class="ink2">${t}</span></div>`).join('')}</div></div>`,`<button class="btn line grow" onclick="go('emplan')">Enter it myself</button><button class="btn grow" onclick="emLink()">${bank}</button>`),after:ask};
+ return{...page(`${emHero(e)}${e.n?emBasis(e.n):`${fail?emFail:''}<div class="card"><b>How long would this last you?</b><p class="t-s ink2 mt4" style="margin-bottom:0">Tell us what you spend and we’ll work it out.</p><div class="row mt12" style="gap:8px"><button class="btn sm line grow" onclick="go('emplan')">Enter it myself</button><button class="btn sm grow" onclick="emLink()">${bank}</button></div></div>`}
+ ${st==='ok'?emNext(e):''}${build?emBuild(e):''}${e.cur?emMine(e):''}${S.emLog.length?emList('When you used it',S.emLog.map(l=>`<div class="li"><div class="grow"><div class="t-s t-b">${esc(l.why)}</div><div class="t-xs mute">${l.dt}</div></div><b class="t-s num">${inr(l.amt)}</b></div>`).join('')):''}
+ <p class="note mt16">Mutual fund investments are subject to market risks.</p>`,build?' ':st==='ok'?`<button class="btn block" onclick="${S.goals.length?"go('goals')":'newGoal()'}">Invest for my goals</button>`:''),
+ after:el=>{ask();if(!build)return;emFundBind(el);
+  ['lump','mo'].forEach(k=>{const i=$('#em_'+k,el);i.oninput=()=>{const v=Math.min(1e7,+i.value.replace(/\D/g,'')||0);i.value=v?fmt(v):'';S.emIn[k]=v;emLive(el,e)}});emLive(el,e)}}};
+/* one tap away */
+const emInfo=()=>sheet('Good to know',`<div class="col gap12 t-s ink2">${[['zap','You can redeem up to ₹50,000 or 90% of the value from each folio instantly, whichever is lower. Anything more arrives by the next working day.'],['shield','These funds are low risk, but returns aren’t guaranteed.'],['doc','Gains are taxed at your income tax slab when you redeem.']].map(t=>`<div class="row top"><span class="br">${ic(t[0])}</span><span>${t[1]}</span></div>`).join('')}</div>`);
+function emWhy(){const n=emNeed(),b=S.linked.DEPOSIT,df=n.src==='me'&&b&&Math.abs(n.exp-BANK.exp)/BANK.exp>.1,kv=(k,v,c='')=>`<div class="kv"><span>${k}</span><span class="num ${c}">${v}</span></div>`;
+ sheet('How we got this number',`${kv('You earn',inr(n.inc))}${kv('You spend',inr(n.exp))}${kv(n.sur<0?'Short each month':'Left each month',inr(Math.abs(n.sur)),n.sur<0?'dn':'up')}${b?kv('Idle in your bank',inr(EM_IDLE)):''}${kv(`${n.mo} months of expenses`,inr(n.need))}
+ <p class="t-xs mute mt12">Monthly averages from ${n.src==='bank'?'your bank data':'what you entered'}, updated ${n.at}.</p>
+ <button class="btn soft block mt12" onclick="go('emplan')">Change my expenses</button>${b?df?`<button class="btn ghost block mt8" onclick="S.emPlan=null;S.emIn=null;closeSheet();rerender();toast('Using your bank data')">Use ${inr(BANK.exp)} from my bank</button>`:'':`<button class="btn ghost block mt8" onclick="emLink()">Use my bank data</button>`}`)}
+function emFundSheet(fid){const h=emHold().find(x=>x.fid===fid),f=fund(fid);
+ sheet(f.n,`<div class="grid2 rdh">${[['Current value',money(h.cur)],['Invested',money(h.inv)],['Folio',h.folio],['Instant limit now',inr(emLim(h))]].map(s=>`<div class="stat"><span class="k">${s[0]}</span><span class="v t-s num">${s[1]}</span></div>`).join('')}</div>
+ <button class="btn block mt20" onclick="startInvest([['${fid}',5000]],'lump',{goal:EM_G})">Add money</button>${h.units?`<button class="btn soft block mt8" onclick="emAsk('${fid}')">${ic('zap')}Redeem instantly</button>`:''}<button class="btn ghost sm block mt8" onclick="go('fund',{id:'${fid}'})">Fund details</button>`)}
+
+/* ---------- bank data through the Account Aggregator, then back here ---------- */
+const emLink=()=>go('aa',{fi:'DEPOSIT',next:'em'});
+{const _aa64=SCR.aa;SCR.aa=p=>{const r=_aa64(p);if(p.st==='done'&&p.next==='em')r.after=()=>setTimeout(()=>{if(cur().n!=='aa')return;ST=ST.filter(x=>!['aa','emplan','emergency'].includes(x.n));S.emIn=null;go('emergency',{ld:'em'+Date.now()})},1500);return r}}
+
+/* ---------- Expense calculator: adds up a month's spending and turns it into the emergency target ---------- */
+const emSum=c=>c.reduce((a,v)=>a+(v||0),0);
+DI.expense=`<path class="T" d="M8.5 6.5A2.5 2.5 0 0 1 11 4h18a2.5 2.5 0 0 1 2.5 2.5V36l-3.8-2.8-3.9 2.8L20 33.2 16.2 36l-3.9-2.8L8.5 36z"/>${RUPP(20,13.2,.85,'as')}<path d="M14 22.6h12M14 27.6h7"/>`;
+SCR.emplan=()=>{const b=S.linked.DEPOSIT,P=S.emPlan,V=P?{...P,cat:[...P.cat]}:b?{inc:BANK.inc,cat:BANK.cat.map(c=>c[1]),mo:6}:{inc:null,cat:BANK.cat.map(()=>0),mo:6};
+ const n6=v=>v+' months',note=t=>`<div class="card soft row w-full" style="padding:12px 14px"><span class="br">${ic('bank')}</span><span class="t-s ink2">${t}</span></div>`;
+ return{sbar:'surface',html:`${hdr('Expense calculator')}<div class="body"><div class="pad"><p class="t-s ink2" style="margin-top:0">Add up a typical month to see how much to keep aside for emergencies.</p>
+ ${b&&!P?note('Filled in from your bank data. Change anything that looks off.'):b||P?'':note('Short on time? <button class="br t-b" onclick="emLink()">Fill this from my bank</button>')}
+ <div class="card mt12">${emFld('ep_inc','Monthly income',V.inc,'data-e="inc"')}<div class="t-s t-b" style="margin:4px 0 12px">What you spend in a month</div><div class="grid2 em-g" style="gap:0 10px">${BANK.cat.map((c,i)=>emFld('ep_'+i,c[0],V.cat[i],`data-e="${i}"`)).join('')}</div>
+  <div class="fld" style="margin-bottom:0"><label for="epR">Months to cover<b class="ink2" id="epM"></b></label><input type="range" class="sl" id="epR" min="3" max="12" step="1" value="${V.mo}"><div class="row sb t-xs mute"><span>${n6(3)}</span><span>${n6(12)}</span></div></div></div>
+ <h2 class="sec">Result</h2><div class="card"><p class="t-s ink2" style="margin:0" id="epE">Enter your expenses to see your result.</p><div id="epO" hidden><div class="t-xs mute">Keep aside for emergencies</div><div class="t-xl num mt4" id="epN"></div><div class="mt12"><div class="kv"><span>You spend each month</span><span class="num" id="epT"></span></div><div class="kv" id="epL"><span></span><span class="num"></span></div></div></div></div>
+ <p class="note mt12">Go for more months if your income varies or family depends on you.</p></div></div>
+ <div class="foot"><button class="btn block" id="epGo">Save my expenses</button></div>`,
+ after:el=>{const show=()=>{const ex=emSum(V.cat),l=V.inc-ex,L=$('#epL',el);$('#epT',el).textContent=inr(ex);$('#epO',el).hidden=!ex;$('#epE',el).hidden=!!ex;$('#epN',el).textContent=inr(ex*V.mo);$('#epM',el).textContent=n6(V.mo);L.hidden=V.inc==null;L.firstElementChild.textContent=l<0?'Short each month':'Left each month';L.lastElementChild.textContent=inr(Math.abs(l));L.lastElementChild.className='num '+(l<0?'dn':'up');$('#epGo',el).disabled=!ex||V.inc==null};
+  $$('[data-e]',el).forEach(i=>i.oninput=()=>{const d=i.value.replace(/\D/g,''),v=Math.min(1e7,+d),k=i.dataset.e;i.value=d===''?'':fmt(v);if(k==='inc')V.inc=d===''?null:v;else V.cat[+k]=v;show()});
+  $('#epR',el).oninput=x=>{V.mo=+x.target.value;show()};
+  $('#epGo',el).onclick=()=>{S.emPlan={...V,at:'19 Oct 2026'};S.emIn=null;ST=ST.filter(x=>!['emplan','emergency'].includes(x.n));go('emergency');toast('Saved to your profile')};show()}}};
+CAL.em={n:'Expense calculator',ic:'calc'};DIK.c.em='expense';CALG[1][1].unshift('em');
+{const _calc164=SCR.calc1;SCR.calc1=p=>p.k==='em'?SCR.emplan(p):_calc164(p);
+ const _goal64=newGoal;newGoal=function(t){if(t==='em'){go('emergency');return}_goal64(t);const ov=$('.ov');if(ov)ov.addEventListener('click',x=>{if(x.target.closest('[data-t="em"]')){x.stopPropagation();go('emergency')}},true)}}
+
+/* ---------- redeem instantly: check, reason, amount ---------- */
+const EM_WHY=['Medical','Job loss or late salary','Family emergency','Home or vehicle repair','Urgent travel','Something else','Prefer not to say'],EM_NOT='Not an emergency';
+function emAsk(fid){if(kycHold()){kycBlock();return}const e=emNow();if(!e.H.some(h=>h.units)){toast('You can redeem once your units are allotted');return}
+ sheet('Are you in an emergency?',`<p class="t-s ink2" style="margin:0 0 16px">This money is for things you couldn’t plan for, not for things you want.</p>
+ <div class="fld"><label for="emW">What happened?</label><select class="inp" id="emW"><option value="">Choose a reason</option>${EM_WHY.map(w=>`<option>${w}</option>`).join('')}</select></div>
+ <div class="fld em-why" hidden><label for="emT">Tell us more (optional)</label><input class="inp" id="emT" maxlength="60"></div>
+ <p class="t-xs mute">We only ask so we can suggest the right cover for you.</p>
+ <button class="btn block mt12" id="emY" disabled>Continue</button><button class="btn ghost block mt8" onclick="emNot('${fid||''}')">It’s not an emergency</button>`,
+ {after:ov=>{const s=$('#emW',ov);s.onchange=()=>{$('#emY',ov).disabled=!s.value;$('.em-why',ov).hidden=s.value!=='Something else'};
+  $('#emY',ov).onclick=()=>emAmt(s.value==='Something else'&&$('#emT',ov).value.trim()||s.value,fid)}})}
+/* the lender's eligibility check runs before a loan is offered; emergency funds are never counted for pledging */
+const lamfLim=()=>Math.round(holdings().filter(h=>!h.pend).reduce((a,h)=>a+h.cur*(fund(h.fid).c==='Debt'||fund(h.fid).s==='Arbitrage'?.8:.45),0)/1000)*1000;
+function emNot(fid=''){const lim=lamfLim();
+ sheet('Let’s keep this safe',`${lim?`<p class="t-s ink2" style="margin-top:0">Your other investments can help instead.</p><div class="card blue"><div class="t-s" style="opacity:.8">You can borrow up to</div><div class="t-xl num mt4">${inr(lim)}</div><div class="t-s mt4" style="opacity:.85">From 10.5% a year. Your investments keep growing while pledged.</div></div>`:'<p class="t-s ink2" style="margin-top:0">Save for it as a goal instead, and your emergency fund stays whole.</p>'}
+ ${lim?`<p class="t-xs mute mt12">Borrow only what you can repay. If markets fall, the lender can ask for part of it early.</p><button class="btn block mt16" onclick="go('loan')">See loan options</button>`:`<button class="btn block mt16" onclick="newGoal('other')">Create a goal</button>`}
+ <button class="btn ghost block mt8" onclick="emAmt(EM_NOT,'${fid}')">Redeem anyway</button>`)}
+function emAmt(why,fid){const e=emNow(),H=e.H.filter(h=>h.units);let h=H.find(x=>x.fid===fid)||[...H].sort((a,b)=>emLim(b)-emLim(a))[0],reg=!emLim(h);
+ sheet('Redeem instantly',`${H.length>1?`<div class="seg" role="radiogroup" aria-label="From">${H.map(x=>`<button role="radio" data-ff="${x.fid}">${fund(x.fid).s} fund</button>`).join('')}</div>`:''}
+ <div class="grid2 rdh mt12" id="emS"></div><div class="mt12">${emFld('emA','How much do you need?',0)}</div>
+ <div class="row" style="gap:6px">${[10000,25000].map(v=>`<button class="chip" style="height:30px;font-size:12.5px" data-q="${v}">${inr(v)}</button>`).join('')}<button class="chip" style="height:30px;font-size:12.5px" id="emQ">Max</button></div>
+ <div class="mt12" id="emI" aria-live="polite"></div>
+ <button class="btn block mt12" id="emG"></button><button class="btn ghost sm block mt8" id="emX"></button>`,
+ {after:ov=>{const i=$('#emA',ov),max=()=>reg?Math.floor(h.cur-h.pend):emLim(h),val=()=>+i.value.replace(/\D/g,'')||0;
+  const up=()=>{const a=val(),mx=max(),over=a>mx,left=Math.max(0,e.cur-a);
+   $('#emS',ov).innerHTML=emStats([['Current value',inr(Math.floor(h.cur))],[reg?'You can redeem':'Instant limit',inr(mx)]]);
+   $('#emI',ov).innerHTML=over?`<p class="t-s dn" style="margin:0">${reg?`This folio has ${inr(mx)}.`:`You can redeem up to ${inr(mx)} instantly from this folio. The limit is ₹50,000 or 90% of its value, whichever is lower.`}</p>`:`<div class="card soft t-s" style="padding:4px 16px"><div class="kv"><span>HDFC Bank ••4521</span><span>${reg?'Next working day':'In about 30 minutes'}</span></div><div class="kv"><span>You’ll have left</span><span>${e.n?moW(left/e.n.exp)+' of cover':inr(left)}</span></div></div>`;
+   $$('[data-q]',ov).forEach(b=>b.disabled=+b.dataset.q>mx);
+   $$('[data-ff]',ov).forEach(b=>{const on=b.dataset.ff===h.fid;b.classList.toggle('on',on);b.setAttribute('aria-checked',on)});
+   const g=$('#emG',ov);g.disabled=!a||over;g.textContent=a?`Redeem ${inr(a)}`:'Redeem';
+   $('.sh h3',ov).textContent=reg?'Regular redemption':'Redeem instantly';const x=$('#emX',ov);x.hidden=reg&&!emLim(h);x.textContent=reg?'Redeem instantly instead':'Need more by tomorrow?'};
+  i.oninput=()=>{const v=val();i.value=v?fmt(v):'';up()};$('#emQ',ov).onclick=()=>{i.value=fmt(max());up()};$$('[data-q]',ov).forEach(b=>b.onclick=()=>{i.value=fmt(+b.dataset.q);up()});
+  $$('[data-ff]',ov).forEach(b=>b.onclick=()=>{h=H.find(x=>x.fid===b.dataset.ff);reg=!emLim(h);up()});$('#emX',ov).onclick=()=>{reg=!reg;up()};
+  $('#emG',ov).onclick=()=>{const a=val();otpSheet('Confirm redemption',`Enter the 6-digit OTP sent to ${mobF()} to redeem ${inr(a)}.`,'Redeem now',()=>emPay(h.fid,a,why,reg))};up()}})}
+function emPay(fid,amt,why,reg){const h=S.emH.find(x=>x.fid===fid),k=1-amt/h.cur,id='IR-'+Math.floor(Math.random()*9e5+1e5);
+ h.cur-=amt;h.inv=Math.round(h.inv*k);h.units=+(h.units*k).toFixed(3);if(!reg)h.used+=amt;if(h.cur<1)S.emH=S.emH.filter(x=>x!==h);
+ S.emLog.unshift({why,amt,reg,dt:'19 Oct 2026'});S.orders.unshift({id,fid,type:'Redemption',amt,dt:'19 Oct 2026',st:reg?'Requested':'Credited'});S.emIn=null;go('emdone',{k:'redeem',amt,reg,id},{replace:true})}
+/* outcomes: no confetti for a redemption */
+SCR.emdone=p=>{const e=emNow(),sip=emSips(),n=e.n;const back_="ST=ST.filter(x=>x.n!=='emdone'&&x.n!=='emergency');go('emergency')";
+ const c={redeem:['check',`${inr(p.amt||20000)} is on its way`,`${p.reg?'It will reach HDFC Bank ••4521 by the next working day.':'It should reach HDFC Bank ••4521 in about 30 minutes.'} Take care of what matters. You can refill this later.`],
+  fail:['alert','The instant redemption didn’t go through','Your money is safe in your fund. Try again in a few minutes.'],
+  add:['umbrella',p.sip?'Your monthly SIP is set up':'Your safety net is growing',p.sip?`${inr(sip)} a month will go to your emergency fund. ${n?`You’re at ${moF(e.mo)} of ${n.mo} months.`:''}`:n?`You’re now at ${moF(e.mo)} of ${n.mo} months. It’ll be ready to redeem by the next working day.`:'It’ll be ready to redeem by the next working day.']}[p.k||'redeem'];
+ const more=p.k==='add'&&!p.sip&&!sip&&e.st==='short'?emDef(e).mo||0:0;
+ return{sbar:'surface',html:`<div class="body pad" style="background:var(--surface);display:flex;flex-direction:column;justify-content:center;text-align:center"><div class="check" ${p.k==='fail'?'style="background:var(--amber)"':''}>${ic(c[0])}</div><div class="t-l mt20">${c[1]}</div><p class="mute mt8">${c[2]}</p>${p.k!=='fail'&&n&&e.cur?`<div style="width:100%;max-width:320px;margin:0 auto">${emBar(e.mo,n.mo,e.st==='ok')}</div>`:''}${p.id?`<div class="card mt20" style="text-align:left;padding:4px 16px"><div class="kv"><span>Reference</span><span>${p.id}</span></div></div>`:''}</div>
+ <div class="foot em-foot">${p.k==='fail'?`<button class="btn line grow" onclick="${back_}">Not now</button><button class="btn grow" onclick="${back_};emAsk()">Try again</button>`:more?`<button class="btn line grow" onclick="${back_}">Not now</button><button class="btn grow" onclick="emBuy('sip',${more})">Add ${inr(more)} a month</button>`:`<button class="btn block" onclick="${back_}">Done</button>`}</div>`}};
+{const _place64=placeOrder;placeOrder=function(...a){const em=INV.items.every(x=>isEm(x.fid)),sip=INV.mode==='sip',amt=INV.items.filter(x=>isEm(x.fid)).reduce((a,x)=>a+x.amt,0);if(kycHold())return _place64.apply(this,a);const mo=em&&!sip&&S.emIn?S.emIn.mo:null;if(!sip)S.emMoved+=amt;S.emIn=null;_place64.apply(this,a);if(em&&cur().n==='done'){const e=emNow();if(mo!=null&&e.st==='short')emDef(e).mo=mo;ST=[{n:'home',p:{}}];go('emdone',{k:'add',sip:sip?1:0,id:cur().p.ids&&cur().p.ids[0]})}}}
+
+/* ---------- the rest of the app follows the same numbers ---------- */
+planFunds=function(){return{em:[['bliq',5000]],w:modelFor(10000,S.hzPlan??7)}};
+emStat=function(){const e=emNow();return{cur:e.cur,pc:e.n?Math.min(100,Math.floor(e.cur/e.n.need*100)):0}};
+emNudge=function(){const e=emNow(),g="go('emergency')";
+ return e.st==='ok'?['em','umbrella','Your emergency fund is complete',`It covers ${moW(e.mo)}. Now invest for your goals`,g]:e.st==='short'?['em','umbrella',`Emergency fund: ${moF(e.mo)} of ${e.n.mo} months`,`Add ${inrS(e.gap)} more to be fully covered`,g]:e.st==='ask'?['em','umbrella','How long would your emergency fund last?','Add your monthly expenses to find out',g]:['em','umbrella','Start your emergency fund',e.n?`Keep ${inrS(e.n.need)} aside for ${e.n.mo} months`:'Find out how much you need',g]};
+function emCard(){const e=emNow();return e.cur?`<button class="card row w-full em-pf" style="width:100%;text-align:left" onclick="go('emergency')"><span class="pill-ic" style="background:var(--brand-soft);color:var(--brand-fg)">${ic('umbrella')}</span><div class="grow"><b class="t-s">Emergency fund</b><div class="t-xs mute">Not counted above</div></div><b class="t-s num">${money(e.cur)}</b><span class="chev">${ic('chev')}</span></button>`:''}
+{const _port64=SCR.portfolio;SCR.portfolio=p=>{const r=_port64(p),c=emCard();if(!c||!r.html)return r;
+  r.html=totals().n===0?r.html.replace(/<div class="card pfx( web)?">/,m=>c.replace('Not counted above','Kept for when you need it')+m).replace('You haven’t made your first investment yet. Start investing today and take a step towards your financial goals.','Your safety net has started. Next, invest for your financial goals.')
+  :r.html.replace('<div class="tabs" style="position:sticky',`<div class="pad" style="padding-top:0;padding-bottom:0">${c}</div><div class="tabs" style="position:sticky`);return r};
+ const _home64=SCR.home;SCR.home=(...a)=>{const r=_home64(...a),e=emNow();if(e.cur&&totals().n===0)r.html=r.html.replace('style="font-size:40px">₹0</div>',`style="font-size:40px">₹0</div><button class="t-s mt4" style="color:#fff;text-align:left" onclick="go('emergency')">Plus ${money(e.cur)} in your emergency fund ›</button>`);return r};
+ const _more64=SCR.more;SCR.more=()=>{const r=_more64(),e=emNow();r.html=r.html.replace('Instant withdrawal up to ₹50,000',e.st==='none'?'Find out how much you need':e.n?`Covers ${moW(e.mo)} of expenses`:'Redeem in minutes when you need it');return r};
+ const _wd64=SCR.withdraw;SCR.withdraw=p=>{const r=_wd64(p),l=emLimAll();if(l)r.html=r.html.replace(/Liquid funds can send up to ₹50,000 to your bank within minutes\. <button([^>]*)>Set up an emergency fund/,`Your emergency fund can send up to ${inr(l)} to your bank in minutes. <button$1>Use your emergency fund`);return r};
+ /* step 1 of the financial plan */
+ const _plan64=SCR.analysis;SCR.analysis=p=>{const r=_plan64(p);if(S.journey==='existing')return r;const e=emNow(),see=t=>`<button class="btn ${e.cur?'soft':'ghost'} sm block${e.cur?'':' mt8'}" onclick="go('emergency')">${t}</button>`;
+  r.html=r.html.replace("[['hliq',100000]]","[['bliq',50000],['bovn',50000]]");
+  r.html=e.cur?r.html.replace('Move ₹1,00,000 of idle cash to a liquid fund today and add ₹5,000 a month.',e.st==='ok'?`Done. It covers ${moW(e.mo)} of your expenses.`:`You’ve put aside ${inr(e.cur)}${e.n?`, which covers ${moF(e.mo)} of ${e.n.mo} months`:''}. Keep adding every month.`).replace(/<button class="btn soft sm block" onclick="startInvest[^>]*>Move ₹1,00,000 to emergency fund<\/button>/,see('See my emergency fund'))
+  :r.html.replace('Move ₹1,00,000 to emergency fund</button>','Move ₹1,00,000 to emergency fund</button>'+see('See how we worked this out'));return r}}
+
+/* ---------- screen map, scenario switches and the mobile/web link ---------- */
+{const g8=MAP.find(g=>g[0].startsWith('8 ·'));g8[1]=g8[1].filter(x=>x[1]!=='emergency');
+ MAP.push(['9 · Emergency fund',[['No fund yet','emergency',{j:'new',e:'none',x:'bank'}],['No fund, no bank data','emergency',{j:'new',e:'none',x:'none'}],['Not enough','emergency',{j:'existing',e:'short',x:'bank'}],['Enough','emergency',{j:'existing',e:'ok',x:'bank'}],['Has a fund, target unknown','emergency',{j:'existing',e:'short',x:'none'}],['Spending more than earning','emergency',{j:'new',e:'none',x:'over'}],
+  ['Expense calculator','emplan',{j:'new',e:'none',x:'none'}],['Are you in an emergency?','emergency',{j:'existing',e:'short',x:'bank',ask:1}],['Not an emergency: loan offer','emergency',{j:'existing',e:'short',x:'bank',ask:2}],['Not an emergency: no loan','emergency',{j:'new',e:'short',x:'bank',ask:2}],
+  ['Redeemed','emdone',{j:'existing',e:'short',x:'bank',k:'redeem',amt:20000}],['Instant redemption failed','emdone',{j:'existing',e:'short',x:'bank',k:'fail'}],['Reading bank data','emergency',{sim:'load'}],['Bank data failed','emergency',{j:'new',e:'none',x:'bank',sim:'bankfail'}],['Couldn’t load','emergency',{sim:'fail'}]]]);
+ const _jump64=jump;jump=function(n,p){if(p&&p.e){const{e,x,j}=p;delete p.e;delete p.x;delete p.j;if(j&&S.journey!==j){S.journey=j;S.linked={DEPOSIT:j==='new',MUTUAL_FUNDS:j==='existing'};seedGoals()}setEm(e,x);S.pending=S.pending.filter(q=>!isEm(q.fid));buildMap()}return _jump64(n,p)};
+ const src=()=>S.emPlan?(S.emPlan.inc<emSum(S.emPlan.cat)?'over':'me'):S.linked.DEPOSIT?'bank':'none';
+ const seg=(l,v,o,fn)=>`<div class="tg"><span class="t-s">${l}</span><div class="seg" style="width:180px">${o.map(x=>`<button class="${v===x[0]?'on':''}" style="height:28px;font-size:12px" onclick="${fn(x[0])};buildMap();render('',true)">${x[1]}</button>`).join('')}</div></div>`;
+ const _map64=mapHTML;mapHTML=function(){return _map64().replace('<div class="tg"><span class="t-s">Device</span>',seg('Emergency',S.emL,[['none','None'],['short','Short'],['ok','Enough']],v=>`setEm('${v}');S.pending=S.pending.filter(q=>!isEm(q.fid))`)+seg('Expenses',src(),[['bank','Bank'],['me','Entered'],['none','Unknown']],v=>`setEm('',\'${v}\')`)+'<div class="tg"><span class="t-s">Device</span>')};
+ const _twin64=twinURL;twinURL=function(){return _twin64()+'&e='+S.emL+'&x='+src()};
+ const _boot64=bootFromHash;bootFromHash=function(){const q=new URLSearchParams(location.hash.slice(1)),ok=_boot64(),e=q.get('e');if(ok&&EM_SEED[e]){setEm(e,q.get('x'));buildMap();rerender()}return ok}}
+if(typeof WEB!=='undefined'){WEB.W.mid.push('emplan');WEB.W.narrow.push('emdone');WEB.par.emplan='more';WEB.par.emdone='more'}
+
 /* ============ init ============ */
 $('#twinFab').innerHTML=ic('monitor')+'Open web version';
 buildMap();if(!bootFromHash())go('splash');
