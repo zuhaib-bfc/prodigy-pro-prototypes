@@ -191,6 +191,28 @@ button.cp-rank-item { width: 100%; text-align: left; }
 button.cp-rank-item:hover { border-color: var(--cp-primary); }
 .cp-prio-box { padding: 10px 12px; border: 1px solid var(--cp-border); border-radius: 8px; background: #fbfcff; }
 
+/* ================= Manual Portfolio Review ================= */
+.mr-table { border: 1px solid var(--cp-border); border-radius: 8px; }
+.mr-table .table { min-width: 1030px; table-layout: fixed; font-size: 13px; } /* fixed, so columns line up across sections */
+.mr-table .ts-control { padding-right: 28px !important; } /* long scheme names stay clear of the arrow */
+.mr-table th { white-space: nowrap; }
+.mr-section { margin-top: 1.5rem; }
+.mr-section h3 { margin-bottom: 10px; color: var(--cp-navy); font-size: 15px; font-weight: 600; }
+.mr-total td { background: #f8faff; color: var(--cp-navy); font-weight: 600; }
+.mr-row td { vertical-align: top; }
+.mr-row:has(+ .mr-note) td { border-bottom: 0; }
+.mr-note td { padding-top: 0; color: #475569; }
+.mr-note textarea { resize: vertical; field-sizing: content; }
+.mr-txns { padding: 0 0 0 40px !important; background: #fbfcff; }
+.mr-txns .table { min-width: 0; table-layout: auto; }
+.mr-cite { width: 24px; height: 24px; border: 1px solid var(--cp-border); border-radius: 6px; background: #fff; color: var(--cp-muted); font-size: 11px; font-weight: 700; }
+.mr-cite:hover { border-color: var(--cp-primary); }
+.mr-cite.on { border-color: var(--cp-primary); background: var(--cp-primary); color: #fff; }
+.mr-add { border-style: dashed; color: var(--cp-primary); }
+.mr-stat { display: flex; flex-direction: column; }
+.mr-stat strong { color: var(--cp-navy); font-size: 18px; font-weight: 600; }
+.mr-log + .mr-log { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--cp-border); }
+
 /* ================= Prototype only ================= */
 .proto-banner { display: flex; align-items: center; gap: 10px; margin-bottom: 1.25rem; padding: 10px 16px; border: 1px solid #fde68a; border-radius: 10px; background: #fffbeb; color: #92400e; font-size: 13px; }
 .proto-loader { position: fixed; inset: 0; z-index: 2000; display: none; place-items: center; background: rgba(240, 244, 249, 0.55); }
@@ -234,6 +256,8 @@ button.cp-rank-item:hover { border-color: var(--cp-primary); }
           </button>
           <ul class="nav-content" id="product-nav"></ul>
         </li>
+        <li><a href="#/research/manual-review" class="navc sub" id="review-nav">
+          <span class="menu-icon"><i class="fas fa-clipboard-check"></i></span><span class="main-sidenav">Manual Portfolio Review</span></a></li>
         <li class="collapsed">
           <button type="button" class="navc sub" onclick="this.parentElement.classList.toggle('collapsed')">
             <span class="menu-icon"><i class="fas fa-cog"></i></span><span class="main-sidenav">Settings</span><i class="fas fa-chevron-up"></i>
@@ -265,33 +289,44 @@ const AMCS = [
   "Aditya Birla SL MF", "Axis MF", "UTI MF", "Mirae Asset MF", "DSP MF",
   "Tata MF", "Franklin Templeton MF", "Motilal Oswal MF", "Parag Parikh MF", "Quant MF",
   "Bandhan MF", "Canara Robeco MF", "Edelweiss MF", "Invesco India MF", "PGIM India MF", "Sundaram MF", "WhiteOak Capital MF",
+  // A fund house's SIFs are listed under their own name, so a switch never crosses between its MF and SIF schemes.
+  "SBI SIF", "Edelweiss SIF", "Quant SIF", "Kotak Mahindra SIF", "Aditya Birla SL SIF",
 ].map((amc_name, i) => ({ amc_code: 400060 + i, amc_name }));
 
-const ASSET_TYPES = ["Equity", "Debt", "Hybrid", "Commodity"];
-const ASSET_TYPE_ICONS = { Equity: "fa-chart-line", Debt: "fa-landmark", Hybrid: "fa-chart-pie", Commodity: "fa-coins" };
+const ASSET_TYPES = ["Equity", "Debt", "Hybrid", "Commodity", "Other"];
+const ASSET_TYPE_ICONS = { Equity: "fa-chart-line", Debt: "fa-landmark", Hybrid: "fa-chart-pie", Commodity: "fa-coins", Other: "fa-shapes" };
 
 const cat = (classcode, category, sub_category = category) => ({ _id: "c" + classcode, classcode, category, sub_category });
+// SIFs sit under the asset type of their strategy, and FoFs under Commodity, as in Accord.
 const CATEGORIES = {
   Equity: [
     cat(1, "Large Cap Fund"), cat(2, "Mid Cap Fund"), cat(3, "Small Cap Fund"), cat(4, "Flexi Cap Fund"),
     cat(5, "ELSS"), cat(6, "Contra"), cat(32, "Sector Funds", "Auto"), cat(33, "Sector Funds", "Banking"),
     cat(34, "Sector Funds", "Technology"), cat(7, "Large & Mid Cap Fund"), cat(8, "Multi Cap Fund"), cat(9, "Dividend Yield Fund"),
+    cat(60, "Equity SIF", "Equity Long-Short"), cat(61, "Equity SIF", "Equity Ex-Top 100 Long-Short"), cat(62, "Equity SIF", "Sector Rotation Long-Short"),
   ],
-  Debt: [cat(10, "Liquid Fund"), cat(11, "Corporate Bond Fund"), cat(12, "Short Duration Fund"), cat(13, "Gilt Fund")],
+  Debt: [cat(10, "Liquid Fund"), cat(11, "Corporate Bond Fund"), cat(12, "Short Duration Fund"), cat(13, "Gilt Fund"),
+    cat(63, "Debt SIF", "Debt Long-Short"), cat(64, "Debt SIF", "Sectoral Debt Long-Short")],
   Hybrid: [
     cat(20, "Aggressive Hybrid Fund"), cat(21, "Balanced Advantage Fund"), cat(22, "Multi Asset Allocation"),
     cat(23, "Arbitrage Fund"), cat(24, "Equity Savings Fund"),
+    cat(65, "Hybrid SIF", "Hybrid Long-Short"), cat(66, "Hybrid SIF", "Active Asset Allocator Long-Short"),
   ],
-  Commodity: [cat(40, "Gold Fund"), cat(41, "Silver Fund")],
+  Commodity: [cat(40, "Gold Fund"), cat(41, "Silver Fund"), cat(42, "FoFs", "FoF Domestic"), cat(43, "FoFs", "FoF Overseas")],
+  Other: [cat(50, "Other Fund")],
 };
 const ALL_CATEGORIES = Object.values(CATEGORIES).flat();
 const PLANS = ["Direct Plan - Growth", "Regular Plan - Growth", "Regular Plan - IDCW", "Direct Plan - IDCW"];
 // Only regular plans (Growth, IDCW / payout) can take a priority; direct plans never do.
 const canPrioritise = (schemeName) => /Regular Plan/i.test(schemeName);
 
+// SIF fund houses only run SIF categories, and the others never do.
+const offers = (amc, category) => / SIF$/.test(amc.amc_name) === / SIF$/.test(category.category);
+
 // 0–4 schemes per AMC and category, always the same for the same pair. About a fifth have none,
 // so the "No schemes in this category for …" warning shows up.
 function schemesOf(amc, category) {
+  if (!offers(amc, category)) return [];
   // Aditya Birla Technology gets all 4 plans so the Underwatch → Satisfactory example shows a multi-plan move.
   const count = amc.amc_name === "Aditya Birla SL MF" && category.classcode === 34 ? 4 : (amc.amc_code * 7 + category.classcode * 13) % 5;
   const brand = amc.amc_name.replace(/ MF$/, "");
@@ -302,11 +337,15 @@ function schemesOf(amc, category) {
   }));
 }
 
+const amcsOffering = (classCode, listed) => {
+  const category = ALL_CATEGORIES.find((c) => c.classcode === Number(classCode));
+  return AMCS.filter((a, i) => offers(a, category) && listed(i));
+};
 // AMC list per portfolio type, by category.
 const AMC_LISTS = {
-  core: (classCode) => AMCS.filter((a, i) => (i + Number(classCode)) % 5 !== 0),
-  satellite: (classCode) => AMCS.filter((a, i) => (i + Number(classCode)) % 3 === 0),
-  emergency: () => AMCS,
+  core: (classCode) => amcsOffering(classCode, (i) => (i + Number(classCode)) % 5 !== 0),
+  satellite: (classCode) => amcsOffering(classCode, (i) => (i + Number(classCode)) % 3 === 0),
+  emergency: (classCode) => amcsOffering(classCode, () => true),
 };
 
 const getSchemes = (amcCodes, classCode) => {
@@ -441,9 +480,9 @@ function seedPortfolio(kind, classCode, amcCount) {
 }
 
 [[1, 4], [2, 5], [3, 3], [4, 6], [5, 4], [6, 3], [32, 4], [33, 3], [10, 4], [11, 3], [20, 5], [21, 4],
-  [7, 4], [8, 3], [9, 3], [22, 3], [23, 4], [24, 4]]
+  [7, 4], [8, 3], [9, 3], [22, 3], [23, 4], [24, 4], [42, 3], [50, 2], [60, 2], [63, 1]]
   .forEach(([c, n]) => STORE.core.push(seedPortfolio("core", c, n)));
-[[34, 3], [3, 2], [22, 2], [40, 2], [24, 2]].forEach(([c, n]) => STORE.satellite.push(seedPortfolio("satellite", c, n)));
+[[34, 3], [3, 2], [22, 2], [40, 2], [24, 2], [43, 2], [65, 2]].forEach(([c, n]) => STORE.satellite.push(seedPortfolio("satellite", c, n)));
 [[10, 3], [12, 2]].forEach(([c, n]) => STORE.emergency.push(seedPortfolio("emergency", c, n)));
 /* =====================================================================
    Loader, toast, routing
@@ -485,9 +524,15 @@ function onRoute() {
   document.body.classList.remove("toggle-sidebar");
 
   const kind = Object.keys(KINDS).find((k) => [KINDS[k].path, KINDS[k].editPath, KINDS[k].listPath].includes(path));
-  if (!kind && ![SWITCH_PATH, RISK_TYPES_PATH, QUESTIONNAIRE_PATH, RISK_HORIZON_PATH, FIXED_BASKET_PATH, TAX_PATH, CATEGORY_SETTINGS_PATH, REASONS_PATH, TOTP_PATH, EMAIL_PATH, AUDIT_PATH].includes(path)) return navigate(KINDS.core.listPath);
+  const reviewId = path.startsWith(REVIEW_PATH + "/") && path.slice(REVIEW_PATH.length + 1);
+  if (reviewId && !openReview(reviewId, state)) return navigate(REVIEW_PATH); // deleted, or a stale link
+  if (!kind && !reviewId && ![REVIEW_PATH, SWITCH_PATH, RISK_TYPES_PATH, QUESTIONNAIRE_PATH, RISK_HORIZON_PATH, FIXED_BASKET_PATH, TAX_PATH, CATEGORY_SETTINGS_PATH, REASONS_PATH, TOTP_PATH, EMAIL_PATH, AUDIT_PATH].includes(path)) return navigate(KINDS.core.listPath);
 
-  if (path === TAX_PATH) {
+  if (reviewId) {
+    // openReview has set the page state.
+  } else if (path === REVIEW_PATH) {
+    S = { page: "review-list", search: "" };
+  } else if (path === TAX_PATH) {
     S = { page: "tax", taxForm: null, del: null };
   } else if (path === CATEGORY_SETTINGS_PATH) {
     S = { page: "category-settings", bulk: {} };
@@ -525,6 +570,7 @@ function onRoute() {
   document.getElementById("risk-nav").innerHTML = navHtml(RISK_NAV);
   document.getElementById("product-nav").innerHTML = navHtml(PRODUCT_NAV);
   document.getElementById("settings-nav").innerHTML = navHtml(SETTINGS_NAV);
+  document.getElementById("review-nav").classList.toggle("active", path.startsWith(REVIEW_PATH));
   render();
 }
 
@@ -549,7 +595,10 @@ const AMC_DOMAINS = {
   "Canara Robeco MF": "canararobeco.com", "Edelweiss MF": "edelweissmf.com", "Invesco India MF": "invescomutualfund.com", "PGIM India MF": "www.pgimindiamf.com",
   "Sundaram MF": "sundaramfinance.in", "WhiteOak Capital MF": "www.whiteoakindia.com",
 };
-const amcIconUrl = (name) => AMC_DOMAINS[name] && `https://www.google.com/s2/favicons?domain=${AMC_DOMAINS[name]}&sz=64`;
+const amcIconUrl = (name) => {
+  const domain = AMC_DOMAINS[name.replace(/ SIF$/, " MF")];
+  return domain && `https://www.google.com/s2/favicons?domain=${domain}&sz=64`;
+};
 
 // AMC and scheme icon: the AMC's real icon over coloured initials, which show if the icon doesn't load.
 const logo = (code, name, sm = true, title = "") => `<span class="cp-amc-logo ${sm ? "sm" : ""}" style="background:${amcColor(code)}" ${title ? `title="${esc(title)}"` : ""}>${amcInitials(name)}${
@@ -1337,10 +1386,10 @@ STORE.taxRules = [
   taxRule("Gold, Silver & International Funds (MF / FoF)", "Overseas stocks or physical gold/silver", 24, "slab", null, 12.5, 0),
   taxRule("Gold, Silver & International ETFs", "Exchange-traded units listed on stock exchanges", 12, "slab", null, 12.5, 0),
 ];
-// classCode → tax rule id. Balanced Advantage (21) and Equity Savings (24) start unassigned.
+// classCode → tax rule id. Balanced Advantage (21), Equity Savings (24), hybrid SIFs (65, 66) and Other (50) start unassigned.
 STORE.taxAssign = Object.fromEntries([
-  ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 32, 33, 34, 20, 23].map((c) => [c, 0]),
-  ...[10, 11, 12, 13].map((c) => [c, 1]), [22, 2], [40, 3], [41, 3],
+  ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 32, 33, 34, 20, 23, 60, 61, 62].map((c) => [c, 0]),
+  ...[10, 11, 12, 13, 63, 64].map((c) => [c, 1]), [22, 2], ...[40, 41, 42, 43].map((c) => [c, 3]),
 ].map(([c, i]) => [c, STORE.taxRules[i]._id]));
 
 const rupeeAmount = (x) => `₹${Number(x).toLocaleString("en-IN")}`;
@@ -1517,7 +1566,7 @@ function renderCategorySettings() {
   const head = `<thead><tr><th>Category</th><th style="width:260px">Tax rule</th><th style="width:170px">Ideal investment horizon</th><th style="width:180px">Avg. category returns</th></tr></thead>`;
   const rows = ASSET_TYPES.map((asset) => {
     const names = [...new Set(CATEGORIES[asset].map((c) => c.category))];
-    return `<tr class="cp-group-row"><td><span class="fw-semibold">${asset}</span><span class="d-block text-muted cp-xs">All ${CATEGORIES[asset].length} categories</span></td>
+    return `<tr class="cp-group-row"><td><span class="fw-semibold">${asset}</span><span class="d-block text-muted cp-xs">${CATEGORIES[asset].length === 1 ? "1 category" : `All ${CATEGORIES[asset].length} categories`}</span></td>
       ${categorySettingCells(null, `asset:${asset}`)}</tr>
       ${names.map((name) => {
         const subs = CATEGORIES[asset].filter((c) => c.category === name);
@@ -1658,7 +1707,7 @@ function otpDialog() {
     <h6 class="mb-1"><i class="fas fa-shield-alt text-primary me-2"></i>Confirm with your authenticator code</h6>
     <p class="small text-muted mb-2">This is a critical change. Enter the 6-digit code from your authenticator app to confirm it.</p>
     <div class="cp-prio-box mb-3"><div class="cp-scheme-name small mb-1">${esc(o.action)}</div>
-      <ul class="small text-muted mb-0 ps-3">${o.details.map((d) => `<li>${esc(d)}</li>`).join("")}</ul></div>
+      <ul class="small text-muted mb-0 ps-3" style="max-height:35vh;overflow:auto">${o.details.map((d) => `<li>${esc(d)}</li>`).join("")}</ul></div>
     <label class="cp-field-label" for="otp-code">6-digit code</label>
     <input id="otp-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" class="form-control text-center fw-semibold ${o.error ? "is-invalid" : ""}"
       style="letter-spacing:.5em; font-size:20px" placeholder="••••••" value="${esc(o.code)}" data-action="otp-code" />
@@ -2570,6 +2619,1080 @@ function renderFixedForm() {
 }
 
 /* =====================================================================
+   Manual Portfolio Review: the team enters a client's (or family's) holdings by hand or from a CAS PDF, and
+   the dashboard recommends what to do with each one from Scheme Classification. The advisor has the last word.
+   A review is member → recommendation → asset type → holding. Every save needs TOTP and is kept as a version.
+   ===================================================================== */
+const REVIEW_PATH = "/research/manual-review";
+const REVIEW_AREA = "Manual Portfolio Review";
+const NOTE_WORDS = 50; // comment on a holding
+const REMARK_WORDS = 100; // remark at the end of a member's portfolio
+STORE.reviews = [];
+STORE.rms = [
+  ["Research Admin", "Research", "90000 00001"], ["Neha Kulkarni", "Research", "90000 00002"],
+  ["Rohit Bansal", "RM", "90000 00003"], ["Farah Siddiqui", "RM", "90000 00004"], ["Karan Mehta", "RM", "90000 00005"],
+].map(([name, role, mobile]) => ({ _id: nextId(), name, role, mobile }));
+const rmOf = (id) => STORE.rms.find((r) => r._id === id);
+
+// Unsaved work by review id ("new" for one never saved), so leaving the page doesn't lose it.
+const REVIEW_DRAFTS = {};
+
+const RECS = {
+  core: { label: "Satisfactory", color: "#198754" },
+  watch: { label: "Under-watch", color: "#d39e00" },
+  switch: { label: "Switch", color: "#0d6efd" },
+  redeem: { label: "Redemption", color: "#dc3545" },
+};
+// Under-watch and Status Quo are one recommendation ("watch"); only the wording the client sees differs.
+const WATCH_LABELS = ["Under-watch", "Status Quo"];
+const recLabel = (h) => (h.rec === "watch" ? h.clientLabel : RECS[h.rec].label);
+const REVIEW_SECTIONS = [["core", "Satisfactory"], ["watch", "Status Quo"], ["watch", "Under-watch"], ["switch", "Switch"], ["redeem", "Redemption"]];
+
+/* ---------- Dates, money and returns ---------- */
+const DAY = 864e5;
+const todayIso = () => new Date().toLocaleDateString("en-CA"); // YYYY-MM-DD in local time
+const addDays = (iso, n) => new Date(Date.parse(iso) + n * DAY).toISOString().slice(0, 10);
+const daysBetween = (from, to) => Math.round((Date.parse(to) - Date.parse(from)) / DAY);
+const addMonths = (iso, n) => {
+  const [y, m, d] = iso.split("-").map(Number);
+  const lastDay = new Date(Date.UTC(y, m + n, 0)).getUTCDate(); // 31 Jan + 1 month is 28/29 Feb
+  return new Date(Date.UTC(y, m - 1 + n, Math.min(d, lastDay))).toISOString().slice(0, 10);
+};
+const validDate = (v) => !isNaN(Date.parse(v)) && v >= "1990-01-01";
+const dayText = (iso) => new Date(iso + "T00:00:00").toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+// "1,50,000" → 150000; empty or not a number → null.
+const money = (v) => num(String(v ?? "").replace(/[₹,\s]/g, ""));
+const inr = (x) => (x === null ? "–" : `${Math.round(x) < 0 ? "−" : ""}₹${Math.abs(Math.round(x)).toLocaleString("en-IN")}`);
+const pct = (x) => `${x < 0 ? "−" : "+"}${Math.abs(x * 100).toFixed(1)}%`;
+const wordCount = (text) => (text.trim() ? text.trim().split(/\s+/).length : 0);
+const maskPan = (pan) => (pan ? `${pan.slice(0, 2)}XXXXX${pan.slice(7)}` : "");
+const sum = (list, get) => list.reduce((n, x) => n + (get(x) || 0), 0);
+const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
+// Yearly return that brings the flows ({ date, amount }, money in negative) to zero. null if there isn't one.
+function xirr(flows) {
+  const start = flows.map((f) => f.date).sort()[0];
+  const npv = (rate) => flows.reduce((n, f) => n + f.amount / (1 + rate) ** (daysBetween(start, f.date) / 365), 0);
+  let lo = -0.9999, hi = 100;
+  if (!flows.length || !(npv(lo) * npv(hi) < 0)) return null;
+  for (let i = 0; i < 100; i++) {
+    const mid = (lo + hi) / 2;
+    if (npv(lo) * npv(mid) <= 0) hi = mid; else lo = mid;
+  }
+  return (lo + hi) / 2;
+}
+
+// Units still held, oldest sold first (FIFO). Transactions out have negative units.
+function openLots(txns) {
+  const lots = [];
+  [...txns].sort((a, b) => a.date.localeCompare(b.date)).forEach((t) => {
+    if (t.units > 0) return lots.push({ date: t.date, units: t.units, cost: t.amount });
+    let sold = -t.units;
+    while (sold > 1e-6 && lots.length) {
+      const lot = lots[0];
+      const part = Math.min(sold, lot.units);
+      lot.cost -= lot.cost * (part / lot.units);
+      lot.units -= part;
+      sold -= part;
+      if (lot.units < 1e-6) lots.shift();
+    }
+  });
+  return lots;
+}
+
+const cashFlows = (h, date) => [...h.txns.map((t) => ({ date: t.date, amount: t.units > 0 ? -t.amount : t.amount })), { date, amount: h.current || 0 }];
+
+// Everything worked out for a holding on the review date. With transactions: average days, XIRR and the capital
+// gains if it were sold that day. Without them: gain, and CAGR over a year or absolute return below that.
+function calcHolding(h, date) {
+  if (h.txns) {
+    const lots = openLots(h.txns);
+    const invested = sum(lots, (l) => l.cost);
+    const units = sum(lots, (l) => l.units);
+    const days = invested ? Math.round(sum(lots, (l) => l.cost * daysBetween(l.date, date)) / invested) : null;
+    const gain = h.current === null ? null : h.current - invested;
+    let st = null, lt = null;
+    const tax = h.auto?.tax;
+    if (tax && gain !== null) {
+      const isLong = (l) => !tax.alwaysShort && date > addMonths(l.date, tax.stMonths);
+      const gainOf = (l) => (h.current * l.units) / units - l.cost;
+      lt = sum(lots.filter(isLong), gainOf);
+      st = gain - lt;
+    }
+    return { invested, current: h.current, days, gain, ret: h.current === null ? null : xirr(cashFlows(h, date)), retType: "XIRR", st, lt };
+  }
+  const days = h.investDate ? daysBetween(h.investDate, date) : null;
+  const gain = h.invested !== null && h.current !== null ? h.current - h.invested : null;
+  const abs = gain === null || !h.invested ? null : gain / h.invested;
+  const yearly = abs !== null && days > 365;
+  return { invested: h.invested, current: h.current, days, gain, ret: yearly ? (1 + abs) ** (365 / days) - 1 : abs, retType: yearly ? "CAGR" : "Abs.", st: null, lt: null };
+}
+
+// Totals of a set of holdings. Gain only counts holdings with both amounts; XIRR needs transactions on every one.
+function totalOf(holdings, date) {
+  const calcs = holdings.map((h) => calcHolding(h, date));
+  const both = calcs.filter((c) => c.gain !== null);
+  const known = (key) => calcs.some((c) => c[key] !== null);
+  const add = (key) => (known(key) ? sum(calcs, (c) => c[key]) : null);
+  const allTxns = holdings.length > 0 && holdings.every((h) => h.txns && h.current !== null);
+  const gain = both.length ? sum(both, (c) => c.gain) : null;
+  const base = sum(both, (c) => c.invested);
+  return {
+    count: holdings.length, invested: add("invested"), current: add("current"), gain, st: add("st"), lt: add("lt"),
+    ret: allTxns ? xirr(holdings.flatMap((h) => cashFlows(h, date))) : base ? gain / base : null, retType: allTxns ? "XIRR" : "Abs.",
+    days: allTxns && base ? Math.round(sum(calcs, (c) => c.days * c.invested) / base) : null, partial: both.length < calcs.length,
+  };
+}
+
+// Self-check of the money maths, on load.
+(function checkReviewMaths() {
+  const near = (a, b) => Math.abs(a - b) < 1e-3;
+  const txns = [{ date: "2024-01-01", units: 10, amount: 100 }, { date: "2025-06-01", units: 10, amount: 200 }, { date: "2025-07-01", units: -15, amount: 300 }];
+  console.assert(near(xirr([{ date: "2024-01-01", amount: -100 }, { date: "2024-12-31", amount: 110 }]), 0.1), "xirr: 10% in a year");
+  console.assert(xirr([{ date: "2024-01-01", amount: 100 }]) === null, "xirr: none without money in");
+  console.assert(openLots(txns).length === 1 && near(openLots(txns)[0].cost, 100), "FIFO: 5 of the newer units are left");
+  console.assert(addMonths("2024-01-31", 1) === "2024-02-29", "addMonths: stays inside the month");
+  const h = { txns: txns.slice(0, 2), current: 400, auto: { tax: { alwaysShort: false, stMonths: 12 } } };
+  const c = calcHolding(h, "2025-07-01");
+  console.assert(near(c.lt, 100) && near(c.st, 0) && c.gain === 100, "gains: older lot long-term, newer short-term");
+  const manual = { investDate: "2023-01-01", invested: 100, current: 121 };
+  console.assert(near(calcHolding(manual, "2024-12-31").ret, 0.1) && calcHolding(manual, "2023-06-01").retType === "Abs.", "CAGR over a year, absolute below");
+})();
+
+/* ---------- Recommendation logic: reads Satisfactory, Underwatch, Switch Target and Tax Settings ---------- */
+// All plans of a fund share its classification, so a direct or IDCW holding gets the fund's recommendation.
+const inSection = (h, kind) => STORE[kind].flatMap((p) => p.amcs).filter((s) => s.amcCode === h.amcCode && fundName(s.schemeName) === fundName(h.schemeName));
+const slim = (s) => (s ? { schemeCode: s.schemeCode, schemeName: s.schemeName, amcCode: s.amcCode, amcName: s.amcName } : null);
+// Switch: the AMC's prioritised schemes (a switch stays in the fund house). Redemption: the category's ranked Satisfactory schemes.
+const targetOptions = (h, rec) => (rec === "switch" ? amcSchemes(h.amcCode) : rec === "redeem" ? rankedSchemes(h.classCode, "core") : [])
+  .filter((s, i, all) => !(s.amcCode === h.amcCode && fundName(s.schemeName) === fundName(h.schemeName)) && all.findIndex((x) => x.schemeCode === s.schemeCode) === i);
+const defaultTarget = (h, rec) => {
+  const options = targetOptions(h, rec);
+  const preferred = rec === "switch" && switchTarget(h.amcCode);
+  return slim(options.find((s) => s.schemeCode === preferred?.schemeCode) || options[0]);
+};
+
+// Underwatch wins if a fund is in both sections. A fund in neither switches to its AMC's target, or is redeemed if there is none.
+function systemRec(h) {
+  const watched = inSection(h, "satellite");
+  const rec = watched.length ? "watch" : inSection(h, "core").length ? "core" : switchTarget(h.amcCode) ? "switch" : "redeem";
+  const why = watched.find((s) => s.reason);
+  const rule = taxRuleOf(h.classCode);
+  return {
+    rec, target: defaultTarget(h, rec),
+    reason: why ? (why.reason === OTHER ? why.reasonText : STORE.reasons.find((r) => r.title === why.reason)?.description) || "" : "",
+    tax: rule ? { alwaysShort: rule.alwaysShort, stMonths: rule.stMonths } : null,
+  };
+}
+const targetCode = (x) => x.target?.schemeCode;
+const isOverridden = (h) => h.rec !== h.auto.rec || targetCode(h) !== targetCode(h.auto);
+function applySystemRec(h) {
+  h.auto = systemRec(h);
+  h.rec = h.auto.rec;
+  h.target = h.auto.target;
+}
+
+// Holdings the current logic would treat differently from what the review holds.
+const staleHoldings = (r) => (r.generated ? r.members.flatMap((m) => m.holdings.map((h) => ({ m, h, now: systemRec(h) }))) : [])
+  .filter(({ h, now }) => now.rec !== h.auto.rec || targetCode(now) !== targetCode(h.auto) || JSON.stringify(now.tax) !== JSON.stringify(h.auto.tax));
+
+// The comment written by the system. It only uses what is saved on the holding, so a saved report never changes by itself.
+function autoNote(h) {
+  const target = h.target && fundName(h.target.schemeName);
+  if (h.rec === "core") return "On our Satisfactory list. Keep it, and keep your SIPs going.";
+  if (h.rec === "watch") return h.clientLabel === "Status Quo" ? "Hold it as it is. No change is needed for now."
+    : `${h.auto.reason ? `${h.auto.reason} ` : ""}Hold it, but don't add fresh money until we review it again.`;
+  if (h.rec === "switch") return target ? `Move to ${target}, our recommended scheme in the same fund house.` : "Move to a recommended scheme in the same fund house.";
+  return `Not on our recommended list. Redeem it${target ? ` and reinvest in ${target}` : ""}.`;
+}
+const noteOf = (h) => h.note ?? autoNote(h); // note: null = system comment, "" = left empty on purpose
+
+/* ---------- Remarks: numbered per member, and cited by number on the holdings they are about ---------- */
+const ELSS_CODE = 5;
+function systemRemarks(m, date) {
+  const by = (...recs) => m.holdings.filter((h) => recs.includes(h.rec));
+  const watch = by("watch"), move = by("switch", "redeem"), elss = move.filter((h) => h.classCode === ELSS_CODE);
+  const taxed = move.map((h) => ({ h, c: calcHolding(h, date) })).filter(({ c }) => c.st !== null);
+  const st = sum(taxed, ({ c }) => c.st), lt = sum(taxed, ({ c }) => c.lt);
+  const labels = [...new Set(watch.map(recLabel))].join(" and ");
+  return [
+    ["watch", watch, `Funds marked ${labels} can stay in the portfolio. Please don't add fresh money to them until our next review.`],
+    ["switch", by("switch"), "A switch stays within the same fund house, and is taxed like a sale."],
+    ["gains", taxed.map(({ h }) => h), `If these funds are sold on ${dayText(date)}, the estimated capital gain is ${inr(st + lt)}: ${inr(st)} short-term and ${inr(lt)} long-term, before exit load and tax.`],
+    ["elss", elss, "ELSS units are locked in for 3 years from each purchase, so only the unlocked units can be moved."],
+  ].filter(([, holdings]) => holdings.length).map(([key, holdings, text]) => ({ id: key, key, text, refs: holdings.map((h) => h.id), system: true }));
+}
+// m.remarks holds only what the advisor wrote or changed; m.hidden the system remarks they removed.
+function remarksOf(m, date) {
+  const system = systemRemarks(m, date);
+  const keys = ["watch", "switch", "gains", "elss"];
+  return [...keys.map((k) => m.remarks.find((x) => x.key === k) || (!m.hidden.includes(k) && system.find((x) => x.key === k))).filter(Boolean),
+    ...m.remarks.filter((x) => !x.key)];
+}
+// The advisor's own copy of a remark: a system remark becomes theirs the first time they change it.
+function ownRemark(m, id) {
+  let own = m.remarks.find((x) => x.id === id);
+  if (!own) {
+    const { key, text, refs } = remarksOf(m, S.r.date).find((x) => x.id === id);
+    own = { id, key, text, refs: [...refs] };
+    m.remarks.push(own);
+  }
+  return own;
+}
+const citesOf = (h, remarks) => remarks.flatMap((x, i) => (x.refs.includes(h.id) ? [i + 1] : []));
+
+/* ---------- The review ---------- */
+const blankReview = () => ({ members: [], headId: null, rmId: STORE.rms[0]._id, date: todayIso(), generated: false, log: [] });
+const newMember = (f) => ({ id: nextId(), name: f.name.trim(), pan: f.pan.trim(), email: f.email.trim(), holdings: [], remarks: [], hidden: [] });
+const headOf = (r) => r.members.find((m) => m.id === r.headId) || r.members[0];
+const reviewName = (r) => (r.members.length ? `${headOf(r).name}${r.members.length > 1 ? " Family" : ""}` : "New review");
+const allHoldings = (r) => r.members.flatMap((m) => m.holdings);
+
+// The report in its reading order: member → recommendation → asset type → holding. The page, PDF and Excel all use this.
+const reportModel = (r) => r.members.map((m) => {
+  const remarks = remarksOf(m, r.date);
+  return {
+    m, remarks, total: totalOf(m.holdings, r.date),
+    sections: REVIEW_SECTIONS.map(([rec, label]) => {
+      const holdings = m.holdings.filter((h) => h.rec === rec && recLabel(h) === label);
+      return { rec, label, total: totalOf(holdings, r.date), groups: ASSET_TYPES.map((asset) => ({ asset, holdings: holdings.filter((h) => h.assetType === asset) })).filter((g) => g.holdings.length) };
+    }).filter((s) => s.groups.length),
+  };
+});
+
+// First problem that stops a review from being generated or saved, or "".
+function reviewError(r) {
+  if (!r.members.length) return "Add a member first.";
+  const empty = r.members.find((m) => !m.holdings.length);
+  if (empty) return `Add at least one holding for ${empty.name}, or remove this member.`;
+  for (const m of r.members) {
+    for (const h of m.holdings) {
+      const last = h.txns ? h.txns.map((t) => t.date).sort().pop() : h.investDate;
+      if (last && last > r.date) return `${m.name}: ${fundName(h.schemeName)} has a date after the review date.`;
+      if (wordCount(h.note || "") > NOTE_WORDS) return `${m.name}: shorten the comment on ${fundName(h.schemeName)} to ${NOTE_WORDS} words.`;
+      if (r.generated && h.rec === "switch" && !h.target) return `${m.name}: choose a target scheme for ${fundName(h.schemeName)}, or change its recommendation.`;
+    }
+    if (!r.generated) continue;
+    const remarks = remarksOf(m, r.date);
+    const blank = remarks.findIndex((x) => !x.text.trim());
+    if (blank >= 0) return `${m.name}: remark ${blank + 1} is empty. Write it or remove it.`;
+    const long = remarks.findIndex((x) => wordCount(x.text) > REMARK_WORDS);
+    if (long >= 0) return `${m.name}: shorten remark ${long + 1} to ${REMARK_WORDS} words.`;
+  }
+  return "";
+}
+
+const recText = (h) => `${recLabel(h)}${h.target ? ` → ${fundName(h.target.schemeName)}` : ""}`;
+// What a save changes, line by line, for the log and the mail.
+function reviewChanges(was, r) {
+  if (!was) {
+    const n = (rec) => allHoldings(r).filter((h) => h.rec === rec).length;
+    return [`${plural(r.members.length, "member")}: ${r.members.map((m) => m.name).join(", ")}`,
+      `${plural(allHoldings(r).length, "holding")}: ${Object.keys(RECS).filter(n).map((k) => `${n(k)} ${RECS[k].label}`).join(", ")}`,
+      `Reviewer / RM: ${rmOf(r.rmId).name} · review date ${dayText(r.date)}`];
+  }
+  const out = [];
+  if (reviewName(was) !== reviewName(r)) out.push(`Report name: ${reviewName(was)} → ${reviewName(r)}`);
+  if (was.rmId !== r.rmId) out.push(`Reviewer / RM: ${rmOf(was.rmId).name} → ${rmOf(r.rmId).name}`);
+  if (was.date !== r.date) out.push(`Review date: ${dayText(was.date)} → ${dayText(r.date)}`);
+  was.members.filter((m) => !r.members.some((x) => x.id === m.id)).forEach((m) => out.push(`Removed member ${m.name}`));
+  r.members.forEach((m) => {
+    const old = was.members.find((x) => x.id === m.id);
+    if (!old) return out.push(`Added member ${m.name} with ${plural(m.holdings.length, "holding")}`);
+    const say = (text) => out.push(`${m.name}: ${text}`);
+    if (["name", "pan", "email"].some((k) => old[k] !== m[k])) say("member details changed");
+    old.holdings.filter((h) => !m.holdings.some((x) => x.id === h.id)).forEach((h) => say(`removed ${h.schemeName}`));
+    m.holdings.forEach((h) => {
+      const o = old.holdings.find((x) => x.id === h.id);
+      if (!o) return say(`added ${h.schemeName} (${recText(h)})`);
+      const facts = (x) => JSON.stringify([x.schemeCode, x.investDate, x.invested, x.current, x.txns, x.auto.tax]);
+      if (facts(o) !== facts(h)) say(`${fundName(h.schemeName)}: holding details updated`);
+      if (recText(o) !== recText(h)) say(`${fundName(h.schemeName)}: ${recText(o)} changed to ${recText(h)}`);
+      else if (noteOf(o) !== noteOf(h)) say(`${fundName(h.schemeName)}: comment edited`);
+    });
+    const remarks = (x, rev) => JSON.stringify(remarksOf(x, rev.date).map(({ text, refs }) => [text, refs]));
+    if (remarks(old, was) !== remarks(m, r)) say("remarks updated");
+  });
+  return out;
+}
+
+/* ---------- Page state ---------- */
+const savedReview = () => STORE.reviews.find((r) => r._id === S.id);
+const reviewDirty = () => Boolean(REVIEW_DRAFTS[S.id]);
+const touchReview = () => { REVIEW_DRAFTS[S.id] = S.r; };
+const curMember = () => S.r.members.find((m) => m.id === S.memberId) || S.r.members[0];
+const holdingById = (id) => allHoldings(S.r).find((h) => h.id === id);
+// A small yes/no box in this module: `run` happens on yes.
+const askReview = (title, text, yes, run) => { S.ask = { title, text, yes, run }; };
+
+function openReview(id, state) {
+  const saved = STORE.reviews.find((r) => r._id === id);
+  if (id !== "new" && !saved) return false;
+  S = {
+    page: "review", id, r: REVIEW_DRAFTS[id] || (saved ? structuredClone(saved) : blankReview()), edit: id === "new" || Boolean(state?.edit), memberId: null,
+    openTx: {}, memberForm: null, holdingForm: null, cas: null, ask: null, rerun: false,
+  };
+  return true;
+}
+
+function saveReview() {
+  const r = S.r;
+  const error = reviewError(r);
+  if (error) return toast(error);
+  const was = savedReview();
+  const details = reviewChanges(was, r);
+  if (!details.length) return toast("Nothing has changed since the last save");
+  const id = S.id;
+  const version = r.log.length + 1;
+  secure(REVIEW_AREA, `${was ? `Updated review to v${version}` : "Created review"} · ${reviewName(r)}`, details, () => {
+    // Each version keeps its own copy of the report, so what a client was given can always be opened again.
+    const { log, ...report } = structuredClone(r);
+    const entry = { version, at: new Date().toISOString(), actor: ACTOR, details, report };
+    const _id = was ? was._id : nextId();
+    const next = { ...report, _id, log: [...log, entry] };
+    STORE.reviews = [next, ...STORE.reviews.filter((x) => x._id !== _id)];
+    delete REVIEW_DRAFTS[id];
+    toast(`Review saved as v${version}`);
+    navigate(`${REVIEW_PATH}/${_id}`);
+  });
+}
+
+function deleteReview() {
+  const r = savedReview();
+  secure(REVIEW_AREA, `Deleted review · ${reviewName(r)}`, [`${plural(r.members.length, "member")}, ${plural(allHoldings(r).length, "holding")}`, `All ${plural(r.log.length, "version")} removed`], () => {
+    STORE.reviews = STORE.reviews.filter((x) => x !== r);
+    delete REVIEW_DRAFTS[r._id];
+    toast("Review deleted");
+    navigate(REVIEW_PATH);
+  });
+}
+
+function generateReview() {
+  const error = reviewError(S.r);
+  if (error) return toast(error);
+  api(() => {
+    allHoldings(S.r).forEach(applySystemRec);
+    S.r.generated = true;
+    touchReview();
+    window.scrollTo(0, 0);
+    toast("Recommendations ready. Check them, then save.");
+  });
+}
+
+// Runs the current logic again. The advisor's own choices, comments and remarks stay; everything else follows the system.
+function rerunReview() {
+  staleHoldings(S.r).forEach(({ h, now }) => {
+    const own = isOverridden(h);
+    h.auto = now;
+    if (!own) { h.rec = now.rec; h.target = now.target; }
+  });
+  S.rerun = false;
+  S.edit = true;
+  touchReview();
+  toast("Recommendations updated. Check them, then save.");
+}
+
+/* ---------- Scheme search ---------- */
+const ALL_SCHEMES = AMCS.flatMap((a) => Object.entries(CATEGORIES).flatMap(([assetType, categories]) => categories.flatMap((c) =>
+  schemesOf(a, c).map((s) => ({ schemeCode: s.schemecode, schemeName: s.s_name, amcCode: a.amc_code, amcName: a.amc_name, classCode: c.classcode, assetType })))));
+const planRank = (s) => ["Regular Plan - Growth", "Regular Plan - IDCW", "Direct Plan - Growth", "Direct Plan - IDCW"].findIndex((p) => s.schemeName.endsWith(p));
+// Every typed word must start a word of the scheme or AMC name, so "sbi large cap reg(g)" finds the Regular Growth plan.
+function searchSchemes(query) {
+  const words = (text) => text.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+  const wanted = words(query);
+  if (!wanted.length) return [];
+  return ALL_SCHEMES.filter((s) => { const have = words(`${s.schemeName} ${s.amcName}`); return wanted.every((w) => have.some((x) => x.startsWith(w))); })
+    .sort((a, b) => planRank(a) - planRank(b) || a.schemeName.localeCompare(b.schemeName));
+}
+
+/* ---------- CAS upload ---------- */
+const CAS_TYPES = { summary: "CAS summary", transactions: "CAS transactions" };
+// Prototype only: stands in for the CAS parser. Gives a mix of holdings that covers every recommendation.
+function sampleCas(member, type, date) {
+  const seed = [...member.name].reduce((n, c) => n + c.charCodeAt(0), 0);
+  const pick = (rec, n) => {
+    const pool = ALL_SCHEMES.filter((s) => s.schemeName.endsWith("Regular Plan - Growth") && systemRec(s).rec === rec);
+    const byAsset = ASSET_TYPES.flatMap((t) => { const list = pool.filter((s) => s.assetType === t); return list.length ? [list[seed % list.length]] : []; });
+    return [...byAsset, ...pool.filter((s) => !byAsset.includes(s))].slice(0, n);
+  };
+  return [...pick("core", 5), ...pick("watch", 2), ...pick("switch", 2), ...pick("redeem", 2)].map((s, i) => {
+    const months = 8 + ((seed + i * 11) % 30);
+    const amount = 2500 * (1 + ((seed + i) % 5));
+    const growth = s.assetType === "Debt" ? 0.0055 : [0.012, 0.004, 0.015, -0.003][(seed + i) % 4];
+    const navAt = (k) => 20 + i * 13 + (20 + i * 13) * growth * k;
+    const txns = Array.from({ length: months }, (_, k) => {
+      const units = Number((amount / navAt(k)).toFixed(3));
+      return { date: addMonths(date, k - months), type: k ? "SIP" : "Purchase", amount, nav: navAt(k), units };
+    });
+    if (i % 4 === 1) { // a part redemption, so first-in-first-out matters
+      const units = Number((txns[0].units * 1.5).toFixed(3));
+      txns.push({ date: addDays(date, -12), type: "Redemption", amount: Math.round(units * navAt(months)), nav: navAt(months), units: -units });
+    }
+    const lots = openLots(txns);
+    const current = Math.round(sum(lots, (l) => l.units) * navAt(months));
+    const row = { ...s, folio: String(40000000 + ((seed * 7919 + i * 104729) % 9999999)), source: type, current };
+    return type === "transactions" ? { ...row, txns } : { ...row, invested: Math.round(sum(lots, (l) => l.cost)) };
+  });
+}
+const newHolding = (h) => ({ id: nextId(), folio: "", source: "manual", investDate: "", invested: null, current: null, txns: null, clientLabel: WATCH_LABELS[0], note: null, ...h });
+
+// Fills a member's holdings from a CAS. A scheme already listed is updated in place, keeping the advisor's choices.
+// Earlier CAS rows missing from this one were sold, so they go; other manual rows stay.
+function applyCas(m, rows) {
+  const same = (a) => (b) => a.schemeCode === b.schemeCode;
+  const updated = m.holdings.filter((h) => rows.some(same(h))).length;
+  m.holdings = [
+    ...m.holdings.filter((h) => h.source === "manual" && !rows.some(same(h))),
+    ...rows.map((row) => {
+      const old = m.holdings.find(same(row));
+      const h = old ? { ...old, ...row, source: old.txns ? "transactions" : row.source } : newHolding(row);
+      if (S.r.generated && !old) applySystemRec(h);
+      return h;
+    }),
+  ];
+  return updated;
+}
+
+/* ---------- List page ---------- */
+function renderReviewList() {
+  const query = S.search.trim().toLowerCase();
+  const rows = STORE.reviews.filter((r) => [reviewName(r), rmOf(r.rmId).name, ...r.members.map((m) => m.name)].some((t) => t.toLowerCase().includes(query)));
+  let html = pageHeader("fa-clipboard-check", REVIEW_AREA,
+    `<a href="#${REVIEW_PATH}/new" class="btn btn-primary cp-fetch-btn text-white"><i class="fas fa-plus me-2"></i>${REVIEW_DRAFTS.new ? "Continue new review" : "Start new review"}</a>`);
+  html += `<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div class="input-group cp-search"><span class="input-group-text bg-white"><i class="fas fa-search"></i></span>
+      <input id="mr-search" type="search" class="form-control" placeholder="Search client or RM" value="${esc(S.search)}" data-action="mr-search" /></div>
+    <span class="text-muted small">${query ? `${rows.length} of ${STORE.reviews.length}` : rows.length} ${STORE.reviews.length === 1 ? "portfolio" : "portfolios"}</span></div>`;
+  if (!STORE.reviews.length) return html + card(`<div class="cp-empty">No portfolios reviewed yet. Start a new review to add one.</div>`);
+  if (!rows.length) return html + card(`<div class="cp-empty">No portfolio matches “${esc(S.search)}”.</div>`);
+  const button = (r, action, icon, title, extra = "") => `<button type="button" class="cp-icon-btn ms-1" title="${title}" aria-label="${title}: ${esc(reviewName(r))}" data-action="${action}" data-id="${r._id}" ${extra}><i class="fas ${icon}"></i></button>`;
+  return html + `<div class="cp-list"><div class="table-responsive"><table class="table cp-table align-middle mb-0">
+    <thead><tr><th>Portfolio</th><th>Recommendations</th><th class="text-end">Current value</th><th>Reviewed</th><th></th></tr></thead>
+    <tbody>${rows.map((r) => {
+      const stale = staleHoldings(r).length;
+      const total = totalOf(allHoldings(r), r.date);
+      return `<tr>
+        <td><a href="#${REVIEW_PATH}/${r._id}" class="cp-scheme-name">${esc(reviewName(r))}</a>
+          <span class="d-block text-muted cp-xs">${r.members.length > 1 ? `${esc(r.members.map((m) => m.name).join(", "))} · ` : ""}${plural(total.count, "holding")}</span>
+          ${stale ? `<span class="cp-needed mt-1" title="The recommendation logic has changed since this review">Re-review: ${stale} would change</span>` : ""}
+          ${REVIEW_DRAFTS[r._id] ? `<span class="cp-needed mt-1">Unsaved changes</span>` : ""}</td>
+        <td><div class="d-flex flex-wrap gap-2">${recCounts(allHoldings(r))}</div></td>
+        <td class="text-end text-nowrap">${inr(total.current)}</td>
+        <td class="small text-nowrap">${dayText(r.date)} · v${r.log.length}<span class="d-block text-muted cp-xs">${esc(rmOf(r.rmId).name)}</span></td>
+        <td class="text-end text-nowrap">
+          ${button(r, "mr-open", "fa-eye", "View")}${button(r, "mr-open", "fa-pen", "Edit", 'data-edit="1"')}
+          ${button(r, "mr-download", "fa-file-excel", "Download Excel", 'data-type="xlsx"')}${button(r, "mr-download", "fa-file-pdf", "Download PDF", 'data-type="pdf"')}</td></tr>`;
+    }).join("")}</tbody></table></div></div>`;
+}
+
+const recDot = (rec) => `<span class="cp-dot" style="background:${RECS[rec].color}"></span>`;
+const recCounts = (holdings) => REVIEW_SECTIONS.map(([rec, label]) => [rec, label, holdings.filter((h) => h.rec === rec && recLabel(h) === label).length]).filter(([, , n]) => n)
+  .map(([rec, label, n]) => `<span class="d-inline-flex align-items-center gap-1 small text-nowrap">${recDot(rec)}${n} ${label}</span>`).join("");
+
+/* ---------- Review page ---------- */
+function renderReview() {
+  const { r, edit } = S;
+  const dirty = reviewDirty();
+  const saved = savedReview();
+  const mode = (value, icon, label) => `<button type="button" class="btn btn-sm ${edit === value ? "btn-primary" : "btn-outline-primary"}" aria-pressed="${edit === value}" data-action="mr-mode" data-edit="${value ? 1 : ""}"><i class="fas ${icon} me-1"></i>${label}</button>`;
+  const download = (type, icon, label) => `<button type="button" class="btn btn-sm btn-outline-primary" data-action="mr-download" data-type="${type}" data-id="${S.id}" ${dirty || !saved ? 'disabled title="Save first, so the file matches the saved review"' : ""}><i class="fas ${icon} me-1"></i>${label}</button>`;
+  const right = r.generated ? `<div class="d-flex flex-wrap align-items-center gap-2">
+      <div class="btn-group" role="group" aria-label="Mode">${mode(false, "fa-eye", "Preview")}${mode(true, "fa-pen", "Edit")}</div>
+      ${download("xlsx", "fa-file-excel", "Excel")}${download("pdf", "fa-file-pdf", "PDF")}
+      ${dirty ? `<button type="button" class="btn btn-sm btn-primary cp-fetch-btn" data-action="mr-save">Save</button>` : ""}</div>` : "";
+  let html = pageHeader("fa-clipboard-check", esc(reviewName(r)), right);
+  html += `<div class="d-flex flex-wrap align-items-center gap-3 mb-3 small"><a href="#${REVIEW_PATH}"><i class="fas fa-arrow-left me-1"></i>All reviews</a>
+    ${dirty ? `<span class="cp-needed">Unsaved changes</span><button type="button" class="btn btn-link btn-sm p-0" data-action="mr-discard">Discard</button>` : ""}</div>`;
+  const stale = staleHoldings(r).length;
+  if (stale) {
+    html += `<div class="alert alert-warning small d-flex flex-wrap align-items-center gap-2 mb-3"><i class="fas fa-sync-alt"></i>
+      <span class="flex-grow-1"><strong>The recommendation logic has changed since this review.</strong> ${plural(stale, "holding")} would change.</span>
+      <button type="button" class="btn btn-sm btn-warning" data-action="mr-rerun-open">See changes and re-review</button></div>`;
+  }
+  html += edit ? reviewEditBody(r) : reviewPreviewBody(r);
+  if (saved) {
+    html += card(`<h2 class="cp-q-title mb-3">Activity</h2>${[...saved.log].reverse().map((x) => `<div class="mr-log d-flex gap-3">
+        <span class="cp-tag align-self-start">v${x.version}</span>
+        <div class="flex-grow-1 small"><span class="cp-scheme-name">${esc(x.actor)}</span> <span class="text-muted">· ${dateTime(x.at)}</span>
+          <ul class="text-muted mb-0 ps-3">${x.details.map((d) => `<li>${esc(d)}</li>`).join("")}</ul></div>
+        <button type="button" class="cp-icon-btn" title="Download v${x.version} as PDF" aria-label="Download version ${x.version} as PDF" data-action="mr-download" data-type="pdf" data-id="${S.id}" data-version="${x.version}"><i class="fas fa-file-pdf"></i></button></div>`).join("")}`);
+    html += card(`<div class="d-flex flex-wrap align-items-center justify-content-between gap-3"><div><h2 class="cp-q-title">Delete this review</h2>
+      <p class="small text-muted mb-0">Removes the review and all its versions. You'll confirm with your authenticator code.</p></div>
+      <button type="button" class="btn btn-outline-danger" data-action="mr-delete"><i class="fas fa-trash-alt me-2"></i>Delete review</button></div>`);
+  }
+  return html + (S.memberForm ? memberDialog() : "") + (S.holdingForm ? holdingDialog() : "") + (S.cas ? casDialog() : "") + (S.rerun ? rerunDialog() : "") + (S.ask ? askDialog() : "");
+}
+
+const memberLine = (m) => [m.pan && `PAN ${maskPan(m.pan)}`, m.email].filter(Boolean).map(esc).join(" · ");
+
+function reviewEditBody(r) {
+  if (!r.members.length) {
+    return `<div class="cp-list mb-3"><div class="table-responsive"><table class="table cp-table mb-0">${holdingHead(true)}</table></div>
+      <div class="p-4 text-center"><p class="text-muted mb-3">Add a client to start entering their holdings.</p>
+        <button type="button" class="btn btn-primary cp-fetch-btn" data-action="mr-member-open"><i class="fas fa-user-plus me-2"></i>Add member</button></div></div>`;
+  }
+  const m = curMember();
+  const rm = rmOf(r.rmId);
+  const family = r.members.length > 1;
+  let html = card(`<div class="row g-3">
+    <div class="col-md-4"><label class="cp-field-label">Reviewer / RM</label>
+      <select class="form-select form-select-sm" data-action="mr-field" data-field="rmId">${rmOptions(r.rmId)}</select><span class="text-muted cp-xs">Mobile ${rm.mobile}</span></div>
+    <div class="col-md-4"><label class="cp-field-label" for="mr-date">Review date</label>
+      <input id="mr-date" type="date" class="form-control form-control-sm" max="${todayIso()}" value="${r.date}" data-action="mr-field" data-field="date" /></div>
+    ${family ? `<div class="col-md-4"><label class="cp-field-label">Family head</label>
+      <select class="form-select form-select-sm" data-action="mr-field" data-field="headId">${r.members.map((x) => `<option value="${x.id}" ${x === headOf(r) ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select>
+      <span class="text-muted cp-xs">The report is named ${esc(reviewName(r))}</span></div>` : ""}</div>`);
+  html += `<div class="cp-pills mb-3">${r.members.map((x) => `<button type="button" class="cp-pill ${x === m ? "active" : ""}" aria-pressed="${x === m}" data-action="mr-member-pick" data-id="${x.id}">
+      ${x === headOf(r) && family ? `<i class="fas fa-crown" title="Family head"></i>` : ""}${esc(x.name)}<span class="cp-xs">${x.holdings.length}</span></button>`).join("")}
+    <button type="button" class="cp-pill mr-add" data-action="mr-member-open"><i class="fas fa-user-plus"></i>Add member</button></div>`;
+  const total = totalOf(m.holdings, r.date);
+  html += card(`<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+      <div class="flex-grow-1"><h2 class="cp-q-title">${esc(m.name)}</h2><span class="text-muted small">${memberLine(m) || "No PAN or email added"}</span></div>
+      <button type="button" class="cp-icon-btn" title="Edit member" aria-label="Edit member" data-action="mr-member-open" data-id="${m.id}"><i class="fas fa-pen"></i></button>
+      <button type="button" class="cp-icon-btn danger" title="Remove member" aria-label="Remove member" data-action="mr-member-remove"><i class="fas fa-trash-alt"></i></button></div>
+    <div class="d-flex flex-wrap gap-2 mb-3">
+      <button type="button" class="btn btn-sm btn-primary" data-action="mr-holding-open"><i class="fas fa-plus me-1"></i>Add holding</button>
+      ${Object.entries(CAS_TYPES).map(([type, label]) => `<button type="button" class="btn btn-sm btn-outline-primary" data-action="mr-cas-open" data-type="${type}"><i class="fas fa-file-upload me-1"></i>Upload ${label} PDF</button>`).join("")}</div>
+    ${!m.holdings.length ? `<div class="mr-table table-responsive"><table class="table cp-table mb-0">${holdingHead(true)}</table></div><div class="cp-empty mt-2">No holdings yet. Add them one by one, or upload a CAS.</div>`
+      : r.generated ? memberSections(reportModel({ ...r, members: [m] })[0], true)
+        : `<div class="mr-table table-responsive"><table class="table cp-table align-middle mb-0">${holdingHead(true)}<tbody>${m.holdings.map((h) => holdingRows(h, [], true)).join("")}${totalRow("Total", total, true)}</tbody></table></div>`}`);
+  if (!r.generated) {
+    html += `<div class="d-flex flex-wrap justify-content-end align-items-center gap-3 mb-3"><span class="text-muted small">Next: get a recommendation for every holding from Scheme Classification.</span>
+      <button type="button" class="btn btn-primary cp-fetch-btn" data-action="mr-generate"><i class="fas fa-magic me-2"></i>Generate review</button></div>`;
+  }
+  return html;
+}
+const rmOptions = (picked) => STORE.rms.map((x) => `<option value="${x._id}" ${x._id === picked ? "selected" : ""}>${esc(x.name)} (${x.role})</option>`).join("");
+
+function reviewPreviewBody(r) {
+  const members = reportModel(r);
+  const total = totalOf(allHoldings(r), r.date);
+  const rm = rmOf(r.rmId);
+  const stat = (label, value, sub = "") => `<div class="mr-stat"><span class="cp-subhead mb-0">${label}</span><strong>${value}</strong>${sub ? `<span class="text-muted cp-xs">${sub}</span>` : ""}</div>`;
+  const amounts = (t) => `<td class="text-end">${inr(t.invested)}</td><td class="text-end">${inr(t.current)}</td><td class="text-end">${gainCell(t)}</td>`;
+  return card(`<div class="d-flex flex-wrap justify-content-between gap-2 mb-3"><div class="d-flex flex-wrap gap-3">${recCounts(allHoldings(r))}</div>
+      <span class="text-muted small">Reviewed on ${dayText(r.date)} by ${esc(rm.name)} · ${rm.mobile}</span></div>
+    <div class="d-flex flex-wrap gap-4">${stat("Invested", inr(total.invested))}${stat("Current value", inr(total.current))}
+      ${stat("Gain / loss", inr(total.gain), total.ret === null ? "" : `${pct(total.ret)} ${total.retType}`)}
+      ${total.days === null ? "" : stat("Avg. days held", total.days.toLocaleString("en-IN"))}</div>
+    ${members.length > 1 ? `<div class="table-responsive mt-3"><table class="table cp-table align-middle mb-0"><thead><tr><th>Member</th><th>Holdings</th><th class="text-end">Invested</th><th class="text-end">Current</th><th class="text-end">Gain / loss</th></tr></thead>
+      <tbody>${members.map(({ m, total: t }) => `<tr><td>${esc(m.name)}${m === headOf(r) ? ` <span class="cp-tag">Family head</span>` : ""}</td><td>${t.count}</td>${amounts(t)}</tr>`).join("")}</tbody></table></div>` : ""}`)
+    + members.map((x) => card(`<h2 class="cp-q-title">${esc(x.m.name)}</h2><p class="text-muted small mb-3">${memberLine(x.m)}</p>${memberSections(x, false)}`)).join("");
+}
+
+/* ---------- Holdings tables, used by both modes ---------- */
+const COLS = 8;
+const holdingHead = (edit) => `<thead><tr><th>Scheme</th><th style="width:210px">Recommendation</th><th class="text-end" style="width:80px">Days held</th><th class="text-end" style="width:92px">Invested</th><th class="text-end" style="width:92px">Current</th>
+  <th class="text-end" style="width:98px">Gain / loss</th><th class="text-end" style="width:112px">Capital gains</th><th style="width:84px">${edit ? "" : `<span class="visually-hidden">Transactions</span>`}</th></tr></thead>`;
+// A member's total has no scheme or recommendation, so its heading is the member's name. Same widths as above, to line up.
+const memberTotalHead = (m, t) => `<thead><tr><th colspan="2" class="text-truncate">${esc(m.name)}</th><th class="text-end" style="width:80px">${t.days === null ? "" : "Avg. days"}</th><th class="text-end" style="width:92px">Invested</th>
+  <th class="text-end" style="width:92px">Current</th><th class="text-end" style="width:98px">Gain / loss</th><th class="text-end" style="width:112px">Capital gains</th><th style="width:84px"></th></tr></thead>`;
+const gainCell = (c) => (c.gain === null ? "–" : `<span class="${c.gain < 0 ? "text-danger" : "text-success"}">${inr(c.gain)}</span>${c.ret === null ? "" : `<span class="d-block text-muted cp-xs">${pct(c.ret)} ${c.retType}</span>`}`);
+const taxCell = (c) => (c.st === null ? "–" : `<span class="d-block">ST ${inr(c.st)}</span><span class="d-block">LT ${inr(c.lt)}</span>`);
+const totalRow = (label, t) => `<tr class="mr-total"><td colspan="2">${label}${t.partial && t.gain !== null ? `<span class="d-block text-muted cp-xs fw-normal">Gain / loss leaves out holdings without both amounts</span>` : ""}</td>
+  <td class="text-end">${t.days ?? ""}</td><td class="text-end">${inr(t.invested)}</td><td class="text-end">${inr(t.current)}</td><td class="text-end">${gainCell(t)}</td><td class="text-end small">${taxCell(t)}</td><td></td></tr>`;
+
+function memberSections({ m, sections, remarks, total }, edit) {
+  let html = sections.map((s) => `<div class="mr-section"><h3 class="d-flex align-items-center gap-2">${recDot(s.rec)}${s.label}<span class="text-muted cp-xs fw-normal">${plural(s.total.count, "holding")}</span></h3>
+    <div class="mr-table table-responsive"><table class="table cp-table align-middle mb-0">${holdingHead(edit)}<tbody>
+      ${s.groups.map((g) => `<tr class="cp-group-row"><td colspan="${COLS}" class="small fw-semibold"><i class="fas ${ASSET_TYPE_ICONS[g.asset]} me-2"></i>${g.asset}</td></tr>${g.holdings.map((h) => holdingRows(h, remarks, edit)).join("")}`).join("")}
+      ${totalRow(`${s.label} total`, s.total)}</tbody></table></div></div>`).join("");
+  if (sections.length > 1) html += `<div class="mr-table table-responsive mt-3"><table class="table cp-table align-middle mb-0">${memberTotalHead(m, total)}<tbody>${totalRow(`Total of ${plural(total.count, "holding")}`, total)}</tbody></table></div>`;
+  return html + remarksBlock(m, remarks, edit);
+}
+
+function holdingRows(h, remarks, edit) {
+  const c = calcHolding(h, S.r.date);
+  const cites = citesOf(h, remarks);
+  const open = S.openTx[h.id];
+  const plan = h.schemeName.split(" - ").slice(1).join(" - ");
+  const changed = h.rec && isOverridden(h);
+  let rec = `<span class="text-muted small">After you generate</span>`;
+  if (h.rec && edit) {
+    const options = targetOptions(h, h.rec);
+    // A target that has since left the lists stays selectable, so the saved choice is never dropped silently.
+    if (h.target && !options.some((s) => s.schemeCode === targetCode(h))) options.unshift(h.target);
+    rec = `<select class="form-select form-select-sm" aria-label="Recommendation" data-action="mr-rec" data-id="${h.id}">${Object.entries(RECS).map(([k, v]) => `<option value="${k}" ${h.rec === k ? "selected" : ""}>${v.label}</option>`).join("")}</select>
+      ${h.rec === "watch" ? `<div class="mt-1"><span class="text-muted cp-xs">Client sees</span><select class="form-select form-select-sm" aria-label="Label the client sees" data-action="mr-label" data-id="${h.id}">${WATCH_LABELS.map((l) => `<option ${h.clientLabel === l ? "selected" : ""}>${l}</option>`).join("")}</select></div>` : ""}
+      ${["switch", "redeem"].includes(h.rec) ? `<div class="mt-1"><span class="text-muted cp-xs">${h.rec === "switch" ? "Switch to" : "Reinvest in"}</span><select class="form-select form-select-sm" aria-label="Target scheme" data-action="mr-target" data-id="${h.id}">
+        <option value="">${h.rec === "switch" ? "Choose a target" : "No target"}</option>${options.map((s) => `<option value="${s.schemeCode}" ${s.schemeCode === targetCode(h) ? "selected" : ""}>${esc(s.schemeName)}</option>`).join("")}</select></div>` : ""}
+      ${changed ? `<div class="cp-xs mt-1">Changed by you. System: ${esc(recText({ ...h.auto, clientLabel: WATCH_LABELS[0] }))} <button type="button" class="btn btn-link cp-xs p-0" data-action="mr-rec-reset" data-id="${h.id}">Undo</button></div>` : ""}`;
+  } else if (h.rec) {
+    rec = `<span class="d-inline-flex align-items-center gap-2 small fw-semibold">${recDot(h.rec)}${recLabel(h)}</span>${h.target ? `<span class="d-block small text-muted">${h.rec === "switch" ? "Switch to" : "Reinvest in"} ${esc(h.target.schemeName)}</span>` : ""}`;
+  }
+  const words = wordCount(noteOf(h));
+  const note = !h.rec ? "" : edit ? `<tr class="mr-note"><td colspan="${COLS}"><div class="d-flex gap-2 align-items-start">
+      <textarea id="mr-note-${h.id}" rows="1" class="form-control form-control-sm" aria-label="Comment on ${esc(h.schemeName)}" placeholder="No comment" data-action="mr-note" data-id="${h.id}">${esc(noteOf(h))}</textarea>
+      <span id="mr-note-${h.id}-n" class="cp-xs text-nowrap mt-2 ${words > NOTE_WORDS ? "text-danger" : "text-muted"}">${words} / ${NOTE_WORDS} words</span>
+      <button type="button" class="btn btn-link btn-sm text-nowrap ${h.note === null ? "invisible" : ""}" id="mr-note-${h.id}-reset" data-action="mr-note-reset" data-id="${h.id}">Use system text</button></div>
+      ${remarks.length ? `<div class="d-flex align-items-center gap-1 mt-1"><span class="text-muted cp-xs me-1">Remarks cited</span>${remarks.map((x, i) => `<button type="button" class="mr-cite ${cites.includes(i + 1) ? "on" : ""}" aria-pressed="${cites.includes(i + 1)}" aria-label="Cite remark ${i + 1}" data-action="mr-cite" data-id="${h.id}" data-remark="${x.id}">${i + 1}</button>`).join("")}</div>` : ""}</td></tr>`
+    : noteOf(h).trim() ? `<tr class="mr-note"><td colspan="${COLS}" class="small">${esc(noteOf(h))}</td></tr>` : "";
+  const txns = open && h.txns ? `<tr><td colspan="${COLS}" class="mr-txns"><table class="table table-sm small mb-0"><thead><tr><th>Date</th><th>Type</th><th class="text-end">Amount</th><th class="text-end">NAV</th><th class="text-end">Units</th></tr></thead>
+      <tbody>${h.txns.map((t) => `<tr><td>${dayText(t.date)}</td><td>${esc(t.type)}</td><td class="text-end">${inr(t.amount)}</td><td class="text-end">${t.nav.toFixed(2)}</td><td class="text-end">${t.units.toFixed(3)}</td></tr>`).join("")}</tbody></table></td></tr>` : "";
+  return `<tr id="mr-row-${h.id}" class="mr-row ${S.flash === h.id ? "cp-flash" : ""}">
+    <td><div class="d-flex gap-2">${logo(h.amcCode, h.amcName)}<div><span class="cp-scheme-name">${esc(fundName(h.schemeName))}</span>${cites.length && !edit ? `<sup class="ms-1">[${cites.join(", ")}]</sup>` : ""}
+      <span class="d-block text-muted cp-xs">${esc(plan)} · ${h.assetType} · ${esc(categoryLabelOf(h.classCode))}${h.folio ? ` · Folio ${esc(h.folio)}` : ""}</span></div></div></td>
+    <td>${rec}</td><td class="text-end">${c.days === null ? "–" : `${c.days.toLocaleString("en-IN")}${h.txns ? `<span class="d-block text-muted cp-xs">average</span>` : ""}`}</td>
+    <td class="text-end">${inr(c.invested)}</td><td class="text-end">${inr(c.current)}</td><td class="text-end">${gainCell(c)}</td>
+    <td class="text-end small">${h.rec && h.txns && !h.auto.tax ? `<span class="cp-needed" title="Set it in Settings → Category Settings">No tax rule</span>` : taxCell(c)}</td>
+    <td class="text-end text-nowrap">${h.txns ? `<button type="button" class="cp-icon-btn" title="${open ? "Hide" : "Show"} transactions" aria-label="Transactions" aria-expanded="${Boolean(open)}" data-action="mr-tx" data-id="${h.id}"><i class="fas fa-chevron-${open ? "up" : "down"}"></i></button>` : ""}
+      ${edit ? `<div class="mt-1"><button type="button" class="cp-icon-btn" title="Edit holding" aria-label="Edit holding" data-action="mr-holding-open" data-id="${h.id}"><i class="fas fa-pen"></i></button>
+        <button type="button" class="cp-icon-btn danger" title="Remove holding" aria-label="Remove holding" data-action="mr-holding-remove" data-id="${h.id}"><i class="fas fa-trash-alt"></i></button></div>` : ""}</td></tr>${note}${txns}`;
+}
+
+function remarksBlock(m, remarks, edit) {
+  if (!edit) return remarks.length ? `<div class="mr-section"><h3>Remarks</h3><ol class="small mb-0 ps-3">${remarks.map((x) => `<li class="mb-1">${esc(x.text)}</li>`).join("")}</ol></div>` : "";
+  return `<div class="mr-section"><h3>Remarks for ${esc(m.name)}</h3>
+    <p class="text-muted small mb-2">Shown at the end of this member's portfolio. Cite them by number on any holding above.</p>
+    ${remarks.map((x, i) => {
+      const words = wordCount(x.text);
+      return `<div class="d-flex gap-2 align-items-start mb-2"><span class="cp-rank-num mt-1">${i + 1}.</span>
+        <textarea id="mr-remark-${x.id}" rows="2" class="form-control form-control-sm" aria-label="Remark ${i + 1}" data-action="mr-remark" data-id="${x.id}">${esc(x.text)}</textarea>
+        <span id="mr-remark-${x.id}-n" class="cp-xs text-nowrap mt-2 ${words > REMARK_WORDS ? "text-danger" : "text-muted"}">${words} / ${REMARK_WORDS} words</span>
+        ${x.key ? `<button type="button" id="mr-remark-${x.id}-reset" class="btn btn-link btn-sm text-nowrap ${x.system ? "invisible" : ""}" data-action="mr-remark-reset" data-id="${x.id}">Use system text</button>` : ""}
+        <button type="button" class="cp-icon-btn danger" title="Remove remark" aria-label="Remove remark ${i + 1}" data-action="mr-remark-remove" data-id="${x.id}"><i class="fas fa-trash-alt"></i></button></div>`;
+    }).join("")}
+    <button type="button" class="btn btn-sm btn-outline-primary" data-action="mr-remark-add"><i class="fas fa-plus me-1"></i>Add remark</button></div>`;
+}
+
+/* ---------- Dialogs ---------- */
+const PAN_FORMAT = /^[A-Z]{5}\d{4}[A-Z]$/;
+function memberError(f) {
+  const others = S.r.members.filter((m) => m.id !== f.id);
+  if (!f.name.trim()) return "Enter the member's name.";
+  if (others.some((m) => m.name.toLowerCase() === f.name.trim().toLowerCase())) return "This name is already in the review.";
+  if (f.pan && !PAN_FORMAT.test(f.pan)) return "PAN must look like ABCDE1234F.";
+  if (f.pan && others.some((m) => m.pan === f.pan)) return "This PAN is already in the review.";
+  if (f.email.trim() && !validEmail(f.email)) return "Enter a valid email address.";
+  if (f.first && !(validDate(f.date) && f.date <= todayIso())) return "Review date must be today or earlier.";
+  return "";
+}
+const formError = (error) => (error ? `<p class="small text-danger mb-0 mt-2" role="alert">${esc(error)}</p>` : "");
+
+function memberDialog() {
+  const f = S.memberForm;
+  const field = (name, label, attrs = "") => `<div class="mb-2"><label class="cp-field-label" for="mr-m-${name}">${label}</label>
+    <input id="mr-m-${name}" type="text" class="form-control form-control-sm" value="${esc(f[name])}" data-action="mr-member-field" data-field="${name}" ${attrs} /></div>`;
+  return `<div class="cp-modal"><div class="cp-modal-box" role="dialog" aria-modal="true" aria-label="Member">
+    <h6 class="mb-3">${f.id ? "Edit member" : "Add member"}</h6>
+    ${field("name", "Member name", 'maxlength="60" placeholder="As on the PAN card"')}
+    ${field("pan", "PAN (optional)", 'maxlength="10" placeholder="ABCDE1234F" style="text-transform:uppercase"')}
+    ${field("email", "Email (optional)", 'maxlength="100"')}
+    ${f.first ? `<div class="mb-2"><label class="cp-field-label">Reviewer / RM</label><select class="form-select form-select-sm" data-action="mr-member-field" data-field="rmId">${rmOptions(f.rmId)}</select></div>
+      <div class="mb-2"><label class="cp-field-label" for="mr-m-date">Review date</label><input id="mr-m-date" type="date" class="form-control form-control-sm" max="${todayIso()}" value="${f.date}" data-action="mr-member-field" data-field="date" /></div>` : ""}
+    ${formError(f.error)}${modalButtons("mr-close", "mr-member-save")}</div></div>`;
+}
+
+const schemeResults = (query) => {
+  const found = searchSchemes(query);
+  if (!query.trim()) return "";
+  if (!found.length) return `<p class="small text-muted mb-0 mt-2">No scheme matches “${esc(query)}”.</p>`;
+  return `<div class="cp-rank mt-2">${found.slice(0, 8).map((s) => `<button type="button" class="cp-rank-item" data-action="mr-scheme-pick" data-code="${s.schemeCode}">${logo(s.amcCode, s.amcName)}
+    <span class="cp-min-w-0"><span class="cp-scheme-name d-block small">${esc(s.schemeName)}</span><span class="text-muted cp-xs">${s.assetType} · ${esc(categoryLabelOf(s.classCode))}</span></span></button>`).join("")}</div>
+    ${found.length > 8 ? `<p class="text-muted cp-xs mb-0 mt-1">8 of ${found.length} shown. Type more to narrow it down.</p>` : ""}`;
+};
+
+// The form's fields as a holding, for the live figures and for saving.
+const holdingValues = (f) => ({ investDate: f.investDate, invested: money(f.invested), current: money(f.current), txns: f.txns });
+const holdingFigures = (f) => {
+  const c = calcHolding({ ...holdingValues(f), auto: null }, S.r.date);
+  return c.gain === null ? "Fills in once both amounts are entered" : `<strong>${inr(c.gain)}</strong>${c.ret === null ? "" : ` · ${pct(c.ret)} ${c.retType}`}`;
+};
+function holdingError(f) {
+  if (!f.scheme) return "Search and choose a scheme.";
+  const bad = (v, zeroOk) => String(v).trim() !== "" && (money(v) === null || money(v) < 0 || (!zeroOk && money(v) === 0));
+  if (!f.txns && bad(f.invested, false)) return "Invested value must be an amount above 0.";
+  if (bad(f.current, true)) return "Current value must be an amount, 0 or more.";
+  if (!f.txns && f.investDate && (!validDate(f.investDate) || f.investDate > S.r.date)) return `Investment date must be on or before the review date, ${dayText(S.r.date)}.`;
+  return "";
+}
+
+function holdingDialog() {
+  const f = S.holdingForm;
+  const s = f.scheme;
+  const plans = s ? ALL_SCHEMES.filter((x) => x.amcCode === s.amcCode && fundName(x.schemeName) === fundName(s.schemeName)) : [];
+  const amount = (field, label) => `<div class="col-sm-6"><label class="cp-field-label" for="mr-h-${field}">${label}</label><div class="input-group input-group-sm"><span class="input-group-text">₹</span>
+    <input id="mr-h-${field}" type="text" inputmode="decimal" class="form-control" value="${esc(f[field])}" data-action="mr-holding-field" data-field="${field}" /></div></div>`;
+  return `<div class="cp-modal"><div class="cp-modal-box cp-modal-wide" role="dialog" aria-modal="true" aria-label="Holding"><h6 class="mb-3">${f.id ? "Edit holding" : "Add holding"} · ${esc(curMember().name)}</h6>
+    <div class="cp-modal-scroll cp-tax-form">
+    ${s ? `<div class="cp-rank-item target mb-3">${logo(s.amcCode, s.amcName)}<span class="cp-min-w-0 flex-grow-1"><span class="cp-scheme-name d-block small">${esc(fundName(s.schemeName))}</span>
+        <span class="text-muted cp-xs">${s.assetType} · ${esc(categoryLabelOf(s.classCode))}</span></span>${f.source === "manual" ? `<button type="button" class="btn btn-link btn-sm" data-action="mr-scheme-clear">Change</button>` : ""}</div>
+      ${!f.id && curMember().holdings.some((h) => h.schemeCode === s.schemeCode) ? `<p class="small mb-2" style="color:#946200">This scheme is already in the list. Add it again only for another folio.</p>` : ""}
+      ${f.source === "manual" ? `<div class="mb-3"><label class="cp-field-label">Plan</label><select class="form-select form-select-sm" data-action="mr-plan">${plans.map((x) => `<option value="${x.schemeCode}" ${x.schemeCode === s.schemeCode ? "selected" : ""}>${esc(x.schemeName.split(" - ").slice(1).join(" - "))}</option>`).join("")}</select></div>` : ""}
+      <div class="row g-3">
+        ${f.txns ? `<div class="col-12"><p class="small text-muted mb-0">Days held, invested value and returns come from the ${f.txns.length} CAS transactions.</p></div>`
+          : `<div class="col-sm-6"><label class="cp-field-label" for="mr-h-days">Duration in days (optional)</label><input id="mr-h-days" type="text" inputmode="numeric" maxlength="5" class="form-control form-control-sm" value="${f.investDate ? daysBetween(f.investDate, S.r.date) : ""}" data-action="mr-holding-field" data-field="days" /></div>
+            <div class="col-sm-6"><label class="cp-field-label" for="mr-h-investDate">or investment date</label><input id="mr-h-investDate" type="date" class="form-control form-control-sm" max="${S.r.date}" value="${f.investDate}" data-action="mr-holding-field" data-field="investDate" /></div>
+            ${amount("invested", "Invested value (optional)")}`}
+        ${amount("current", "Current value (optional)")}
+        <div class="col-12"><span class="cp-field-label">Gain / loss</span><span id="mr-h-figures" class="small">${holdingFigures(f)}</span></div></div>`
+      : `<label class="cp-field-label" for="mr-h-search">Scheme</label><input id="mr-h-search" type="search" class="form-control form-control-sm" autocomplete="off" placeholder="e.g. SBI large cap fund Reg(G)" value="${esc(f.search)}" data-action="mr-scheme-search" />
+        <div id="mr-h-results">${schemeResults(f.search)}</div>`}
+    ${formError(f.error)}</div>
+    <div class="d-flex justify-content-end gap-2 mt-3"><button type="button" class="btn btn-sm btn-light" data-action="mr-close">Cancel</button>
+      ${f.id ? "" : `<button type="button" class="btn btn-sm btn-outline-primary" data-action="mr-holding-save" data-more="1" ${s ? "" : "disabled"}>Save and add another</button>`}
+      <button type="button" class="btn btn-sm btn-primary" data-action="mr-holding-save" ${s ? "" : "disabled"}>Save</button></div></div></div>`;
+}
+
+function casDialog() {
+  const { type, error } = S.cas;
+  return `<div class="cp-modal"><div class="cp-modal-box" role="dialog" aria-modal="true" aria-label="Upload ${CAS_TYPES[type]}"><h6 class="mb-1">Upload ${CAS_TYPES[type]} · ${esc(curMember().name)}</h6>
+    <p class="small text-muted">${type === "summary" ? "Fills in every scheme with its invested and current value." : "Fills in every scheme with its transactions, and works out average days, XIRR and capital gains."}
+      Schemes already listed are updated, and your recommendations and comments stay.</p>
+    <label class="cp-field-label" for="mr-cas-file">PDF file</label><input id="mr-cas-file" type="file" accept="application/pdf,.pdf" class="form-control form-control-sm mb-2" data-action="mr-cas-file" />
+    <label class="cp-field-label" for="mr-cas-pass">PDF password (if it has one)</label><input id="mr-cas-pass" type="password" autocomplete="off" class="form-control form-control-sm" />
+    <p class="cp-xs mt-2 mb-0" style="color:#946200"><i class="fas fa-flask me-1"></i>Prototype: the PDF isn't read. Sample holdings are filled in instead.</p>
+    ${formError(error)}
+    <div class="d-flex justify-content-end gap-2 mt-3"><button type="button" class="btn btn-sm btn-light" data-action="mr-close">Cancel</button><button type="button" class="btn btn-sm btn-primary" data-action="mr-cas-read">Fill in holdings</button></div></div></div>`;
+}
+
+function rerunDialog() {
+  const auto = (x) => recText({ ...x, clientLabel: WATCH_LABELS[0] });
+  return `<div class="cp-modal"><div class="cp-modal-box cp-modal-wide" role="dialog" aria-modal="true" aria-label="Re-review"><h6 class="mb-2">What the current logic would change</h6>
+    <div class="cp-modal-scroll"><table class="table table-sm small align-middle"><thead><tr><th>Holding</th><th>In this review</th><th>Now</th></tr></thead><tbody>
+      ${staleHoldings(S.r).map(({ m, h, now }) => `<tr><td><span class="cp-scheme-name">${esc(fundName(h.schemeName))}</span><span class="d-block text-muted cp-xs">${esc(m.name)}</span></td>
+        <td>${esc(auto(h.auto))}${isOverridden(h) ? `<span class="d-block text-muted cp-xs">Your choice stays: ${esc(recText(h))}</span>` : ""}</td>
+        <td>${auto(now) === auto(h.auto) ? "Tax rule changed" : esc(auto(now))}</td></tr>`).join("")}</tbody></table></div>
+    <p class="small text-muted mb-0">Recommendations you changed, and comments and remarks you wrote, stay as they are. Check that they still fit. Nothing is saved until you save the review.</p>
+    <div class="d-flex justify-content-end gap-2 mt-3"><button type="button" class="btn btn-sm btn-light" data-action="mr-close">Cancel</button><button type="button" class="btn btn-sm btn-primary" data-action="mr-rerun">Re-review</button></div></div></div>`;
+}
+
+const askDialog = () => `<div class="cp-modal"><div class="cp-modal-box" role="alertdialog" aria-modal="true" aria-label="${esc(S.ask.title)}"><h6 class="mb-2">${esc(S.ask.title)}</h6><p class="small text-muted mb-3">${esc(S.ask.text)}</p>
+  <div class="d-flex justify-content-end gap-2"><button type="button" class="btn btn-sm btn-light" data-action="mr-close">Cancel</button><button type="button" class="btn btn-sm btn-danger" data-action="mr-ask-yes">${esc(S.ask.yes)}</button></div></div></div>`;
+
+/* ---------- Downloads. The libraries load on the first download. ---------- */
+const loadScript = (src) => new Promise((resolve, reject) => {
+  if (document.querySelector(`script[src="${src}"]`)) return resolve();
+  const el = Object.assign(document.createElement("script"), { src, onload: resolve, onerror: () => { el.remove(); reject(new Error(`Could not load ${src}`)); } });
+  document.head.append(el);
+});
+const fileName = (r, version, ext) => `${reviewName(r)} - Portfolio Review - ${r.date} v${version}.${ext}`.replace(/[\\/:*?"<>|]/g, "");
+
+async function downloadReview(id, type, version) {
+  const saved = STORE.reviews.find((x) => x._id === id);
+  const entry = version ? saved.log.find((x) => x.version === version) : saved.log[saved.log.length - 1];
+  const loader = document.getElementById("loader");
+  loader.classList.add("show");
+  try {
+    await (type === "pdf" ? reviewPdf : reviewExcel)(entry.report, fileName(entry.report, entry.version, type));
+    toast(`${type === "pdf" ? "PDF" : "Excel"} downloaded`);
+  } catch (e) {
+    console.error(e);
+    toast("Couldn't create the file. Check your connection and try again.");
+  } finally {
+    loader.classList.remove("show");
+  }
+}
+
+async function reviewPdf(r, name) {
+  await loadScript("https://cdn.jsdelivr.net/npm/pdfmake@0.2.12/build/pdfmake.min.js");
+  await loadScript("https://cdn.jsdelivr.net/npm/pdfmake@0.2.12/build/vfs_fonts.js");
+  const right = (text, extra = {}) => ({ text, alignment: "right", ...extra });
+  const head = (cells) => cells.map(([text, isRight]) => ({ text, bold: true, color: "#012970", fillColor: "#f1f4fb", alignment: isRight ? "right" : "left" }));
+  const gain = (c) => (c.gain === null ? "–" : `${inr(c.gain)}${c.ret === null ? "" : `\n${pct(c.ret)} ${c.retType}`}`);
+  const tax = (c) => (c.st === null ? "–" : `ST ${inr(c.st)}\nLT ${inr(c.lt)}`);
+  const lines = { hLineWidth: () => 0.5, vLineWidth: () => 0, hLineColor: () => "#dfe5f1", paddingTop: () => 4, paddingBottom: () => 4 };
+  const figures = (c, bold) => [right(c.days === null ? "–" : String(c.days), { bold }), right(inr(c.invested), { bold }), right(inr(c.current), { bold }), right(gain(c), { bold }), right(tax(c), { bold })];
+  const columns = [["Scheme"], ["Recommendation"], ["Days", 1], ["Invested", 1], ["Current", 1], ["Gain / loss", 1], ["Capital gains", 1]];
+  const widths = ["*", 150, 40, 65, 65, 70, 75];
+  const members = reportModel(r);
+  const rm = rmOf(r.rmId);
+  const total = totalOf(allHoldings(r), r.date);
+
+  const content = [{ text: reviewName(r), fontSize: 18, bold: true, color: "#012970" }, { text: `Portfolio Review · ${dayText(r.date)} · Reviewed by ${rm.name}, ${rm.mobile}`, color: "#667085", margin: [0, 2, 0, 10] }];
+  if (members.length > 1) {
+    content.push({ layout: lines, margin: [0, 0, 0, 6], table: { headerRows: 1, widths: ["*", 60, 90, 90, 100], body: [head([["Member"], ["Holdings", 1], ["Invested", 1], ["Current", 1], ["Gain / loss", 1]]),
+      ...members.map(({ m, total: t }) => [`${m.name}${m === headOf(r) ? " (family head)" : ""}`, right(String(t.count)), right(inr(t.invested)), right(inr(t.current)), right(gain(t))]),
+      [{ text: "Family total", bold: true }, ...[String(total.count), inr(total.invested), inr(total.current), gain(total)].map((x) => right(x, { bold: true }))]] } });
+  }
+  members.forEach(({ m, sections, remarks, total: t }, i) => {
+    content.push({ text: m.name, fontSize: 14, bold: true, color: "#012970", margin: [0, 8, 0, 0], ...(i ? { pageBreak: "before" } : {}) });
+    if (m.pan) content.push({ text: `PAN ${maskPan(m.pan)}`, color: "#667085" });
+    sections.forEach((s) => {
+      // The section's name is a header row, so it repeats on the next page and never sits alone at the foot of one.
+      const body = [[{ text: s.label, fontSize: 11, bold: true, color: RECS[s.rec].color, colSpan: columns.length }, ...Array(columns.length - 1).fill("")], head(columns)];
+      s.groups.forEach((g) => {
+        body.push([{ text: g.asset, bold: true, colSpan: columns.length, fillColor: "#fafbff" }, ...Array(columns.length - 1).fill("")]);
+        g.holdings.forEach((h) => {
+          const cites = citesOf(h, remarks);
+          body.push([
+            { stack: [{ text: [{ text: h.schemeName, bold: true }, cites.length ? { text: ` [${cites.join(", ")}]`, color: "#4154f1", fontSize: 7 } : ""] }, { text: `${categoryLabelOf(h.classCode)}${h.folio ? ` · Folio ${h.folio}` : ""}`, color: "#667085", fontSize: 7 },
+              ...(noteOf(h).trim() ? [{ text: noteOf(h), margin: [0, 2, 0, 0] }] : [])] },
+            { stack: [{ text: recLabel(h), bold: true, color: RECS[h.rec].color }, ...(h.target ? [{ text: `${h.rec === "switch" ? "Switch to" : "Reinvest in"} ${h.target.schemeName}` }] : [])] },
+            ...figures(calcHolding(h, r.date), false)]);
+        });
+      });
+      body.push([{ text: `${s.label} total`, bold: true, colSpan: 2 }, "", ...figures(s.total, true)]);
+      content.push({ layout: lines, margin: [0, 10, 0, 0], table: { headerRows: 2, dontBreakRows: true, keepWithHeaderRows: 2, widths, body } });
+    });
+    content.push({ layout: lines, margin: [0, 10, 0, 0], table: { widths, dontBreakRows: true, body: [[{ text: `${m.name}: total`, bold: true, colSpan: 2 }, "", ...figures(t, true)]] } });
+    if (remarks.length) content.push({ stack: [{ text: "Remarks", fontSize: 11, bold: true, color: "#012970", margin: [0, 12, 0, 4] }, { ol: remarks.map((x) => x.text) }] });
+  });
+  const doc = { pageSize: "A4", pageOrientation: "landscape", pageMargins: [30, 30, 30, 36], defaultStyle: { fontSize: 8, color: "#1f2937" }, info: { title: name }, content,
+    footer: (page, pages) => ({ text: `${reviewName(r)} · page ${page} of ${pages}`, alignment: "center", fontSize: 7, color: "#667085", margin: [0, 10, 0, 0] }) };
+  await new Promise((resolve, reject) => { try { pdfMake.createPdf(doc).download(name, resolve); } catch (e) { reject(e); } });
+}
+
+async function reviewExcel(r, name) {
+  await loadScript("https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js");
+  const book = new ExcelJS.Workbook();
+  const rupees = '[$₹-4009]#,##0;[Red]-[$₹-4009]#,##0';
+  const columns = [["Asset type", 12], ["Category", 24], ["AMC", 24], ["Scheme", 48], ["Folio", 13], ["Recommendation", 17], ["Target scheme", 44], ["Investment date", 15], ["Days held", 10], ["Invested", 14], ["Current", 14],
+    ["Gain / loss", 14], ["Return", 10], ["Return type", 12], ["Short-term gain", 15], ["Long-term gain", 15], ["Comment", 60], ["Remarks", 10]];
+  const figures = (c) => [c.days, c.invested, c.current, c.gain, c.ret, c.ret === null ? null : c.retType, c.st, c.lt];
+  const bold = (row, color) => { row.font = { bold: true }; if (color) row.eachCell({ includeEmpty: true }, (cell) => { cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: color } }; }); };
+  const txns = [];
+  reportModel(r).forEach(({ m, sections, remarks, total }, i) => {
+    // Sheet names: 31 characters at most, unique, and without these characters.
+    const sheet = book.addWorksheet(`${i + 1}. ${m.name.replace(/[\\/*?:[\]']/g, "")}`.slice(0, 31));
+    sheet.columns = columns.map(([, width]) => ({ width }));
+    bold(sheet.addRow([`${reviewName(r)} · Portfolio Review`]));
+    sheet.addRow([`Member: ${m.name}${m.pan ? ` · PAN ${maskPan(m.pan)}` : ""}`]);
+    sheet.addRow([`Reviewed on ${dayText(r.date)} by ${rmOf(r.rmId).name}, ${rmOf(r.rmId).mobile}`]);
+    sections.forEach((s) => {
+      sheet.addRow([]);
+      bold(sheet.addRow([s.label]));
+      bold(sheet.addRow(columns.map(([title]) => title)), "FFEEF1FF");
+      s.groups.forEach((g) => g.holdings.forEach((h) => {
+        sheet.addRow([h.assetType, categoryLabelOf(h.classCode), h.amcName, h.schemeName, h.folio, recLabel(h), h.target?.schemeName, h.investDate ? new Date(h.investDate) : null, ...figures(calcHolding(h, r.date)), noteOf(h), citesOf(h, remarks).join(", ")]);
+        (h.txns || []).forEach((t) => txns.push([m.name, h.schemeName, h.folio, new Date(t.date), t.type, t.amount, t.nav, t.units]));
+      }));
+      bold(sheet.addRow([`${s.label} total`, ...Array(7).fill(null), ...figures(s.total)]), "FFF8FAFF");
+    });
+    sheet.addRow([]);
+    bold(sheet.addRow([`${m.name}: total`, ...Array(7).fill(null), ...figures(total)]), "FFF8FAFF");
+    if (remarks.length) { sheet.addRow([]); bold(sheet.addRow(["Remarks"])); remarks.forEach((x, n) => sheet.addRow([`${n + 1}. ${x.text}`])); }
+    sheet.getColumn(8).numFmt = "dd-mm-yyyy";
+    [10, 11, 12, 15, 16].forEach((n) => { sheet.getColumn(n).numFmt = rupees; });
+    sheet.getColumn(13).numFmt = "0.0%";
+    sheet.getColumn(17).alignment = { wrapText: true, vertical: "top" };
+  });
+  if (txns.length) {
+    const sheet = book.addWorksheet("Transactions");
+    sheet.columns = [["Member", 22], ["Scheme", 48], ["Folio", 13], ["Date", 12], ["Type", 14], ["Amount", 14], ["NAV", 10], ["Units", 12]].map(([header, width]) => ({ header, width }));
+    bold(sheet.getRow(1), "FFEEF1FF");
+    sheet.addRows(txns);
+    sheet.getColumn(4).numFmt = "dd-mm-yyyy"; sheet.getColumn(6).numFmt = rupees; sheet.getColumn(7).numFmt = "0.00"; sheet.getColumn(8).numFmt = "0.000";
+  }
+  const url = URL.createObjectURL(new Blob([await book.xlsx.writeBuffer()], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
+  Object.assign(document.createElement("a"), { href: url, download: name }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
+
+/* ---------- Actions. Returning false means the page needs no redraw, so typing stays smooth. ---------- */
+const closeReviewDialogs = () => Object.assign(S, { memberForm: null, holdingForm: null, cas: null, ask: null, rerun: false });
+// Word counter and the "Use system text" button beside a comment or remark, while typing.
+function showWords(el, limit) {
+  const n = wordCount(el.value);
+  const counter = document.getElementById(`${el.id}-n`);
+  counter.textContent = `${n} / ${limit} words`;
+  counter.classList.toggle("text-danger", n > limit);
+  counter.classList.toggle("text-muted", n <= limit);
+  document.getElementById(`${el.id}-reset`)?.classList.remove("invisible");
+}
+// The first keystroke turns a clean review into a draft, which the header has to show.
+function touchWhileTyping() {
+  const wasDirty = reviewDirty();
+  touchReview();
+  return wasDirty ? false : undefined;
+}
+// Follows a holding that moved to another section.
+function flashHolding(id) {
+  S.flash = id;
+  setTimeout(() => document.getElementById(`mr-row-${id}`)?.scrollIntoView({ behavior: "smooth", block: "center" }));
+  setTimeout(() => { if (S.flash === id) S.flash = null; }, 1600);
+}
+function setRec(h, rec, target) {
+  h.rec = rec;
+  h.target = target;
+  touchReview();
+  flashHolding(h.id);
+  if (h.note !== null) toast("Your own comment was kept. Check that it still fits.");
+}
+
+const REVIEW_ACTIONS = {
+  "mr-search": (el) => { S.search = el.value; },
+  "mr-open": (el) => navigate(`${REVIEW_PATH}/${el.dataset.id}`, { edit: Boolean(el.dataset.edit) }),
+  "mr-download": (el) => { downloadReview(el.dataset.id, el.dataset.type, Number(el.dataset.version) || 0); return false; },
+  "mr-mode": (el) => { S.edit = Boolean(el.dataset.edit); window.scrollTo(0, 0); },
+  "mr-save": saveReview,
+  "mr-delete": deleteReview,
+  "mr-discard": () => askReview("Discard your changes?", S.id === "new" ? "This review was never saved, so all of it will be lost." : "The review goes back to its last saved version.", "Discard", () => {
+    delete REVIEW_DRAFTS[S.id];
+    if (S.id === "new") navigate(REVIEW_PATH);
+    else openReview(S.id, { edit: S.edit });
+  }),
+  "mr-close": closeReviewDialogs,
+  "mr-ask-yes": () => { const { run } = S.ask; S.ask = null; run(); },
+  "mr-generate": generateReview,
+  "mr-rerun-open": () => { S.rerun = true; },
+  "mr-rerun": rerunReview,
+  "mr-field": (el) => {
+    const { field } = el.dataset;
+    if (field === "date") {
+      if (!validDate(el.value)) return false; // still being typed
+      if (el.value > todayIso()) return toast("The review date can't be in the future");
+    }
+    S.r[field] = el.value;
+    touchReview();
+  },
+
+  "mr-member-pick": (el) => { S.memberId = el.dataset.id; },
+  "mr-member-open": (el) => {
+    const m = S.r.members.find((x) => x.id === el.dataset.id);
+    S.memberForm = m ? { id: m.id, name: m.name, pan: m.pan, email: m.email } : { name: "", pan: "", email: "", first: !S.r.members.length, rmId: S.r.rmId, date: S.r.date };
+  },
+  "mr-member-field": (el) => { S.memberForm[el.dataset.field] = el.dataset.field === "pan" ? el.value.trim().toUpperCase() : el.value; return false; },
+  "mr-member-save": () => {
+    const f = S.memberForm;
+    f.error = memberError(f);
+    if (f.error) return;
+    if (f.id) Object.assign(S.r.members.find((m) => m.id === f.id), { name: f.name.trim(), pan: f.pan, email: f.email.trim() });
+    else {
+      const m = newMember(f);
+      S.r.members.push(m);
+      S.memberId = m.id;
+      if (f.first) Object.assign(S.r, { headId: m.id, rmId: f.rmId, date: f.date });
+    }
+    touchReview();
+    S.memberForm = null;
+  },
+  "mr-member-remove": () => {
+    const m = curMember();
+    askReview(`Remove ${m.name}?`, `${plural(m.holdings.length, "holding")} and their comments go with this member.`, "Remove", () => {
+      S.r.members = S.r.members.filter((x) => x !== m);
+      if (S.r.headId === m.id) S.r.headId = S.r.members[0]?.id || null;
+      S.memberId = null;
+      touchReview();
+    });
+  },
+
+  "mr-holding-open": (el) => {
+    const h = holdingById(el.dataset.id);
+    S.holdingForm = h ? { id: h.id, scheme: ALL_SCHEMES.find((s) => s.schemeCode === h.schemeCode), source: h.source, txns: h.txns, investDate: h.investDate, invested: h.invested ?? "", current: h.current ?? "" }
+      : { scheme: null, search: "", source: "manual", txns: null, investDate: "", invested: "", current: "" };
+    setTimeout(() => document.getElementById("mr-h-search")?.focus());
+  },
+  "mr-scheme-search": (el) => { S.holdingForm.search = el.value; document.getElementById("mr-h-results").innerHTML = schemeResults(el.value); return false; },
+  "mr-scheme-pick": (el) => { Object.assign(S.holdingForm, { scheme: ALL_SCHEMES.find((s) => s.schemeCode === Number(el.dataset.code)), error: "" }); },
+  "mr-scheme-clear": () => { Object.assign(S.holdingForm, { scheme: null, search: "" }); },
+  "mr-plan": (el) => { S.holdingForm.scheme = ALL_SCHEMES.find((s) => s.schemeCode === Number(el.value)); },
+  "mr-holding-field": (el) => {
+    const f = S.holdingForm;
+    const { field } = el.dataset;
+    if (field === "days") {
+      // Days and date are two ways to enter the same thing, so each fills in the other.
+      el.value = el.value.replace(/\D/g, "");
+      f.investDate = el.value === "" ? "" : addDays(S.r.date, -Number(el.value));
+      document.getElementById("mr-h-investDate").value = f.investDate;
+    } else {
+      f[field] = el.value;
+      if (field === "investDate") document.getElementById("mr-h-days").value = validDate(el.value) && el.value <= S.r.date ? daysBetween(el.value, S.r.date) : "";
+    }
+    document.getElementById("mr-h-figures").innerHTML = holdingFigures(f);
+    return false;
+  },
+  "mr-holding-save": (el) => {
+    const f = S.holdingForm;
+    f.error = holdingError(f);
+    if (f.error) return;
+    const m = curMember();
+    let h = f.id && m.holdings.find((x) => x.id === f.id);
+    const otherFund = h && h.schemeCode !== f.scheme.schemeCode && fundName(h.schemeName) !== fundName(f.scheme.schemeName);
+    if (h) Object.assign(h, f.scheme, holdingValues(f));
+    else { h = newHolding({ ...f.scheme, ...holdingValues(f) }); m.holdings.push(h); }
+    if (S.r.generated && (!f.id || otherFund)) applySystemRec(h);
+    touchReview();
+    S.holdingForm = null;
+    if (el.dataset.more) REVIEW_ACTIONS["mr-holding-open"]({ dataset: {} });
+    else flashHolding(h.id);
+  },
+  "mr-holding-remove": (el) => {
+    const h = holdingById(el.dataset.id);
+    askReview("Remove this holding?", h.schemeName, "Remove", () => {
+      const m = curMember();
+      m.holdings = m.holdings.filter((x) => x !== h);
+      m.remarks.forEach((x) => { x.refs = x.refs.filter((id) => id !== h.id); });
+      touchReview();
+    });
+  },
+  "mr-tx": (el) => { S.openTx[el.dataset.id] = !S.openTx[el.dataset.id]; },
+
+  "mr-cas-open": (el) => { S.cas = { type: el.dataset.type, file: null, error: "" }; },
+  "mr-cas-file": (el) => { S.cas.file = el.files[0] || null; return false; },
+  "mr-cas-read": () => {
+    const { type, file } = S.cas;
+    if (!file || !/\.pdf$/i.test(file.name)) { S.cas = { type, file: null, error: "Choose the CAS PDF." }; return; }
+    S.cas = null;
+    api(() => {
+      const m = curMember();
+      const rows = sampleCas(m, type, S.r.date);
+      const updated = applyCas(m, rows);
+      touchReview();
+      toast(`${plural(rows.length, "holding")} filled in${updated ? `, ${updated} of them updated` : ""}`);
+    });
+  },
+
+  "mr-rec": (el) => { const h = holdingById(el.dataset.id); setRec(h, el.value, el.value === h.auto.rec ? h.auto.target : defaultTarget(h, el.value)); },
+  "mr-rec-reset": (el) => { const h = holdingById(el.dataset.id); setRec(h, h.auto.rec, h.auto.target); },
+  "mr-target": (el) => {
+    const h = holdingById(el.dataset.id);
+    const options = [...targetOptions(h, h.rec), h.target, h.auto.target].filter(Boolean);
+    setRec(h, h.rec, slim(options.find((s) => String(s.schemeCode) === el.value)));
+  },
+  "mr-label": (el) => { const h = holdingById(el.dataset.id); h.clientLabel = el.value; setRec(h, h.rec, h.target); },
+  "mr-note": (el) => { holdingById(el.dataset.id).note = el.value; showWords(el, NOTE_WORDS); return touchWhileTyping(); },
+  "mr-note-reset": (el) => { holdingById(el.dataset.id).note = null; touchReview(); },
+  "mr-cite": (el) => {
+    const x = ownRemark(curMember(), el.dataset.remark);
+    const { id } = el.dataset;
+    x.refs = x.refs.includes(id) ? x.refs.filter((i) => i !== id) : [...x.refs, id];
+    touchReview();
+  },
+  "mr-remark": (el) => { ownRemark(curMember(), el.dataset.id).text = el.value; showWords(el, REMARK_WORDS); return touchWhileTyping(); },
+  "mr-remark-add": () => {
+    const id = nextId();
+    curMember().remarks.push({ id, text: "", refs: [] });
+    touchReview();
+    setTimeout(() => document.getElementById(`mr-remark-${id}`)?.focus());
+  },
+  "mr-remark-reset": (el) => { const m = curMember(); m.remarks = m.remarks.filter((x) => x.id !== el.dataset.id); touchReview(); },
+  "mr-remark-remove": (el) => {
+    const m = curMember();
+    const { id } = el.dataset;
+    if (remarksOf(m, S.r.date).find((x) => x.id === id).key) m.hidden.push(id);
+    m.remarks = m.remarks.filter((x) => x.id !== id);
+    touchReview();
+  },
+};
+
+/* ---------- Sample reviews (fictional clients) ---------- */
+(function seedReviews() {
+  const add = (daysAgo, rmIndex, people, prepare = () => {}) => {
+    const date = addDays(todayIso(), -daysAgo);
+    const members = people.map(([name, pan, type]) => {
+      const m = newMember({ name, pan, email: "" });
+      m.holdings = sampleCas(m, type, date).map(newHolding);
+      m.holdings.forEach(applySystemRec);
+      return m;
+    });
+    const report = { members, headId: members[0].id, rmId: STORE.rms[rmIndex]._id, date, generated: true };
+    prepare(report);
+    const at = `${date}T12:30:00+05:30`;
+    const details = reviewChanges(null, report);
+    STORE.reviews.unshift({ ...structuredClone(report), _id: nextId(), log: [{ version: 1, at, actor: ACTOR, details, report }] });
+    AUDIT.append({ at, actor: ACTOR, area: REVIEW_AREA, action: `Created review · ${reviewName(report)}`, details, mailTo: STORE.mail.head, mailCc: STORE.mail.cc, verified: true });
+  };
+  // Reviewed under older logic: one fund was still Satisfactory then, so this one asks for a re-review.
+  add(21, 3, [["Vikram Rao", "", "summary"]], (r) => {
+    const h = r.members[0].holdings.find((x) => x.rec === "switch");
+    if (h) Object.assign(h, { rec: "core", target: null, auto: { ...h.auto, rec: "core", target: null } });
+  });
+  add(9, 2, [["Meera Iyer", "AAAPI1234K", "transactions"]]);
+  add(4, 4, [["Arjun Malhotra", "AAAPM5678L", "transactions"], ["Kavya Malhotra", "", "summary"]]);
+})();
+
+/* =====================================================================
    Render and events
    ===================================================================== */
 function render() {
@@ -2582,7 +3705,7 @@ function render() {
     list: renderList, "residual-list": renderResidualList, builder: renderBuilder, switch: renderSwitchTarget,
     "risk-types": renderRiskTypes, questionnaire: renderQuestionnaire, "risk-horizon": renderRiskHorizon,
     fixed: renderFixed, tax: renderTaxRules, "category-settings": renderCategorySettings, reasons: renderReasons,
-    totp: renderTotp, email: renderEmail, audit: renderAudit,
+    totp: renderTotp, email: renderEmail, audit: renderAudit, "review-list": renderReviewList, review: renderReview,
   };
   document.getElementById("content").innerHTML = pages[S.page]() + (S.move ? moveDialog() : "") + (S.resMove ? residualMoveDialog() : "") + (S.remove ? removeDialog() : "") + (S.amcEdit ? amcEditDialog() : "") + (S.open && S.page === "switch" ? switchPane() : "")
     + (S.typeForm ? riskTypeDialog() : "") + (S.qForm ? questionDialog() : "") + (S.cell ? riskHorizonDialog() : "") + (S.taxForm ? taxRuleDialog() : "") + (S.reasonForm ? reasonDialog() : "") + (S.del ? deleteDialog() : "") + (S.otp ? otpDialog() : "");
@@ -2635,6 +3758,7 @@ function applyCategorySetting(categories, el, label) {
 }
 
 const ACTIONS = {
+  ...REVIEW_ACTIONS,
   "asset-type": (el) => {
     S.assetType = el.dataset.value;
     S.categories = [];
@@ -2896,8 +4020,8 @@ function handle(event) {
   const isField = ["INPUT", "SELECT", "TEXTAREA"].includes(el.tagName);
   // Fields act on change/input; buttons act on click.
   if (isField === (event.type === "click")) return;
-  ACTIONS[el.dataset.action](el);
-  render();
+  // An action returns false when it has updated the page itself.
+  if (ACTIONS[el.dataset.action](el) !== false) render();
 }
 
 document.addEventListener("click", handle);
